@@ -1,4 +1,4 @@
-const CACHE_NAME = "one-piece-rpg-app-v48";
+const CACHE_NAME = "one-piece-rpg-app-v49";
 const CACHE_PREFIX = "one-piece-rpg-app-";
 
 const APP_SHELL = [
@@ -6,6 +6,8 @@ const APP_SHELL = [
   "./index.html",
   "./download.html",
   "./lobby.html",
+  "./lobby.css",
+  "./assets/mares/mar-paraiso.webp",
   "./mundo.html",
   "./aventura.html",
   "./inventario.html",

@@ -456,8 +456,8 @@
 		portal.className = "portal-mundo-lobby";
 		portal.innerHTML =
 			"<small>Servidor pronto</small>" +
-			"<strong>Entrar no mundo RPG</strong>" +
-			"<span>Exploração jogável com movimento, câmera, NPCs, baús, ameaças, batalha animada e progresso persistente.</span>" +
+			"<strong>Mar aberto</strong>" +
+			"<span>Explore ilhas, encontre tesouros e enfrente novos desafios.</span>" +
 			'<div class="portal-mundo-motores"><i>PixiJS</i><i>Phaser</i><i>GSAP</i><i>Rive</i><i>Lottie</i></div>';
 		botao.parentNode.insertBefore(portal, botao);
 		if (window.gsap) {

@@ -3439,15 +3439,13 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="lobby.css">
 </head>
-<body class="pagina-formulario">
+<body class="pagina-formulario" id="porto">
     <audio id="musica-fundo" loop preload="auto">
         <source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg">
     </audio>
 
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true">
-        <source src="fundo-login.mp4" type="video/mp4">
-    </video>
 
     <div class="orientacao-celular" aria-hidden="true">
         <div class="orientacao-card">
@@ -3461,7 +3459,7 @@
     <main class="container-lobby">
         <section class="painel-lobby painel-personagem">
             <div class="cabecalho-lobby">
-                <h1>Bem-vindo ao Lobby</h1>
+                <h1>Diário de bordo</h1>
                 <p class="subtitulo-lobby" id="mensagem-organizacao-lobby">Sua jornada como pirata está prestes a começar</p>
                 <div class="rpg-exp-lobby" id="exp-lobby"></div>
                 <div class="status-online">
@@ -3472,7 +3470,7 @@
 
             <div class="painel-proxima-acao" id="painel-proxima-acao">
                 <span class="info-label">Central de aventura</span>
-                <h2>Escolha sua próxima rota</h2>
+                <h2>Atalhos</h2>
                 <p>Abra o mapa dos mares, revise sua ficha completa no perfil ou pegue uma missão para ganhar EXP e berris.</p>
                 <div class="chips-rota">
                     <span class="chip-rota">4 Blues livres</span>
@@ -3532,15 +3530,15 @@
 	                <div class="palco-sombra"></div>
 	                <div class="palco-placeholder" id="palco-personagem">
                     <img class="imagem-personagem" id="imagem-personagem" alt="Imagem do personagem">
-                    <span>Imagem</span>
-                    <strong>Enviar imagem</strong>
+                    <button type="button" id="editar-retrato">+ Adicionar retrato</button>
+                    
                 </div>
             </div>
         </section>
 
         <section class="painel-lobby painel-comandos">
             <div class="acoes-lobby">
-                <h2 class="painel-titulo">Comandos</h2>
+                <h2 class="painel-titulo">Navegação</h2>
                 <div class="grupo-comandos">
                     <button class="botao-lobby botao-entrar-jogo" id="botao-iniciar" type="button" data-menu-acao="aventura">
                         <img src="assets/img/botao-entrar-aventura.jpeg" alt="">
@@ -4644,6 +4642,9 @@
         botaoAparenciaLobby.addEventListener("click", abrirModalAparencia);
         botaoSalvarAparencia.addEventListener("click", salvarAparenciaLobby);
         botaoCancelarAparencia.addEventListener("click", () => fecharModal("modal-aparencia-lobby"));
+        const editarRetrato = document.getElementById("editar-retrato");
+        editarRetrato.disabled = !personagem;
+        editarRetrato.addEventListener("click", () => botaoImagemPersonagem.click());
         botaoImagemPersonagem.addEventListener("click", () => inputImagemPersonagem.click());
         inputImagemPersonagem.addEventListener("change", () => {
             const arquivo = inputImagemPersonagem.files?.[0];
