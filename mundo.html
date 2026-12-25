@@ -75,8 +75,10 @@
         }
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=1" defer></script>
+    <script src="viagem.js?v=2" defer></script>
     <link rel="stylesheet" href="acao.css?v=1">
+    <link rel="stylesheet" href="era.css?v=1">
+    <script src="era.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="mundo" class="mundo-jogavel">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
@@ -84,7 +86,8 @@
         <header class="world-top">
             <button type="button" id="guia" hidden><span>➤</span> <b></b></button>
             <nav class="world-actions" aria-label="Ações do mundo">
-                <a href="aventura.html">Atlas dos mares</a>
+                <button type="button" id="radar">Frota</button>
+                <a href="aventura.html">Atlas</a>
                 <a class="primary" href="batalha.html" id="battle-link">Batalha</a>
                 <button type="button" id="world-reset">Reiniciar</button>
             </nav>
@@ -95,6 +98,9 @@
         </header>
         <section class="world-frame" aria-label="Cena jogável do mundo">
             <div id="world-canvas"></div>
+            <canvas id="atmosfera" aria-hidden="true"></canvas>
+            <div id="encontro" hidden><button id="enfrentar" class="primary">Combater</button><button id="desviar">Desviar</button></div>
+            <a hidden id="atracar"></a>
             <div class="world-loading" id="world-loading">Içando as velas…</div>
             <aside class="world-hud">
                 <div class="world-card">
@@ -108,7 +114,7 @@
                 </div>
             </aside>
             <div class="world-zone">
-                <small>Área atual</small>
+                <small id="clima">Área atual</small>
                 <strong id="world-zone-name">Mar Aberto</strong>
             </div>
             <aside class="world-objectives" aria-label="Objetivos do mundo">
@@ -135,8 +141,11 @@
         </section>
     </main>
     <script src="mares-dados.js?v=viagem1"></script>
-    <script src="musica-fundo.js?v=viagem1"></script>
+    <script src="musica-fundo.js?v=era1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
+    <script src="supabase-config.js"></script>
+    <script src="frota.js?v=1"></script>
+    <script src="oceano.js?v=1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
         const sistemas = window.RpgSistemas || {
@@ -271,7 +280,9 @@
 
         const guia = document.getElementById("guia");
         const pedido = new URLSearchParams(location.search).get("destino");
-        const destino = ilhas.find(ilha => ilha.id === pedido);
+        const marcada = Era.ler("rpg_viagem_atual",{}).alvo;
+        const destino = ilhas.find(ilha=>ilha.id===(pedido||marcada)) || ilhas.find(ilha=>!estadoMundo.routes?.includes(ilha.id)) || ilhas[0];
+        const vantagemNaval = Era.bonus("naval");
         const artes = {};
         let reiniciando = false;
 
@@ -360,9 +371,9 @@
             try {
                 await carregarScript("assets/vendor/phaser/phaser.min.js", "phaser-world").catch(() => carregarScript("https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js", "phaser-world-cdn"));
                 if (!window.Phaser) throw new Error("Phaser indisponível");
-                await Promise.all(["atlas", "ilhas", "itens"].map(async nome => {
+                await Promise.all(["atlas", "ilhas", "itens", "encontros"].map(async nome => {
                     const imagem = new Image();
-                    imagem.src = "assets/img/viagem/" + nome + ".webp";
+                    imagem.src = "assets/img/" + (nome==="encontros"?"era/":"viagem/") + nome + ".webp";
                     await imagem.decode();
                     artes[nome] = imagem;
                 }));
@@ -549,7 +560,10 @@
             if (destino) {
                 const porto = ports.getChildren().find(p => p.idMundo === destino.id);
                 guia.hidden = false;
+                guia.title = "Log Pose · Seguir a rota indicada";
+                guia.firstElementChild.className = "agulha";
                 guia.onclick = () => {
+                    Era.som("mapa");
                     moveTarget = porto;
                     targetMarker.setPosition(porto.x, porto.y).setVisible(true);
                 };
@@ -571,6 +585,7 @@
                 targetMarker.setPosition(moveTarget.x, moveTarget.y).setVisible(true);
                 if (efeitos) this.tweens.add({ targets: targetMarker, scale: { from: 1.35, to: .8 }, alpha: { from: 1, to: .55 }, duration: 220, yoyo: true });
             });
+            Oceano.iniciar(this, player, artes.encontros);
             log("Clique ou toque no mar para navegar.");
             atualizarObjetivosHud();
         }
@@ -619,6 +634,7 @@
             if (item.tipoInteracao === "porto") {
                 if (!estadoMundo.routes.includes(item.idMundo)) {
                     estadoMundo.routes.push(item.idMundo);
+                    Era.noticia("Registrou o porto de "+item.nomePorto+".");
                     estadoMundo.fame += 4;
                     document.getElementById("world-fame").textContent = estadoMundo.fame;
                     item.setTint(0xffce58);
@@ -628,7 +644,7 @@
                     log("Rota segura: " + item.nomePorto + " já está no mapa.");
                 }
                 atualizarObjetivosHud();
-                atualizarObjetivo("Rota registrada em " + item.nomePorto + ". Explore outro porto para expandir o mapa.");
+                atualizarObjetivo("Porto registrado. Use Visitar para explorar a cidade.");
                 if (!document.body.classList.contains("quieto")) scene.cameras.main.flash(120, 144, 255, 0);
                 salvarMundo();
                 return;
@@ -667,7 +683,8 @@
                 player.setVelocity(0);
                 return;
             }
-            const speed = keys.SHIFT.isDown ? 335 : 235;
+            Oceano.atualizar(this.time.now);
+            const speed = (keys.SHIFT.isDown ? 335 : 235)+vantagemNaval;
             const left = cursors.left.isDown || keys.A.isDown || teclasMobile.left;
             const right = cursors.right.isDown || keys.D.isDown || teclasMobile.right;
             const up = cursors.up.isDown || keys.W.isDown || teclasMobile.up;
@@ -697,6 +714,7 @@
                 player.wake.followOffset.set(-player.body.velocity.x * .13, 24 - player.body.velocity.y * .11);
             }
             nearestInteractable = procurarInteracao();
+            Oceano.porto(nearestInteractable);
             if (nearestInteractable) {
                 const texto = nearestInteractable.tipoInteracao === "bau"
                     ? "Abrir tesouro"

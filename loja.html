@@ -35,7 +35,9 @@
         @media(max-width:700px){.oferta-dia{grid-template-columns:1fr}.oferta-dia .arte{width:100%}}
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=1" defer></script>
+    <script src="viagem.js?v=2" defer></script>
+    <link rel="stylesheet" href="era.css?v=1">
+    <script src="era.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="loja">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
@@ -52,7 +54,7 @@
         <section class="oferta-dia painel" id="oferta-dia"></section>
         <section class="grid" id="grid"></section>
     </main>
-    <script src="musica-fundo.js?v=viagem1"></script>
+    <script src="musica-fundo.js?v=era1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");

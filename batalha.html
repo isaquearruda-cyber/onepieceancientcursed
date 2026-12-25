@@ -13,8 +13,10 @@
         .battle-empty-card a { display: inline-grid; place-items: center; min-height: 42px; margin-top: 12px; padding: 0 14px; border: 1px solid rgba(255,226,138,.52); border-radius: 8px; color: #07100d; background: linear-gradient(90deg,#ffe28a,#f7c84b); font-weight: 1000; text-transform: uppercase; text-decoration: none; }
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=1" defer></script>
+    <script src="viagem.js?v=2" defer></script>
     <link rel="stylesheet" href="acao.css?v=1">
+    <link rel="stylesheet" href="era.css?v=1">
+    <script src="era.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="batalha">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
@@ -69,8 +71,12 @@
         </section>
     </main>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=viagem1"></script>
+    <script src="musica-fundo.js?v=era1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
+    <script src="supabase-config.js"></script>
+    <script src="mares-dados.js?v=viagem1"></script>
+    <script src="frota.js?v=1"></script>
+    <script src="duelo.js?v=1"></script>
     <script>
         function ler(chave, padrao) { try { return JSON.parse(localStorage.getItem(chave) || "null") || padrao; } catch { return padrao; } }
         const personagem = ler("ultimoPersonagem", null);
@@ -91,7 +97,7 @@
             A: { nome: "Lenda Procurada", desc: "Ameaça extrema", hp: 620, forca: 76, furia: 145, simbolo: "A" }
         };
         const rankPeso = { E: 1, D: 1.25, C: 1.55, B: 1.9, A: 2.35 };
-        const inimigoBase = inimigos[rankAtual] || inimigos.E;
+        const inimigoBase = Duelo.chefe || inimigos[rankAtual] || inimigos.E;
         const sistemas = window.RpgSistemas || {
             obterProgresso: (p) => p?.progressoRpg || { nivel: 1, berris: 0 },
             recompensasAtividade: () => ({ exp: 90, berris: 850, pontosAtributo: 1, pontosMissao: 2 }),
@@ -100,11 +106,11 @@
         };
         const progresso = personagem ? sistemas.obterProgresso(personagem) : {};
         const atributos = personagem?.atributosDistribuidos || personagem?.atributos || {};
-        const vital = Number(atributos.forcaVital || atributos.vitalidade || atributos.hp || 80);
-        const mental = Number(atributos.forcaMental || atributos.mental || 60);
-        const forca = Number(atributos.forca || 60);
+        const vital = Number(atributos.forcaVital || atributos.vitalidade || atributos.hp || 80) + Era.bonus("acessorio");
+        const mental = Number(atributos.forcaMental || atributos.mental || 60) + Era.bonus("reliquia");
+        const forca = Number(atributos.forca || 60) + Era.bonus("arma");
         const agilidade = Number(atributos.agilidade || 60);
-        const resistencia = Number(atributos.resistencia || 60);
+        const resistencia = Number(atributos.resistencia || 60) + Era.bonus("roupa");
         let state = {
             turno: 1,
             defendendo: false,
@@ -149,6 +155,7 @@
         function salvar(chave, valor) { localStorage.setItem(chave, JSON.stringify(valor)); }
         function normalizar(texto) { return sistemas.normalizar ? sistemas.normalizar(texto) : String(texto || "").toLowerCase(); }
         function impacto(lado, tipo, valor) {
+            Duelo.fx(lado,tipo);
             const retrato = document.querySelector("#" + lado + "-card .fighter-portrait");
             const fx = document.createElement("span");
             fx.className = "impacto " + tipo;
@@ -220,6 +227,7 @@
         }
         function atualizar() {
             renderizarBarras();
+            Duelo.faseAtual(state);
             texto("turno", state.turno);
             texto("rank", rankAtual);
             texto("status-text", salvo ? "Recompensa salva" : state.venceu ? "Vitória pronta" : state.playerHp <= 0 ? "Derrotado" : "Em combate");
@@ -237,7 +245,7 @@
         function turnoInimigo() {
             if (state.venceu || state.enemyHp <= 0) return;
             try {
-                const bruto = Math.round((inimigoBase.forca + state.enemyEne * .08) * (.86 + Math.random() * .26));
+                const bruto = Math.round(Duelo.ataque(state) * (inimigoBase.forca + state.enemyEne * .08) * (.86 + Math.random() * .26));
                 const mitigado = Math.round(bruto * (100 / (100 + resistencia)));
                 const dano = state.defendendo ? Math.round(mitigado * .42) : mitigado;
                 state.playerHp = Math.max(0, state.playerHp - dano);
@@ -308,11 +316,12 @@
                             passaTurno = false;
                             break;
                         }
-                        const dano = danoBase(1.82);
+                        const tecnica = Duelo.tecnica(state);
+                        const dano = danoBase(tecnica.poder);
                         state.playerEne -= 32;
                         state.enemyHp = Math.max(0, state.enemyHp - dano);
                         efeitos.skill(dano);
-                        log(`${personagem.nome} liberou uma habilidade e causou ${dano} de dano.`);
+                        log(`${personagem.nome} usou ${tecnica.nome} e causou ${dano} de dano.`);
                         renderizarBarras();
                         break;
                     }
@@ -417,13 +426,11 @@
             salvar(registroChave, [novoRegistro, ...registros].slice(0, 80));
             salvo = true;
             localStorage.setItem("ultimoPersonagem", JSON.stringify(personagem));
-            if (window.BancoPersonagens?.salvarPersonagem) {
-                try { await BancoPersonagens.salvarPersonagem(personagem); } catch (erro) { console.warn("Batalha salva localmente.", erro); }
-            }
             document.getElementById("status-text").textContent = "Recompensa salva";
             log(`Recompensa salva: +${resultado.recompensas.exp} EXP, +${resultado.recompensas.berris} berris e drop no inventário.`);
             window.RpgFeedback?.aviso?.("Batalha vencida", [`+${resultado.recompensas.exp} EXP`, `Drop: ${itemDrop.nome}`]);
             document.querySelector('[data-action="finish"]').disabled = true;
+            await Duelo.concluir();
         }
         window.BatalhaRpg = {
             acao: usarAcao,
@@ -434,7 +441,16 @@
         function iniciar() {
             if (!personagem?.nome || salvando) { return; }
             resetarEstadoBatalha();
-            texto("battle-brief", missaoAtual?.titulo || "Duelo livre · Derrote o rival e resgate sua recompensa");
+            if (params.get("origem")==="gazeta") {
+                const voltar=document.querySelector(".battle-link");
+                voltar.href="gazeta.html"+(params.has("ilha")?"#guerra":"");
+                voltar.textContent="Voltar ao jornal";
+            } else if (params.get("origem")==="cidade") {
+                const voltar=document.querySelector(".battle-link");
+                voltar.href="cidade.html";
+                voltar.textContent="Voltar à cidade";
+            }
+            texto("battle-brief", Duelo.chefe ? "Chefe em três fases · Antecipe o golpe a cada três turnos" : missaoAtual?.titulo || "Duelo livre · Derrote o rival e resgate sua recompensa");
             if (params.get("origem") === "mundo") {
                 const voltar = document.querySelector(".battle-link");
                 voltar.href = "mundo.html";
@@ -445,7 +461,7 @@
             document.getElementById("enemy-name").textContent = inimigoBase.nome;
             document.getElementById("enemy-desc").textContent = inimigoBase.desc;
 
-            document.getElementById("mission-text").textContent = missaoAtual?.titulo ? missaoAtual.titulo : "Batalha livre";
+            document.getElementById("mission-text").textContent = missaoAtual?.titulo ? missaoAtual.titulo : params.has("ilha") ? "Disputa de porto" : params.has("rodada") ? "Evento mundial" : Duelo.chefe ? "Caçada" : "Batalha livre";
             const recompensa = sistemas.recompensasAtividade("batalha", rankAtual, missaoAtual?.periodo || "diarias");
             document.getElementById("reward-text").textContent = `+${recompensa.exp} EXP / +${recompensa.berris} berris`;
             const inv = ler(`inventario_${personagem.nome}`, []);
@@ -453,6 +469,7 @@
             if (personagem.imagemPersonagem || personagem.imagem) {
                 document.querySelector("#player-portrait img").src = personagem.imagemPersonagem || personagem.imagem;
             }
+            Duelo.preparar(progresso);
             log(`Combate iniciado contra ${inimigoBase.nome}.`);
             document.querySelectorAll("[data-action]").forEach((btn) => {
                 btn.onclick = () => usarAcao(btn.dataset.action);

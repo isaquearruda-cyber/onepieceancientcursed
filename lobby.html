@@ -1339,6 +1339,8 @@
     </style>
     <link rel="preload" href="assets/img/porto/enseada.webp" as="image">
     <link rel="stylesheet" href="lobby.css?v=porto1">
+    <link rel="stylesheet" href="era.css?v=1">
+    <script src="era.js?v=1"></script>
 </head>
 <body class="pagina-formulario" id="porto">
     <audio id="musica-fundo" loop preload="auto">
@@ -1396,8 +1398,8 @@
         <button class="trocar medalhao" data-janela="visual" aria-label="Personalizar personagem" title="Personalizar personagem">
             <svg viewBox="0 0 24 24"><path d="M8 2q4 7 8 0l7 4-2.5 5-3.5-1.5V22H7V9.5L3.5 11 1 6z"/></svg>
         </button>
-        <button class="destaque" data-menu-acao="eventos">
-            <span>Evento</span><strong>Tempestade<br>nos Blues</strong>
+        <button class="destaque" data-rota="gazeta.html">
+            <span>Jornal mundial</span><strong data-rotativo>Expedições</strong>
             <svg viewBox="0 0 20 26"><path d="M2 0h7l10 13L9 26H2l10-13z"/></svg>
         </button>
         <a class="cartografia" href="aventura.html">
@@ -1432,6 +1434,11 @@
             <button data-menu-acao="notificacoes">Notificações</button>
             <button data-menu-acao="eventos">Eventos</button>
             <button data-menu-acao="beta">Prêmios beta</button>
+            <button data-rota="gazeta.html#mercado">Mercado</button>
+            <button data-rota="gazeta.html#ranking">Ranking mundial</button>
+            <button data-rota="gazeta.html#den-den">Den Den Mushi</button>
+            <button data-rota="gazeta.html#guerra">Territórios</button>
+            <button data-rota="cidade.html">Cidade</button>
             <button id="botao-registros">Registros</button>
             <button data-janela="visual">Personagem</button>
             <button data-janela="preferencias">Configurações</button>
@@ -1680,7 +1687,7 @@
 
     <script src="supabase-config.js"></script>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=porto1"></script>
+    <script src="musica-fundo.js?v=era1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         function carregarPersonagemLobby() {

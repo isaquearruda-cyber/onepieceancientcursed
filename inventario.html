@@ -7,7 +7,9 @@
 
     <link rel="stylesheet" href="inventario.css?v=1">
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=1" defer></script>
+    <script src="viagem.js?v=2" defer></script>
+    <link rel="stylesheet" href="era.css?v=1">
+    <script src="era.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="inventario" class="pagina-inventario">
     <audio id="musica-fundo" loop preload="auto">
@@ -21,7 +23,7 @@
                     <img alt="" id="modelo" src="assets/img/porto/capitao.webp">
                     <div><h2 id="nome-heroi"></h2><p id="inventario-personagem-status"></p></div>
                 </div>
-                <h3>Equipamento</h3>
+                <h3>Equipamento <small>Arraste para equipar</small></h3>
                 <section class="equipamento-slots" id="equipamento-slots" aria-label="Equipamentos"></section>
                 <a href="atributos.html">Ver atributos ›</a>
             </aside>
@@ -110,7 +112,7 @@
         </dialog>
     </main>
 
-    <script src="musica-fundo.js?v=viagem1"></script>
+    <script src="musica-fundo.js?v=era1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
@@ -364,6 +366,7 @@
 	            `;
                 detalheItem.querySelector("[data-detalhe-equipar]")?.addEventListener("click", () => alternarEquipamento(item.id));
                 detalheItem.querySelector("[data-detalhe-remover]")?.addEventListener("click", () => removerItem(item.id));
+                compararEquipamento(item);
 	        }
 
 	        function filtrarOrdenar(inventario) {
@@ -466,6 +469,7 @@
                 };
                 slot.onfocus=()=>mostrarDetalhe(filtrados[i]);
             });
+            atualizarTraje();
             mostrarDetalhe(filtrados.find(item=>item.id===selecionado) || filtrados[0]);
         }
 
@@ -604,7 +608,10 @@
 	        });
 	        window.addEventListener("rpg:cdn-ready", renderizarInventario);
 
-	        inicializarPersonagem();
+	    </script>
+    <script src="mochila.js?v=1"></script>
+    <script>
+        inicializarPersonagem();
         renderizarInventario();
         renderizarHistorico();
     </script>

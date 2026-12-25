@@ -913,6 +913,7 @@
 		}
 
 	function transicionarPagina(destino) {
+        if (window.Era && destino) return Era.navegar(destino);
 		if (!destino) return;
 		var porto = document.getElementById("cais");
 		if (porto) {

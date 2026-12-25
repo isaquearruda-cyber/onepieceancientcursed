@@ -1,4 +1,4 @@
-const CACHE_NAME = "one-piece-rpg-app-v51";
+const CACHE_NAME = "one-piece-rpg-app-v52";
 const CACHE_PREFIX = "one-piece-rpg-app-";
 
 const APP_SHELL = [
@@ -17,8 +17,8 @@ const APP_SHELL = [
   "./assets/img/porto/tempestade.webp",
   "./assets/mares/mar-paraiso.webp",
   "./viagem.css?v=1",
-  "./viagem.js?v=1",
-  "./musica-fundo.js?v=viagem1",
+  "./viagem.js?v=2",
+  "./musica-fundo.js?v=era1",
   "./mar-rota.js?v=1",
   "./mar-rota.css?v=1",
   "./mares-dados.js?v=viagem1",
@@ -36,6 +36,22 @@ const APP_SHELL = [
   "./assets/mares/mar-red.webp",
   "./assets/mares/mar-reverse.webp",
   "./assets/mares/mar-skypiea.webp",
+  "./era.css?v=1",
+  "./era.js?v=1",
+  "./viagem.css?v=2",
+  "./mochila.js?v=1",
+  "./duelo.js?v=1",
+  "./frota.js?v=1",
+  "./oceano.js?v=1",
+  "./gazeta.js?v=1",
+  "./cidade.js?v=1",
+  "./gazeta.html",
+  "./cidade.html",
+  "./assets/img/era/cidade.webp",
+  "./assets/img/era/deserto.webp",
+  "./assets/img/era/encontros.webp",
+  "./assets/img/era/inverno.webp",
+  "./assets/img/era/mensageiro.webp",
   "./mundo.html",
   "./aventura.html",
   "./inventario.html",

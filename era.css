@@ -1,0 +1,195 @@
+/* Cores de cada bandeira e cartaz de recompensa. */
+body[data-bandeira=azul]{--tinta:#246ea3;--flama:#70efff}
+body[data-bandeira=vermelha]{--tinta:#832838;--flama:#ffda82}
+body[data-bandeira=roxa]{--tinta:#643b8d;--flama:#e6b5ff}
+body[data-bandeira=verde]{--tinta:#07655e;--flama:#66ffcf}
+#jornada[data-bandeira] #ponte,#porto[data-bandeira] .barra-porto{background:linear-gradient(112deg,var(--tinta),#09182df7 35%,#0e1c32f5 78%,color-mix(in srgb,var(--tinta) 72%,#061526));border-bottom-color:var(--flama)}
+#ponte strong{color:var(--flama)}
+#jornada .chamada-era{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(90deg,#081328e8,#112a4270,#091731ed),url(assets/img/porto/tempestade.webp) 50% 46%/cover;padding:13px 20px;border:1px solid var(--linha);border-radius:9px;text-decoration:none;text-shadow:0 2px 3px black;font:700 18px var(--fonte)}
+#jornada .chamada-era strong{font:italic 800 24px var(--fonte);color:ivory;text-transform:uppercase}
+#jornada .chamada-era span{text-align:right}
+#jornada main .cartao-personagem{
+ background:radial-gradient(ellipse,#fff3c9 25%,#e9c78b 65%,#a66b3d);
+ color:#412115;text-align:center;padding:20px;outline:3px double #754324;outline-offset:-11px;
+ box-shadow:inset 0 0 33px #643315,0 15px 34px #0008;border-radius:2px;align-self:start;
+ grid-template-rows:auto auto auto auto;gap:6px;container-type:inline-size;transform:rotate(-1deg)
+}
+.procurado,.premio-cabeca b{font:bold 19cqw/.94 Georgia,serif;letter-spacing:-.065em;text-shadow:1px 2px #ffe9b4}
+#jornada .cartao-personagem .avatar{height:78cqw;min-height:205px;border:4px double #744720;border-radius:0;filter:sepia(.27) contrast(1.13)}
+#jornada .cartao-personagem .avatar img{object-fit:cover}
+#jornada .cartao-personagem .rotulo{display:none}
+#jornada .cartao-personagem .nome{color:inherit;text-shadow:none;font:bold 9cqw/1 Georgia}
+#jornada .cartao-personagem p.classe,#jornada .premio-cabeca a,#jornada .premio-cabeca small{color:#57331c;font:700 18px var(--fonte)}
+.premio-cabeca{display:grid;border-top:1px solid;padding:5px;gap:4px}
+.premio-cabeca b{font-size:8cqw}
+#jornada .insignias{position:absolute;inset:6px 6px auto auto;display:flex;gap:5px;flex-direction:column;align-items:flex-end;padding:0;width:auto;background:none;pointer-events:none}
+#jornada .insignias .saque{width:clamp(27px,2.75vw,52px);background-color:#12213aeb;border:1px solid var(--brilho);box-shadow:0 0 6px var(--brilho);border-radius:50%;pointer-events:auto}
+#jornada .vestuario h3 small{font-size:12px;color:#dbe9f5;text-transform:none}
+.comparar{display:flex;gap:8px;font:700 17px var(--fonte);color:var(--ouro);align-items:center}
+.comparar span{color:white;margin-left:auto}
+.comparar .mais{color:#8effae}.comparar .menos{color:#ff998b}
+#jornada .detalhe-item small:empty{display:none}
+#soltar{display:none}
+#jornada .receber{color:#fff5af;border:2px solid #ffdf76;box-shadow:0 0 16px #ffd650;background:#714013}
+#jornada #fantasma{position:fixed;z-index:2000;width:72px;translate:-50% -100%;pointer-events:none}
+#jornada .slot-jogo{cursor:grab;user-select:none;-webkit-touch-callout:none}
+#revelar{margin:auto;border:1px solid var(--ouro);border-radius:18px;width:min(92vw,420px);isolation:isolate;background:var(--painel);color:white}
+#revelar::backdrop{background:#020817c9;backdrop-filter:blur(7px)}
+#revelar>div{display:grid;justify-items:center;gap:10px;padding:28px;text-align:center}
+#revelar .saque{width:55%}
+#revelar small{color:var(--raio,#fdd777);font-size:23px}
+#revelar.fechado i{animation:sacode .24s ease-in-out infinite}
+#revelar.aberto i{animation:aparecer .5s cubic-bezier(.2,.7,.4,1.8);filter:drop-shadow(0 0 22px var(--raio))}
+#revelar.aberto::before{content:"";position:absolute;z-index:-1;inset:-50%;background:repeating-conic-gradient(var(--raio) 0deg,transparent 9deg 18deg);opacity:.24;animation:giro 14s linear infinite}
+#revelar.lenda{box-shadow:0 0 100px #ffac37ad}
+#revelar.lenda::before{opacity:.5}
+@keyframes aparecer{from{transform:scale(.08) rotate(-35deg)}}
+@keyframes sacode{33%{rotate:8deg}66%{rotate:-8deg}}
+.embarque{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;pointer-events:all;animation:cruzar .24s both;background:linear-gradient(#02091666,#031028ec),url(assets/img/porto/tempestade.webp) center/cover;color:#fff4da;text-align:center}
+.embarque section{width:min(92vw,600px);font:700 21px Barlow,sans-serif}
+.embarque strong{display:block;font:italic 800 clamp(38px,6vw,82px) Barlow,sans-serif;text-transform:uppercase;line-height:1.2}
+.embarque small{color:#ffd46a;letter-spacing:.16em;text-transform:uppercase}
+.embarque i{display:block;width:100%;height:3px;background:#ffe47c;margin:18px 0;transform-origin:left;animation:travessia .45s both}
+@keyframes cruzar{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,115% 0,100% 100%,0 100%)}}
+@keyframes travessia{from{scale:.05 1}}
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}}
+@media(pointer:coarse),(max-width:850px){
+ #soltar{position:fixed;z-index:800;bottom:5%;left:1%;width:98%;padding:5px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:#031127;box-shadow:0 5px 30px black}
+ #soltar span{background:var(--painel);display:grid;place-items:center;min-height:76px;border:1px solid var(--linha);font:700 15px var(--fonte)}
+ #jornada .chamada-era{padding:9px 12px;font-size:16px}
+ #jornada .chamada-era strong{font-size:20px}
+}
+
+/* Navegação, portos e encontros */
+#atmosfera{position:absolute;inset:0;z-index:1;pointer-events:none;width:100%;height:100%;mix-blend-mode:normal}
+#jornada .world-top #guia{display:flex;align-items:center;justify-content:center;gap:3px;padding-block:4px;min-width:0}
+#jornada #guia span.agulha{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:50%;border:2px solid #e4ad54;background:radial-gradient(ellipse at 35% 20%,#3d9cbc,#071930 72%);box-shadow:0 0 0 1px #603810,inset 0 0 0 2px #091021;color:#ffcf44;text-shadow:0 1px 2px black;font-size:17px}
+#guia .agulha::after{content:"";position:absolute;inset:-4px;border:1px dotted #754222;border-radius:50%;animation:giro 6s linear infinite}
+#jornada #encontro,#jornada #atracar{position:absolute;z-index:6;top:26%;left:50%;transform:translateX(-50%);display:flex;justify-content:center;gap:6px;width:max-content;max-width:96%}
+#jornada #atracar{top:auto;bottom:154px;padding:8px 16px;font:italic 800 20px var(--fonte);background:var(--sol);border:2px solid #fff7b8;border-radius:6px;box-shadow:0 4px #a04913,0 6px 18px #0006;color:#281b0a;text-decoration:none}
+#jornada .world-zone #clima{display:block;font-size:12px}
+#jornada .figura{display:block;aspect-ratio:1;background:url(assets/img/era/encontros.webp) 0 0/200% 200% no-repeat;filter:drop-shadow(0 3px 8px #05091066)}
+#jornada .figura[data-arte=kraken]{background-position:100% 0}
+#jornada .figura[data-arte=almirante]{background-position:0 100%}
+#jornada .figura[data-arte=moça]{background-position:100% 100%}
+#jornada .battle-center{grid-template-rows:auto minmax(86px,1fr) auto auto}
+#jornada .battle-center #tecnica{background:#112841;border-color:#f5c56d;color:var(--ouro);font:700 18px var(--fonte);padding:7px}
+#jornada .fighter-portrait .figura{height:117%;position:absolute;bottom:-10%;max-width:116%}
+#jornada #enemy-card[data-fase="2"]{--cor:#ff8c14!important}
+#jornada #enemy-card[data-fase="3"]{--cor:#ed1459!important;box-shadow:inset 0 0 36px #dd2346a6}
+#jornada #enemy-desc.perigo{display:inline-block;background:#a01817;color:#fff;padding:3px 10px;border-radius:3px}
+.golpes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+#jornada .cidade{display:grid;gap:12px;width:min(96%,1440px)}
+.caminho{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;background:#081631e8;border-radius:9px}
+.caminho a,#escolhas a{font:700 18px var(--fonte);text-decoration:none}
+.quadra{position:relative;overflow-x:auto;border:2px solid var(--ouro);border-radius:14px;background:#09203e;box-shadow:0 4px 30px #081025}
+#praca{position:relative;max-width:100%;width:100%;height:clamp(390px,60dvh,810px);isolation:isolate;cursor:crosshair;overflow:hidden}
+#praca::before{content:"";position:absolute;inset:0;background:var(--cenario,url(assets/img/era/cidade.webp)) center 48%/cover;filter:var(--clima);z-index:-1}
+#jornada #praca button[data-lugar]{display:flex;align-items:center;justify-content:center;gap:4px;position:absolute;translate:-50% -50%;background:linear-gradient(#244261,#081627);box-shadow:0 3px 16px #0008;min-height:40px;color:ivory;border:2px solid #ecc071;text-transform:uppercase;font:italic 800 clamp(17px,1.55vw,27px) var(--fonte);padding:4px 14px 4px 6px}
+#praca button::after{content:"";position:absolute;bottom:-11px;border:5px solid transparent;border-top-color:#ecc071}
+#praca .saque{width:38px}
+#andante{position:absolute;left:50%;top:64%;width:66px;aspect-ratio:1;translate:-50% -66%;border-radius:50%;isolation:isolate;background:#104265;box-shadow:0 0 0 3px #fff,0 0 0 5px #ffc148,0 12px 12px #160b2088;pointer-events:none;transition:left linear,top linear}
+#andante img{width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:50%}
+#fala{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:10px 20px}
+#fala .figura{width:clamp(80px,8vw,135px)}
+#escolhas{display:flex;gap:10px;flex-wrap:wrap}
+#jornada #escolhas a,#jornada .embarcar{display:inline-block;border-radius:7px;padding:10px 19px;background:var(--sol);color:#291907;font:italic 800 20px var(--fonte);text-transform:uppercase;text-decoration:none}
+#jornada #escolhas a+a{background:var(--botao);color:ivory}
+/* Jornal da frota */
+#jornada .gazeta{width:min(95%,1270px);display:grid;gap:14px;min-width:0;grid-template-columns:100%}
+#editorias{display:flex;align-items:center;overflow-x:auto;border:1px solid var(--linha);background:var(--painel);border-radius:10px}
+#jornada #editorias a{flex:auto;text-align:center;color:#fff4d9;text-decoration:none;font:italic 800 clamp(18px,2vw,26px) var(--fonte);padding:12px;white-space:nowrap;text-transform:uppercase}
+#jornada #editorias [aria-current=page]{background:var(--sol);color:#29160b}
+#frente{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(260px,34vh,390px);padding:3vw;border-radius:12px;border:1px solid #ffdf83;background:linear-gradient(100deg,#0b1934f5,#0717338a 50%,#24547c21),url(assets/img/porto/tempestade.webp) 46% 43%/cover}
+#frente .figura{position:absolute;z-index:-1;right:6%;top:-7%;height:125%}
+#jornada #frente #manchete{font-size:clamp(38px,5vw,72px);text-transform:uppercase;max-width:67%;line-height:.95;margin-block:8px}
+#frente p{margin-bottom:18px}
+#jornada #rel{color:#fff;font-size:22px}
+.rede{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px}
+.rede button{flex:none}
+.gazeta :is(strong,b){font:700 20px var(--fonte)}
+#jornada .gazeta :is(.rede p,#edicao p){font-size:14px}
+#jornada #resposta{color:#ffde98;background:#08152ef0;padding:8px 15px}
+#resposta:empty{display:none}
+.colunas,.grade-ilhas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#edicao section{padding:20px;background:var(--painel);border-radius:12px;border:1px solid var(--linha)}
+#jornada #edicao h2{margin-bottom:12px;text-transform:uppercase;color:var(--ouro)}
+#jornada #edicao h3{margin:16px 0}
+#edicao p{margin-bottom:12px}
+#edicao article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 8px;border-bottom:1px solid #6888a444;background:#081a3266;overflow-wrap:anywhere}
+#edicao article small,#edicao article b{display:block;color:var(--ouro)}
+#edicao article span{font:700 19px var(--fonte);flex:auto}
+#edicao article a{font:700 18px var(--fonte);text-decoration:none}
+#edicao .lote{flex-wrap:wrap}
+.lote .saque{width:65px}
+.lote form{display:flex;gap:6px}
+#jornada .lote input{width:97px}
+.den{display:grid;align-content:start;text-align:center}
+.den img{width:min(68%,216px);margin:auto;animation:flutuar 4s infinite}
+#carta{display:grid;gap:12px;text-align:left}
+#carta label{font:700 18px var(--fonte)}
+#carta textarea{min-height:90px}
+@media(min-width:641px) and (max-width:910px){
+ #jornada .battle-center{grid-template-rows:auto auto auto}
+ #jornada .battle-actions{grid-row:1/4}
+}
+@media(max-width:760px){
+ #jornada .world-top .world-actions button,#jornada .world-top .world-actions a{font-size:13px;padding:0 4px}
+ #jornada .world-zone #clima{font-size:10px}
+ #jornada #atracar{bottom:calc(min(28%,165px) + 51px);font-size:17px}
+ #jornada #encontro{top:15%}
+ .colunas,.grade-ilhas{grid-template-columns:1fr}
+ .rede{flex-direction:column;align-items:start}
+ #frente .figura{height:auto;width:60%;top:auto;bottom:3%;right:-9%}
+ #frente p{max-width:62%}
+ #jornada #frente #manchete{font-size:33px}
+ #jornada .gazeta{gap:9px}
+ #jornada #editorias a{font-size:16px}
+ #edicao section{padding:12px}
+ #edicao .lote{gap:7px}
+ #edicao .lote .saque{width:42px}
+ #edicao article{flex-wrap:wrap}
+ #praca{min-width:100%;height:clamp(325px,48dvh,470px)}
+ #praca::before{background-size:150% 100%}
+ #jornada #praca button[data-lugar]{font-size:16px;padding:4px 6px}
+ #praca button i.saque{width:29px}
+ #andante{width:46px}
+ #fala{gap:9px;padding:10px;grid-template-columns:auto 1fr}
+ #fala .figura{width:60px}
+ #fala p{font-size:13px}
+ #escolhas{grid-column:1/-1}
+ #jornada #escolhas a{font-size:16px;flex:auto;text-align:center}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #jornada #atracar{bottom:60px;left:auto;right:9px;transform:none}
+ #jornada .world-top #guia{font-size:13px}
+ #jornada .world-top #guia span.agulha{display:none}
+}
+#jornada main.cidade{animation:none;padding:12px 0}
+#revelar button{color:#321e0c;background:var(--sol);border:1px solid #ffe89b;border-radius:6px;font:italic 800 19px var(--fonte);padding:7px 16px}
+@keyframes giro{to{rotate:360deg}}
+
+/* A roupa acompanha a posição da arte original em cada recorte. */
+#jornada .traje{display:block;position:absolute;pointer-events:none}
+.traje .peca{position:absolute;display:block}
+.peca[data-encaixe=roupa]{inset:0;background:url(assets/img/porto/capitao.webp) center/100% 100%;clip-path:polygon(0% 20%,46% 19%,58% 49%,73% 52%,69% 23%,100% 23%,100% 49%,81% 50%,76% 58%,94% 69%,100% 93%,63% 80%,59% 69%,44% 100%,0% 100%);filter:hue-rotate(var(--matiz)) saturate(1.4);opacity:.69}
+.peca[data-encaixe=arma]{top:63%;left:83.2%;width:3.8%;height:38%;border-radius:90%;transform-origin:top;rotate:-2deg;background:linear-gradient(90deg,transparent,var(--magia),transparent);box-shadow:0 0 10px var(--magia);animation:lamina 1.6s ease-in-out infinite alternate}
+.peca[data-encaixe=acessorio],.peca[data-encaixe=reliquia],.peca[data-encaixe=naval]{background:radial-gradient(circle at 30% 30%,#fff,var(--magia) 44%,#563116 62%);width:5.3%;aspect-ratio:1;top:34%;left:65%;border-radius:50%;border:1px solid #ffe89c;box-shadow:0 0 12px var(--magia)}
+.peca[data-encaixe=acessorio]{top:60%;left:35%}
+.peca[data-encaixe=naval]{top:62%;left:72%;width:7%;outline:2px dotted var(--magia)}
+@keyframes lamina{from{opacity:.4}to{opacity:.95}}
+#jornada .insignias{z-index:1}
+#jornada .modelo .insignias{inset:7px 7px auto auto;gap:4px;width:auto}
+#jornada .modelo .insignias i{width:clamp(25px,2.5vw,40px)}
+#jornada .fighter-portrait .traje{z-index:0}
+#jornada .gazeta #editorias{flex-wrap:wrap}
+#jornada .chamada-era+section{min-width:0}
+#jornada #praca{touch-action:manipulation}
+@media(max-width:520px){
+ #jornada .gazeta #editorias a{padding:10px 6px;font-size:15px}
+ #jornada .gazeta #editorias a:last-child{flex-basis:100%;border-top:1px solid var(--linha)}
+ #jornada .world-top .world-actions #radar{max-width:29%;font-size:12px}
+ #jornada .world-top .world-actions a,#jornada .world-top .world-actions #world-reset{padding:0 2px;font-size:12px}
+}
