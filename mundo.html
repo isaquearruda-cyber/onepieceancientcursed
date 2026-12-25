@@ -75,13 +75,15 @@
         }
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=2" defer></script>
+    <script src="viagem.js?v=rumo1" defer></script>
     <link rel="stylesheet" href="acao.css?v=1">
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=1"></script>
+    <script src="era.js?v=2"></script>
+    <link rel="stylesheet" href="rumo.css?v=1">
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="mundo" class="mundo-jogavel">
-    <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
+    <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
     <main class="world-app">
         <header class="world-top">
             <button type="button" id="guia" hidden><span>➤</span> <b></b></button>
@@ -140,12 +142,12 @@
             <div class="world-log" id="world-log"></div>
         </section>
     </main>
-    <script src="mares-dados.js?v=viagem1"></script>
+    <script src="mares-dados.js?v=rumo1"></script>
     <script src="musica-fundo.js?v=era1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
-    <script src="supabase-config.js"></script>
-    <script src="frota.js?v=1"></script>
-    <script src="oceano.js?v=1"></script>
+    
+    
+    <script src="oceano.js?v=rumo1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
         const sistemas = window.RpgSistemas || {
@@ -185,16 +187,16 @@
 
         function criarMapaCadastrado() {
             const regioes = {
-                east: { x: 520, y: 460, w: 720, h: 780 },
-                north: { x: 1560, y: 420, w: 760, h: 760 },
-                south: { x: 560, y: 1480, w: 780, h: 720 },
-                west: { x: 1600, y: 1500, w: 780, h: 720 },
-                reverse: { x: 2600, y: 950, w: 760, h: 1000 },
-                calm: { x: 3700, y: 520, w: 680, h: 720 },
-                paraiso: { x: 3580, y: 1540, w: 1040, h: 880 },
-                skypiea: { x: 1760, y: 2500, w: 820, h: 620 },
-                novo: { x: 3240, y: 2680, w: 1120, h: 980 },
-                red: { x: 4620, y: 1560, w: 560, h: 1600 }
+                east: { x: 730, y: 500, w: 1200, h: 800 },
+                north: { x: 3950, y: 530, w: 1400, h: 790 },
+                south: { x: 1150, y: 2870, w: 1500, h: 780 },
+                west: { x: 3870, y: 2830, w: 1580, h: 750 },
+                reverse: { x: 500, y: 1700, w: 840, h: 720 },
+                calm: { x: 1840, y: 2300, w: 1400, h: 210 },
+                paraiso: { x: 1720, y: 1720, w: 1310, h: 850 },
+                skypiea: { x: 2090, y: 500, w: 860, h: 740 },
+                novo: { x: 4060, y: 1710, w: 1700, h: 840 },
+                red: { x: 2800, y: 1650, w: 260, h: 1750 }
             };
             const fallbackRegioes = [
                 { x: 520, y: 460, w: 720, h: 780 },
@@ -222,8 +224,13 @@
                     const linha = Math.floor(indiceIlha / colunas);
                     const pos = indiceIlha % colunas;
                     const coluna = linha % 2 ? colunas - 1 - pos : pos;
-                    const x = regiao.x + (coluna - (colunas - 1) / 2) * Math.min(315, regiao.w / colunas);
-                    const y = regiao.y + (linha - (linhas - 1) / 2) * Math.min(266, regiao.h / linhas) + 22 * (coluna % 2);
+                    let x = regiao.x + (coluna - (colunas - 1) / 2) * Math.min(315, regiao.w / colunas);
+                    let y = regiao.y + (linha - (linhas - 1) / 2) * Math.min(266, regiao.h / linhas) + 22 * (coluna % 2);
+                    if(mar.id==="calm"){x=1240+indiceIlha*580;y=indiceIlha===2?1140:2290}
+                    if(mar.id==="red"){x=2800;y=ilha.id==="mariejois"?790:1330}
+                    if(ilha.id==="reverse-red"){x=110;y=1170}
+                    if(ilha.id==="fishman-island"){x=2800;y=1720}
+                    if(ilha.id==="sabaody"){x=2360;y=1710}
                     ilhasGeradas.push({
                         id: mar.id + "-" + ilha.id,
                         ilhaId: ilha.id,
@@ -243,32 +250,18 @@
                     rotasGeradas.push([mar.id + "-" + ilha.id, mar.id + "-" + ordenadas[indiceIlha + 1].id]);
                 });
             });
-            ["east", "north", "south", "west"].forEach((marId) => {
-                const mar = maresCadastrados.find((item) => item.id === marId);
-                const reverse = maresCadastrados.find((item) => item.id === "reverse");
-                if (mar?.ilhas?.length && reverse?.ilhas?.length) {
-                    rotasGeradas.push([mar.id + "-" + mar.ilhas[mar.ilhas.length - 1].id, "reverse-" + reverse.ilhas[0].id]);
-                }
-            });
-            [
-                ["reverse", "paraiso"],
-                ["reverse", "calm"],
-                ["paraiso", "skypiea"],
-                ["paraiso", "novo"],
-                ["novo", "red"],
-                ["red", "calm"]
-            ].forEach((ponte) => {
-                const origem = maresCadastrados.find((item) => item.id === ponte[0]);
-                const destino = maresCadastrados.find((item) => item.id === ponte[1]);
-                if (origem?.ilhas?.length && destino?.ilhas?.length) {
-                    rotasGeradas.push([origem.id + "-" + origem.ilhas[origem.ilhas.length - 1].id, destino.id + "-" + destino.ilhas[0].id]);
-                }
-            });
+            for(const [a,b] of Travessias)rotasGeradas.push([a,b]);
             return { ilhas: ilhasGeradas, rotas: rotasGeradas, zonas: zonasGeradas };
         }
 
         const mapaCadastrado = criarMapaCadastrado();
         const ilhas = mapaCadastrado.ilhas;
+        const chegada=ilhas.find(i=>i.id===localStorage.getItem(Bordo.local));
+        if(chegada){
+            estadoMundo.x=chegada.x;estadoMundo.y=chegada.y+50;
+            localStorage.setItem("rpg_world_"+nomeNormalizado,JSON.stringify(estadoMundo));
+            localStorage.removeItem(Bordo.local);
+        }
         const rotas = mapaCadastrado.rotas;
         const zonas = mapaCadastrado.zonas;
         document.getElementById("world-name").textContent = personagem?.nome || "Sem personagem";
@@ -280,7 +273,7 @@
 
         const guia = document.getElementById("guia");
         const pedido = new URLSearchParams(location.search).get("destino");
-        const marcada = Era.ler("rpg_viagem_atual",{}).alvo;
+        const marcada = Era.ler("rpg_viagem_atual_"+Era.nome,{}).alvo;
         const destino = ilhas.find(ilha=>ilha.id===(pedido||marcada)) || ilhas.find(ilha=>!estadoMundo.routes?.includes(ilha.id)) || ilhas[0];
         const vantagemNaval = Era.bonus("naval");
         const artes = {};
@@ -371,9 +364,9 @@
             try {
                 await carregarScript("assets/vendor/phaser/phaser.min.js", "phaser-world").catch(() => carregarScript("https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js", "phaser-world-cdn"));
                 if (!window.Phaser) throw new Error("Phaser indisponível");
-                await Promise.all(["atlas", "ilhas", "itens", "encontros"].map(async nome => {
+                await Promise.all(["atlas", "ilhas", "itens", "encontros","abismo","terras"].map(async nome => {
                     const imagem = new Image();
-                    imagem.src = "assets/img/" + (nome==="encontros"?"era/":"viagem/") + nome + ".webp";
+                    imagem.src = "assets/img/" + (nome==="encontros"?"era/":["abismo","terras"].includes(nome)?"rumo/":"viagem/") + nome + ".webp";
                     await imagem.decode();
                     artes[nome] = imagem;
                 }));
@@ -407,6 +400,17 @@
             this.textures.addSpriteSheet("ilhas", artes.ilhas, {frameWidth:280, frameHeight:280});
             this.textures.addSpriteSheet("itens", artes.itens, {frameWidth:200, frameHeight:200});
             this.add.image(0,0,"agua").setOrigin(0).setDisplaySize(worldSize.w,worldSize.h);
+            this.textures.addSpriteSheet("abismo",artes.abismo,{frameWidth:480,frameHeight:480});
+            this.textures.addSpriteSheet("terras",artes.terras,{frameWidth:768,frameHeight:512});
+            for(const y of [1140,2290]){
+                this.add.rectangle(2600,y,5200,210,0x053f56,.75);
+                for(let x=360;x<5200;x+=830)this.add.text(x,y-95,"CALM BELT  ·  REIS DOS MARES",{fontFamily:"Barlow",color:"#8cf5fb",fontSize:"21px"}).setDepth(2);
+            }
+            for(const [x,w] of [[2800,175],[25,50],[5175,50]]){
+               this.add.rectangle(x,1700,w,3400,0x851e20,.88).setStrokeStyle(12,0xff9855,.76);
+            }
+            for(const y of [300,2700])this.add.text(2800,y,"RED LINE",{fontFamily:"Barlow",fontSize:"32px"}).setAngle(90);
+            for(const y of [1330,1720])this.add.rectangle(2800,y,204,160,0x116681,.95);
             zonas.forEach(zona => {
                 this.add.text(zona.x + zona.w/2, zona.y + 16, zona.nome.toUpperCase(), {
                     fontFamily:"Barlow", fontSize:"32px", color:"#fff4c6", stroke:"#12365c", strokeThickness:5
@@ -435,7 +439,9 @@
             localTexture.generateTexture("worldLocal", 36, 36);
             localTexture.destroy();
             ilhas.forEach(ilha => {
-                this.add.image(ilha.x, ilha.y - 14, "ilhas", arteDaIlha(ilha.marId, ilha.ilhaId))
+                const especial=({"novo-zou":0,"paraiso-little-garden":1,"red-mariejois":2,"calm-ninho-reis":3})[ilha.id];
+                if(especial!==undefined)this.add.image(ilha.x,ilha.y-8,"terras",especial).setDisplaySize(206,158).setDepth(4);
+                else this.add.image(ilha.x, ilha.y - 14, "ilhas", arteDaIlha(ilha.marId, ilha.ilhaId))
                     .setDisplaySize(170,170).setDepth(4);
                 const titulo = this.add.text(ilha.x, ilha.y + 86, ilha.nome, {
                     fontFamily:"Barlow", fontSize:"20px", color:ilha === destino ? "#ffd75a" : "#fff5dc",
@@ -684,7 +690,13 @@
                 return;
             }
             Oceano.atualizar(this.time.now);
-            const speed = (keys.SHIFT.isDown ? 335 : 235)+vantagemNaval;
+            const calmo=Oceano.calmo(player.y);
+            const tempestade=document.getElementById("clima").textContent.includes("Tempestade");
+            const speed = ((keys.SHIFT.isDown ? 335 : 235)+vantagemNaval)*(calmo?.52:tempestade?.78:1);
+            if(Math.abs(player.x-2800)<88&&Math.abs(player.y-1330)>80&&Math.abs(player.y-1720)>80){
+                player.setX(player.x<2800?2710:2890);moveTarget=null;
+                log("Red Line · Use Red Port ou a passagem submarina na Ilha dos Homens-Peixe.");
+            }
             const left = cursors.left.isDown || keys.A.isDown || teclasMobile.left;
             const right = cursors.right.isDown || keys.D.isDown || teclasMobile.right;
             const up = cursors.up.isDown || keys.W.isDown || teclasMobile.up;
@@ -735,7 +747,8 @@
             }
             player.aura.setPosition(player.x, player.y);
             const zonaAtual = zonas.find((zona) => player.x >= zona.x && player.x <= zona.x + zona.w && player.y >= zona.y && player.y <= zona.y + zona.h);
-            const nomeZona = zonaAtual?.nome || "Mar aberto";
+            const nomeZona = calmo?"Calm Belt · Sem vento":zonaAtual?.nome || "Mar aberto";
+            if(zoneNameEl.textContent!==nomeZona)Bordo.somRegional(calmo?'calm':RpgMaresDados.find(m=>m.nome===nomeZona)?.id);
             if (zoneNameEl.textContent !== nomeZona) zoneNameEl.textContent = nomeZona;
             estadoMundo.x = Math.round(player.x);
             estadoMundo.y = Math.round(player.y);

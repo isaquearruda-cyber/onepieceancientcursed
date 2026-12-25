@@ -8,7 +8,7 @@
         ["eventos","Eventos","especiais"],["conquistas","Conquistas","tesouros"],["beta-recompensas","Prêmios","recursos"],
         ["bando","Bando","nauticos"],["amigos","Amigos","tecnologicos"],["correio","Correio","documentos"],
         ["notificacoes","Notificações","navegacao"],
-        ["cidade","Cidade","nauticos"],["gazeta","Jornal mundial","livro"]
+        ["navio","Meu navio","navio"],["aventuras","Explorar","navegacao"],["conselho","Multiplayer","nauticos"],["cidade","Cidade","nauticos"],["gazeta","Jornal mundial","livro"]
     ];
     const regional = tela.startsWith("mar-");
     const [,titulo,icone] = paginas.find(([id]) => id === tela) || ["",document.querySelector("h1").textContent,"navegacao"];
@@ -17,7 +17,7 @@
     barra.innerHTML = `
         <a class="retorno" href="${regional ? "aventura" : "lobby"}.html" aria-label="${regional ? "Voltar ao atlas" : "Voltar ao lobby"}" title="${regional ? "Atlas" : "Lobby"}">‹</a>
         <i class="saque" data-tipo="${icone}"></i><strong></strong>
-        <nav aria-label="Destinos rápidos">${[["mundo","Aventura"],["aventura","Atlas"],["inventario","Inventário"],["missoes","Missões"]].map(([id,nome]) => `<a href="${id}.html" ${id === tela || (regional && id==="aventura") ? 'aria-current="page"' : ''}>${nome}</a>`).join("")}</nav>
+        <nav aria-label="Destinos rápidos">${[["mundo","Aventura"],["aventura","Atlas"],["navio","Navio"],["inventario","Inventário"]].map(([id,nome]) => `<a href="${id}.html" ${id === tela || (regional && id==="aventura") ? 'aria-current="page"' : ''}>${nome}</a>`).join("")}</nav>
         <a class="jogador" href="perfil.html"><img alt=""><span></span></a>
         <button aria-label="Menu do jogo" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M1 3h22v3H1zm0 7h22v3H1zm0 7h22v3H1z"/></svg></button>`;
     barra.querySelector("strong").textContent = titulo;

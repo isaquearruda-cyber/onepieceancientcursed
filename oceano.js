@@ -92,14 +92,14 @@ window.Oceano=(()=>{
     function atualizar(ms){
         if(!barco)return;
         if(ms-anterior>(Era.mov?50:700)){atmosfera(ms);anterior=ms}
-        trecho+=Math.hypot(barco.x-ultimoX,barco.y-ultimoY);ultimoX=barco.x;ultimoY=barco.y;
+        trecho+=Math.hypot(barco.x-ultimoX,barco.y-ultimoY)*(calmo(barco.y)?2.4:1);ultimoX=barco.x;ultimoY=barco.y;
         if(trecho>=proximo&&!monstro && !document.querySelector("dialog[open]")){
-            const n=Math.random()<.5?0:1;
+            const n=calmo(barco.y)&&Math.random()<.68?5:Math.floor(Math.random()*6);
             const pos=barco.x+(barco.x>4900?-135:135);
-            monstro=cena.add.image(pos,barco.y-5,"criaturas",n).setDepth(9).setDisplaySize(144,144);
-            monstro.tipo=n?"kraken":"serpente";
+            monstro=cena.add.image(pos,barco.y-5,n<2?"criaturas":"abismo",n<2?n:n-2).setDepth(9).setDisplaySize(144,144);
+            monstro.tipo=["serpente","kraken","tritao","wotan","sereiano","rei"][n];
             if(Era.mov)cena.tweens.add({targets:monstro,y:monstro.y-10,duration:1170,yoyo:true,repeat:-1});
-            $("enfrentar").textContent=n?"Enfrentar Kraken":"Enfrentar serpente";
+            $("enfrentar").textContent="Enfrentar "+["serpente","Kraken","homem-peixe","Wotan","sereiano","Rei dos Mares"][n];
             $("encontro").hidden=false;
             Era.som("onda");
         }
@@ -116,5 +116,6 @@ window.Oceano=(()=>{
             a.href="cidade.html?ilha="+encodeURIComponent(perto);
         }
     }
-    return {iniciar,atualizar,porto};
+    function calmo(y){return Math.abs(y-1140)<=105||Math.abs(y-2290)<=105}
+    return {iniciar,atualizar,porto,calmo};
 })();

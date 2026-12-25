@@ -1,0 +1,113 @@
+/* Convés, exploração e armazém */
+#jornada[data-tela=navio]{--fundo:url(assets/img/porto/enseada.webp)}
+#jornada[data-tela=aventuras]{--fundo:url(assets/img/era/cidade.webp)}
+#jornada.embarcado :is(#ponte,#destinos),#jornada [hidden]{display:none!important}
+#jornada .rumo,#jornada #navio{display:grid;gap:16px}
+#jornada #navio{grid-template-columns:minmax(0,1fr) clamp(300px,26vw,380px);gap:14px}
+#navio aside{grid-column:2;grid-row:1/4;align-self:start}
+#navio #proa,#navio #ordens,#navio #casco{grid-column:1}
+#proa,.rumo .painel,#balcao{padding:clamp(13px,1.45vw,21px);min-width:0;overflow-wrap:anywhere}
+#proa{background:linear-gradient(110deg,#04152def,#0c3453ee);border-left:4px solid #ffcc63;border-radius:5px}
+.linha-mar,.filtros-mar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#jornada .rumo h2,#jornada #balcao h2{font:italic 800 clamp(24px,2.3vw,42px)/1.08 var(--fonte);color:#fff9df;margin:4px 0}
+#jornada .rumo h3,#jornada #balcao h3{font:700 22px/1.12 var(--fonte);color:var(--claro)}
+#jornada .rumo :is(small,label),#jornada #balcao small,.cena-mar small{font:700 15px/1.2 Barlow,sans-serif;color:#ffd576;letter-spacing:.095em;text-transform:uppercase}
+#jornada .rumo p{color:#cce2ee;line-height:1.5;margin:8px 0 12px}
+#jornada .rumo .painel :is(button,a){margin:4px 6px 4px 0}
+#jornada .rumo a{display:inline-block;text-decoration:none;color:#9deaff;font:700 19px Barlow,sans-serif;padding:6px 10px;border-bottom:1px solid #3a798f}
+#jornada .rumo a.principal{background:var(--sol);color:#2c180b;border-radius:6px;padding:12px}
+#jornada .rumo input,#jornada .rumo select{margin:6px 0}
+#jornada .rumo input[type=color]{width:58px;vertical-align:middle;height:40px;padding:3px;margin-inline:6px}
+#jornada #partida :is(a,button){display:block;text-align:center;width:100%;margin:10px 0}
+#grupo{margin-top:12px}#grupo .linha-mar{margin-top:8px;padding:9px;border:1px solid #45637a;border-radius:5px;background:#0a1728}
+#relogio{color:#ffd876;font:italic 800 clamp(23px,3vw,46px)/1 Barlow,sans-serif;font-variant-numeric:tabular-nums}
+#esteira{margin:18px 16px 4px;position:relative;height:5px;background:linear-gradient(90deg,#ffcd59 var(--via),#355977 var(--via));border-radius:9px}
+#esteira i{position:absolute;left:var(--via);width:44px;top:50%;translate:-50% -58%;scale:-1 1}
+#casco{position:relative;aspect-ratio:16/9;overflow:hidden;background:url(assets/img/rumo/navio.webp) center/cover;border-radius:12px;border:2px solid #e8c17b;box-shadow:0 6px 18px #03091288}
+#casco.avaria{box-shadow:inset 0 0 80px #b10e0e;border-color:#ff6443}
+#casco::before{content:"";position:absolute;inset:82% -30% 0;background:repeating-radial-gradient(ellipse at center,#ffffff30,transparent 24px,transparent 63px);animation:marejar 8s ease-in-out infinite alternate}
+@keyframes marejar{to{transform:translateX(12%) scale(1.08,1.24)}}
+#bandeira{position:absolute;left:5%;top:5%;width:8%;height:9%;display:grid;place-items:center;clip-path:polygon(0 0,100% 8%,76% 47%,100% 97%,0 90%);font-size:clamp(13px,1.7vw,30px);padding-right:1%;color:#fff3bf}
+#jornada #casco [data-sala]{position:absolute;translate:-50% -50%;min-height:34px;padding:7px 13px;border-radius:4px;border:1px solid #ffe7a7;box-shadow:0 4px 12px #0009;background:#061c34e8;font:700 clamp(14px,1.5vw,24px)/1 Barlow,sans-serif}
+#casco [data-sala]::after{content:"";width:7px;height:7px;background:#ffdf81;bottom:-12px;left:48%;position:absolute;rotate:45deg;box-shadow:0 0 8px #ffb732}
+#jornada #casco [aria-pressed=true]{background:var(--sol);color:#351b10;text-shadow:none}
+#ordens{min-height:145px}
+#recado:not(:empty){position:fixed;inset:auto auto 7% 50%;transform:translateX(-50%);background:#071629f5;border:1px solid #f5d37b;box-shadow:var(--sombra);padding:15px 22px;color:#ffe39f;z-index:201;width:max-content;max-width:88vw;border-radius:8px;font:700 20px Barlow,sans-serif}
+.convite-mar,.mercadorias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.convite-mar h3{margin-top:16px}.convite-mar article{border-top:1px solid #ffffff26;margin-top:12px}
+#trilha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}
+.paisagem{display:flex;flex-direction:column;justify-content:end;min-height:255px;background:url(assets/img/era/cidade.webp) center/cover;border-radius:8px;box-shadow:inset 0 -146px 90px -48px #02112c;padding:20px 18px 8px;text-shadow:0 1px 6px black}
+.filtros-mar{margin:12px 0}.filtros-mar select{flex-basis:38%}
+.mercadorias{max-height:440px;overflow-y:auto;overscroll-behavior:contain;padding:0 6px 8px 0;gap:9px}
+.mercadorias article{display:grid;grid-template-columns:64px 1fr;align-items:center;padding:12px;background:linear-gradient(115deg,#23496c,#10213a);border:1px solid #768fb388;border-radius:7px;gap:9px}
+.mercadorias span{color:#c3e6ef;font-size:13px}
+.mercadorias .saque{width:64px}
+#jornada #balcao button{grid-column:span 2;font-size:17px;background:#0c1c31;color:#ffdb81;min-height:35px}
+#jornada #balcao button:hover{background:var(--sol);color:#140c09;text-shadow:none}
+#jornada #praca[data-terra]::before,#jornada :is(.ponto-ilha i,#postal,.paisagem)[data-terra],.cena-mar[data-terra]{background-image:url(assets/img/rumo/terras.webp)!important;background-size:200% 200%!important;background-position:var(--pos)!important}
+[data-terra="0"]{--pos:0% 0%}[data-terra="1"]{--pos:100% 0%}[data-terra="2"]{--pos:0% 100%}[data-terra="3"]{--pos:100% 100%}
+#jornada .ponto-ilha i[data-terra]{border-radius:50%;border:2px solid #ffe39c}
+#postal[data-terra]{box-shadow:inset 0 -146px 95px -46px #000d25;text-shadow:0 2px 4px black}
+.faixas:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 52%,#742317b0 52%,#dd5e2edf 54%,#8d251ee6 57%,transparent 57%),linear-gradient(transparent 29%,#0e4658ce 29% 36%,transparent 36% 63%,#0e4658ce 63% 70%,transparent 70%)}
+.travessias{color:#aedbe9;max-height:175px;overflow:auto;margin:10px 0}
+.travessias summary{cursor:pointer;color:#ffe292;font:700 19px Barlow,sans-serif}
+.travessias a{display:block;color:#bdefff;text-decoration:none;background:#112441;padding:9px;margin:4px 0}
+#jornada .figura:is([data-arte=rei],[data-arte=tritao],[data-arte=wotan],[data-arte=sereiano]){background-image:url(assets/img/rumo/abismo.webp);background-size:200% 200%;background-position:0 0}
+#jornada .figura[data-arte=rei]{background-position:100% 100%}
+#jornada .figura[data-arte=wotan]{background-position:100% 0}
+#jornada .figura[data-arte=sereiano]{background-position:0 100%}
+#jornada .ferido,.ferido #player-card{box-shadow:inset 0 0 45px #dc173955}
+.ferido [data-saude]{color:#ff998a!important}
+.desperto #player-portrait{filter:drop-shadow(0 0 14px #ba7bff)}
+#jornada #andante{background:none;border:0;box-shadow:none;width:clamp(53px,6vw,85px);aspect-ratio:80/108;translate:-50% -85%;pointer-events:none}
+#andante.esquerda{scale:-1 1}
+.marujo{width:96px;filter:drop-shadow(0 0 5px var(--aura));overflow:visible}
+#andante .marujo{width:100%}
+.ascenso{filter:drop-shadow(0 0 6px white) drop-shadow(0 0 16px #b847ff)}
+.ascenso .peito{--cabelo:#fff4ff;--casaca:#8a4aff}
+.peito{animation:respira 2s ease-in-out alternate infinite}
+.andando :is(.braco,.passo){transform-box:fill-box;transform-origin:top;animation:passada .22s ease-in-out infinite alternate}
+.andando .outro{animation-direction:alternate-reverse}
+#pose{position:fixed;inset:32% auto auto 50%;translate:-50%;z-index:190;pointer-events:none}#pose svg{width:166px}
+#pose .braco{transform-box:fill-box;transform-origin:top;transform:rotate(125deg)}
+#pose .outro{transform:rotate(-125deg)}
+@keyframes passada{from{rotate:-22deg}to{rotate:24deg}}
+@keyframes respira{to{translate:0 -2px}}
+body .cena-mar{position:fixed;z-index:9999;inset:0;width:100%;height:100%;border:0;color:#fff5d4;background:url(assets/img/porto/enseada.webp) center/cover;box-shadow:inset 0 0 0 100vw #02122e7d;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 3px 16px #000;cursor:pointer;padding:20px;animation:revelar .5s ease-out}
+.cena-mar b{font:italic 800 clamp(40px,8vw,114px)/1.15 Barlow,sans-serif;text-transform:uppercase;animation:revelar .95s ease-out}
+.cena-mar span{font:700 clamp(18px,2vw,30px) Barlow,sans-serif}
+.cena-mar em{margin-top:30px;font:16px Arial}
+@keyframes revelar{from{opacity:0;transform:translateY(8px);letter-spacing:.08em}}
+@media(max-width:950px){
+ .convite-mar,.mercadorias{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #jornada #navio{grid-template-columns:1fr}
+ #navio aside{grid-column:1;grid-row:auto}
+ #navio #casco{grid-row:2}
+ #navio #ordens{grid-row:3}
+ #jornada #trilha{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .convite-mar,.mercadorias{grid-template-columns:1fr}
+ #jornada #navio{gap:10px}
+ .mercadorias article{grid-template-columns:46px 1fr;gap:7px;padding:10px}
+ .mercadorias .saque{width:48px}
+ #jornada #casco [data-sala]{font-size:14px;min-height:32px;padding:4px 7px}
+ .filtros-mar{flex-direction:column;align-items:stretch}
+ .filtros-mar select{flex-basis:auto}
+ #proa .linha-mar{flex-wrap:wrap}
+ #jornada #praca button[data-lugar]{max-width:34%;font-size:15px}
+ #jornada #praca button[data-lugar] i{display:none}
+ #jornada .rumo h2{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){.marujo *,.cena-mar,.cena-mar b,#casco::before{animation:none!important}}
+#jornada .saque.produto{background-image:url(assets/img/rumo/armazem.webp);background-size:500% 500%;clip-path:inset(1% 1% 2% 1%)}
+#jornada #recado:not(:empty){width:fit-content;max-width:84vw;right:auto;left:50%;translate:none}
+#jornada.quieto .marujo *,#jornada.quieto #casco::before,#jornada.quieto .cena-mar{animation:none}
+#jornada .convite-mar>section{background:linear-gradient(120deg,#122f4dfc,#06192ef7)}
+#cais .cartografia.chamada-frota{transform:translateY(-119%);color:#aef9ff}
+#cais .cartografia.chamada-frota:hover{filter:brightness(1.22)}
+#casco::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--vela);clip-path:polygon(16% 0,35% 0,32% 10%,22% 9%);opacity:.79;mix-blend-mode:multiply}
+#casco[data-combate=ativo]{box-shadow:inset 0 0 60px #ff330065}
+#casco[data-combate=ativo] button[data-sala="2"]{outline:3px solid #ff5e32}
+#jornada .carta.faixas:after{content:"C A L M   B E L T";position:absolute;left:62%;top:30%;color:#cbffff;font:700 1.8cqw Barlow,sans-serif;text-shadow:0 1px 4px #031426;pointer-events:none}
+@media(max-height:440px){#cais .cartografia.chamada-frota{display:none}}

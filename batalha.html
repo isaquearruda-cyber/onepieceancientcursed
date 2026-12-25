@@ -13,13 +13,15 @@
         .battle-empty-card a { display: inline-grid; place-items: center; min-height: 42px; margin-top: 12px; padding: 0 14px; border: 1px solid rgba(255,226,138,.52); border-radius: 8px; color: #07100d; background: linear-gradient(90deg,#ffe28a,#f7c84b); font-weight: 1000; text-transform: uppercase; text-decoration: none; }
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=2" defer></script>
+    <script src="viagem.js?v=rumo1" defer></script>
     <link rel="stylesheet" href="acao.css?v=1">
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=1"></script>
+    <script src="era.js?v=2"></script>
+    <link rel="stylesheet" href="rumo.css?v=1">
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="batalha">
-    <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
+    <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
     <main class="battle-app">
         <header class="battle-top battle-panel">
             <div>
@@ -73,10 +75,10 @@
     <script src="banco-personagens.js?v=20260626-sync1"></script>
     <script src="musica-fundo.js?v=era1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
-    <script src="supabase-config.js"></script>
-    <script src="mares-dados.js?v=viagem1"></script>
-    <script src="frota.js?v=1"></script>
-    <script src="duelo.js?v=1"></script>
+    
+    <script src="mares-dados.js?v=rumo1"></script>
+    
+    <script src="duelo.js?v=rumo1"></script>
     <script>
         function ler(chave, padrao) { try { return JSON.parse(localStorage.getItem(chave) || "null") || padrao; } catch { return padrao; } }
         const personagem = ler("ultimoPersonagem", null);
@@ -115,7 +117,7 @@
             turno: 1,
             defendendo: false,
             venceu: false,
-            playerMaxHp: Math.round(260 + vital * 2.1 + Number(progresso.nivel || 1) * 16),
+            playerMaxHp: Bordo.vital().max,
             playerHp: 0,
             playerMaxEne: Math.round(110 + mental * 1.2),
             playerEne: 0,
@@ -125,7 +127,7 @@
             enemyEne: inimigoBase.furia,
             vitorias: 0
         };
-        state.playerHp = state.playerMaxHp;
+        state.playerHp = Bordo.vital().hp;
         state.playerEne = state.playerMaxEne;
         let avisoVitoriaMostrado = false;
 
@@ -137,6 +139,7 @@
             salvo = false;
             document.querySelectorAll(".impacto,.festa").forEach(el => el.remove());
             document.body.classList.remove("venceu");
+            state.combo=0;
             state.turno = 1;
             state.defendendo = false;
             state.venceu = false;
@@ -144,7 +147,7 @@
             state.playerMaxEne = Math.max(60, Number(state.playerMaxEne) || Math.round(110 + mental * 1.2));
             state.enemyMaxHp = Math.max(80, Number(inimigoBase.hp) || 160);
             state.enemyMaxEne = Math.max(40, Number(inimigoBase.furia) || 80);
-            state.playerHp = state.playerMaxHp;
+            state.playerHp = Bordo.vital().hp;
             state.playerEne = state.playerMaxEne;
             state.enemyHp = state.enemyMaxHp;
             state.enemyEne = state.enemyMaxEne;
@@ -214,11 +217,14 @@
             state.enemyEne = Math.max(0, Math.min(state.enemyMaxEne, numeroSeguro(state.enemyEne, state.enemyMaxEne)));
         }
         function renderizarBarras() {
+            Bordo.vida(state.playerHp);
+            document.querySelector('[data-action="reset"]').lastChild.textContent=state.playerHp?"Reiniciar":"Enfermaria";
             sanitizarEstado();
             largura("player-hp-bar", pct(state.playerHp, state.playerMaxHp) + "%");
             largura("player-ene-bar", pct(state.playerEne, state.playerMaxEne) + "%");
             largura("enemy-hp-bar", pct(state.enemyHp, state.enemyMaxHp) + "%");
             largura("enemy-ene-bar", pct(state.enemyEne, state.enemyMaxEne) + "%");
+            document.querySelector('[data-action="skill"]').lastChild.textContent=state.combo>=2?"Supremo":"Habilidade";
             texto("player-hp-text", `${Math.max(0, state.playerHp)}/${state.playerMaxHp}`);
             texto("player-ene-text", `${Math.max(0, state.playerEne)}/${state.playerMaxEne}`);
             texto("enemy-hp-text", `${Math.max(0, state.enemyHp)}/${state.enemyMaxHp}`);
@@ -247,13 +253,14 @@
             try {
                 const bruto = Math.round(Duelo.ataque(state) * (inimigoBase.forca + state.enemyEne * .08) * (.86 + Math.random() * .26));
                 const mitigado = Math.round(bruto * (100 / (100 + resistencia)));
-                const dano = state.defendendo ? Math.round(mitigado * .42) : mitigado;
+                const dano = Math.round(mitigado*(state.defendendo?.42:1)*(1-Bordo.estado().haki[1]*.05)*(Bordo.estado().estilo===2?.86:1));
                 state.playerHp = Math.max(0, state.playerHp - dano);
                 state.enemyEne = Math.max(0, state.enemyEne - 8);
                 state.defendendo = false;
                 efeitos.enemyAttack(dano);
                 log(`${inimigoBase.nome} contra-atacou causando ${dano} de dano.`);
-                if (state.playerHp <= 0) log("Você caiu no combate. Reinicie, use itens ou volte mais forte.");
+                if(state.playerHp<=0 && Duelo.chefe && !(Bordo.estado().prisao>Date.now()))Bordo.mudar({prisao:Date.now()+120000});
+                if (state.playerHp <= 0) log("Você caiu. Recupere HP no navio. Se um chefe capturou você, abra Explorar para fugir.");
                 state.turno += 1;
                 atualizar();
             } catch (erro) {
@@ -269,6 +276,10 @@
                 return true;
             }
             state.venceu = true;
+            if(!document.getElementById("pose")){
+                const el=document.createElement("div");el.id="pose";el.innerHTML=Bordo.avatar();document.body.append(el);
+                setTimeout(()=>el.remove(),2100);
+            }
             state.vitorias += 1;
             efeitos.victory();
             document.getElementById("vitorias").textContent = state.vitorias;
@@ -281,6 +292,8 @@
         }
         let acaoEmAndamento = false;
         function usarAcao(acao) {
+            if(acao==="reset"&&!state.playerHp){location.href="navio.html";return}
+            if(acaoEmAndamento)return;
             if (!personagem?.nome || salvando) { return; }
             if (acao === "reset") {
                 resetarEstadoBatalha();
@@ -302,7 +315,8 @@
             try {
                 switch (acao) {
                     case "attack": {
-                        const dano = danoBase(1);
+                        state.combo=(state.combo||0)+1;
+                        const dano = danoBase(1+Bordo.estado().haki[0]*.05+(Bordo.estado().estilo===1?.14:0));
                         state.enemyHp = Math.max(0, state.enemyHp - dano);
                         state.playerEne = Math.min(state.playerMaxEne, state.playerEne + 8);
                         efeitos.playerAttack(dano);
@@ -317,7 +331,10 @@
                             break;
                         }
                         const tecnica = Duelo.tecnica(state);
-                        const dano = danoBase(tecnica.poder);
+                        const suprema=state.combo>=2;
+                        state.combo=0;
+                        if(suprema)log("Combo completo · golpe supremo!");
+                        const dano = danoBase(tecnica.poder+(suprema?1+Bordo.estado().haki[2]*.15:0));
                         state.playerEne -= 32;
                         state.enemyHp = Math.max(0, state.enemyHp - dano);
                         efeitos.skill(dano);
@@ -333,14 +350,14 @@
                         break;
                     case "item": {
                         const inv = ler(`inventario_${personagem.nome}`, []);
-                        const item = inv.find((entrada) => ["alimentacao", "medicinais", "consumiveis"].includes(entrada.tipo) && Number(entrada.quantidade || 1) > 0);
+                        const item = inv.find((entrada) => Bordo.cura(entrada) && Number(entrada.quantidade || 1) > 0);
                         if (!item) {
                             state.enemyHp = hpInimigoAntes;
                             passaTurno = false;
                             log("Nenhum item de cura encontrado no inventário.");
                             break;
                         }
-                        const cura = Math.min(state.playerMaxHp - state.playerHp, Math.round(state.playerMaxHp * .28));
+                        const cura = Math.min(state.playerMaxHp - state.playerHp, Bordo.cura(item));
                         if (!cura) {
                             passaTurno = false;
                             log("Sua vida já está cheia.");

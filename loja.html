@@ -35,12 +35,14 @@
         @media(max-width:700px){.oferta-dia{grid-template-columns:1fr}.oferta-dia .arte{width:100%}}
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=2" defer></script>
+    <script src="viagem.js?v=rumo1" defer></script>
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=1"></script>
+    <script src="era.js?v=2"></script>
+    <link rel="stylesheet" href="rumo.css?v=1">
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="loja">
-    <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
+    <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
     <main class="app">
         <header class="topo painel">
             <div><small>Mercado do Dia</small><h1>Loja Rotativa</h1><p id="status">Carregando estoque...</p></div>
@@ -51,6 +53,9 @@
             <article class="painel"><small>Troca em</small><h2 id="contador">--:--:--</h2></article>
             <article class="painel"><small>Compras</small><h2 id="compras">0/0</h2></article>
         </section>
+        <section class="painel" id="balcao"><div class="linha-mar"><h2>Armazém do porto</h2><small id="quantos"></small></div>
+<div class="filtros-mar"><input type="search" placeholder="Buscar item ou profissão" aria-label="Buscar no armazém" id="buscar"><select id="categoria" aria-label="Categoria"></select></div>
+<div class="mercadorias" id="mercadorias"></div></section>
         <section class="oferta-dia painel" id="oferta-dia"></section>
         <section class="grid" id="grid"></section>
     </main>
@@ -86,6 +91,7 @@
             const item = estoqueDoDia()[indice];
             const feitas = comprasDoDia();
             if (feitas.includes(indice)) return;
+            if(inventario().length>=120){RpgFeedback.aviso("Mochila cheia",[]);return}
             const prog = progresso();
             const preco = precoDoItem(item, indice);
             if (prog.berris < preco) { RpgFeedback?.aviso?.("Berris insuficientes", [item.nome]); return; }
@@ -104,7 +110,7 @@
             const feitas = comprasDoDia();
             document.getElementById("berris").textContent = prog.berris.toLocaleString("pt-BR");
             document.getElementById("compras").textContent = `${feitas.length}/4`;
-            document.getElementById("status").textContent = `${personagem.nome}, estoque raro troca diariamente e cada item pode ser comprado uma vez.`;
+            document.getElementById("status").textContent = `${personagem.nome}, compre livremente no armazém. As quatro ofertas diárias têm limite de uma unidade.`;
             const destaque = estoqueDoDia()[0];
             document.getElementById("oferta-dia").style.setProperty("--cor", destaque.cor);
             document.getElementById("oferta-dia").innerHTML = `
@@ -137,5 +143,5 @@
         setInterval(atualizarContador, 1000);
         renderizar();
     </script>
-</body>
+<script src="armazem.js?v=1"></script></body>
 </html>

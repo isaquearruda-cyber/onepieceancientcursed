@@ -12,7 +12,21 @@
         /alabasta|whisky-peak|kano|torino|arlong|sabaody|dressrosa|briss/.test(ref)?"deserto":"cidade";
     $("praca").style.setProperty("--cenario","url(assets/img/era/"+bioma+".webp)");
     const andar=$("andante"),campo=$("praca"), janela=campo.parentNode;
-    andar.firstElementChild.src=Era.p.imagemPersonagem||Era.p.imagem||andar.firstElementChild.src;
+    andar.innerHTML=Bordo.avatar();
+    const especial=({"novo-zou":0,"paraiso-little-garden":1,"red-mariejois":2,"calm-ninho-reis":3})[ref];
+    const selvagem=especial!==undefined||/ohara|flevance|thriller|birka|rusukaina|canal-|reverse-red/.test(ref);
+    if(especial!==undefined)campo.dataset.terra=especial;
+    if(selvagem){
+       const placas=campo.querySelectorAll("[data-lugar]");
+       ilha.locais.slice(0,3).forEach((t,i)=>{placas[i].lastChild.textContent=t;placas[i].firstChild.dataset.tipo=["navegacao","especiais","tesouros"][i]});
+       $("quem").textContent=ilha.tipo;$("lugar").textContent=ilha.nome;
+       $("dialogo").textContent=["Zunesha caminha pelo oceano. Suba pela perna para alcançar Mokomo.","Pegadas de brontossauros cortam a mata. Dois gigantes duelam sob o vulcão.","Do alto do continente vermelho, avistam-se os dois lados da Grand Line.","Nenhum vento. Há algo enorme sob o casco."][especial]||"Investigue os vestígios desta região.";
+    }
+    $("escolhas").innerHTML='<a href="aventuras.html">Explorar ›</a><a href="navio.html">Meu navio ›</a>';
+    if(!Bordo.ler()&&!d.descobertas?.includes(ref)){
+      d.descobertas=[...(d.descobertas||[]),ref];Era.gravar(d);
+      Bordo.cena("Descoberta · "+ilha.mar,ilha.nome,ilha.tipo,especial);
+    }
     campo.style.setProperty("--clima",["none","saturate(.93) hue-rotate(-15deg)","sepia(.25)","hue-rotate(12deg) saturate(1.2)"][ordem%4]);
     function centralizar(){
         janela.scrollLeft=(campo.offsetWidth-janela.clientWidth)/2;
@@ -24,6 +38,8 @@
         const passo=++sequencia;
         const tempo=Era.mov?Math.max(200,Math.hypot(u-x,v-y)*24):0;
         andar.style.transitionDuration=tempo+"ms";
+        andar.classList.toggle("esquerda",u<x);andar.classList.add("andando");
+        setTimeout(()=>{if(sequencia===passo)andar.classList.remove("andando")},tempo);
         x=u;y=v;
         andar.style.left=x+"%";andar.style.top=y+"%";
         Era.som("passo");
@@ -32,6 +48,13 @@
     function visitar(local){
         Era.som("voz");
         if(local==="cais"){Era.navegar("mundo.html");return}
+        if(selvagem){
+            const i=["loja","forte","taverna"].indexOf(local);
+            $("lugar").textContent=ilha.locais[i];
+            $("dialogo").textContent=especial===1?["Siga a trilha sem assustar a manada.","A erupção revelou minério para a forja.","O duelo dos gigantes abalou a floresta."][i]:especial===0?["A mata guarda um mapa perdido.","Os minks protegem sua cidade sobre o elefante.","A água sobe pela tromba. Segure firme!"][i]:"Pistas levam a uma nova expedição.";
+            $("escolhas").innerHTML='<a href="aventuras.html?local='+[1,0,3][i]+'">Investigar ›</a>';
+            return;
+        }
         const mercado=local==="loja", forte=local==="forte";
         const rumo=ilha.locais[ordem%ilha.locais.length]||ilha.nome;
         const cidade=Era.diario();
@@ -49,7 +72,7 @@
         escolha.replaceChildren();
         const links=forte?[["Desafiar","batalha.html?chefe=almirante&rank=B&origem=cidade&ilha="+ref],["Guerra","gazeta.html#guerra"]]:
             mercado?[["Loja","loja.html"],["Mercado","gazeta.html#mercado"]]:
-            [["Caçar","batalha.html?chefe="+(ordem%2?"kraken":"serpente")+"&origem=cidade&rank=C"],["Ouvir histórias","gazeta.html"]];
+            [["Explorar","aventuras.html"],["Caçar","batalha.html?chefe="+(["tritao","wotan","sereiano"][ordem%3])+"&origem=cidade&rank=C"],["Ouvir histórias","gazeta.html"]];
         for(const [label,href] of links){const a=document.createElement("a");a.textContent=label+" ›";a.href=href;escolha.append(a)}
     }
     campo.onclick=e=>{

@@ -20,7 +20,7 @@ window.RpgMaresDados = (function () {
 			ilha("loguetown", "Loguetown", "Cidade do começo e do fim", ["Praça da execução", "Rua comercial", "Porto final"], 7)
 		]},
 		{ id: "north", pagina: "mar-north.html", nome: "North Blue", cor: "#8fb7ff", aberto: true, desc: "Mar de reinos frios, tecnologia militar e linhagens perigosas.", ilhas: [
-			ilha("flevance", "Flevance", "Cidade Branca", ["Hospital central", "Minas de chumbo âmbar", "Ruínas da fronteira"], 2),
+			ilha("flevance", "Flevance", "Ruínas da Cidade Branca", ["Hospital abandonado", "Minas de chumbo âmbar", "Ruínas da fronteira"], 2),
 			ilha("lvneel", "Lvneel", "Reino explorador", ["Castelo", "Porto real", "Guilda de exploradores"], 3),
 			ilha("spider", "Spider Miles", "Distrito industrial", ["Fábricas", "Mercado negro", "Docas enferrujadas"], 4),
 			ilha("minion", "Minion Island", "Ilha criminosa", ["Leilão secreto", "Penhascos", "Baía escondida"], 5)
@@ -32,9 +32,9 @@ window.RpgMaresDados = (function () {
 			ilha("briss", "Briss Kingdom", "Reino marítimo", ["Porto real", "Mercado de mapas", "Farol sul"], 5)
 		]},
 		{ id: "west", pagina: "mar-west.html", nome: "West Blue", cor: "#b989ff", aberto: true, desc: "Mar de máfias, famílias poderosas e ilhas de clima misterioso.", ilhas: [
-			ilha("ohara", "Ohara", "Ilha do conhecimento", ["Árvore da Onisciência", "Costa arqueológica", "Ruínas da biblioteca"], 3),
+			ilha("ohara", "Ohara", "Ruínas de Ohara", ["Restos da Árvore da Onisciência", "Costa arqueológica", "Ruínas da biblioteca"], 3),
 			ilha("ilusia", "Reino Ilusia", "Reino político", ["Palácio", "Praça central", "Porto diplomático"], 4),
-			ilha("thriller", "Thriller Bark", "Navio-ilha", ["Mansão", "Cemitério", "Floresta escura"], 7),
+			ilha("thriller", "Antigo ancoradouro", "Vestígios de Thriller Bark", ["Doca vazia", "Correntes partidas", "Trilha do West Blue"], 6),
 			ilha("kano", "País Kano", "Reino de guerreiros", ["Portão real", "Arena", "Docas dos Happo"], 5)
 		]},
 		{ id: "reverse", pagina: "mar-reverse.html", nome: "Reverse Mountain", cor: "#ffcf5a", aberto: true, desc: "Rota especial onde as correntes dos quatro Blues sobem a montanha e abrem caminho para a Grand Line.", ilhas: [
@@ -52,13 +52,13 @@ window.RpgMaresDados = (function () {
 		] },
 		{ id: "paraiso", pagina: "mar-paraiso.html", nome: "Grand Line: Paraíso", cor: "#ffcf5a", aberto: true, desc: "Primeira metade da Grand Line, cheia de ilhas estranhas, clima instável e rotas de Log Pose.", ilhas: [
 			ilha("whisky-peak", "Whisky Peak", "Cidade de caçadores", ["Entrada festiva", "Cemitério de espadas", "Bar da fronteira"], 1),
-			ilha("little-garden", "Little Garden", "Ilha pré-histórica", ["Selva jurássica", "Vulcão central", "Campo dos gigantes"], 2),
+			ilha("little-garden", "Little Garden", "Selva pré-histórica", ["Trilha dos brontossauros", "Vulcão ativo", "Campo dos gigantes"], 2),
 			ilha("drum", "Drum Island", "Reino de neve", ["Castelo de Drum", "Vila médica", "Montanha nevada"], 3),
 			ilha("alabasta", "Alabasta", "Reino desértico", ["Alubarna", "Yuba", "Rainbase"], 4),
 			ilha("jaya", "Jaya", "Ilha de piratas", ["Mock Town", "Floresta sul", "Costa do Knock Up Stream"], 5),
 			ilha("water-seven", "Water 7", "Cidade das águas", ["Galley-La", "Blue Station", "Docas de reparo"], 6),
 			ilha("enies-lobby", "Enies Lobby", "Ilha judicial", ["Portão principal", "Torre da justiça", "Ponte da hesitação"], 7),
-			ilha("thriller-bark-grand", "Thriller Bark", "Navio-ilha fantasma", ["Mansão", "Cemitério", "Floresta escura"], 8),
+			ilha("thriller-bark-grand", "Thriller Bark", "Triângulo Florian · Navio-ilha", ["Mansão", "Cemitério", "Floresta escura"], 8),
 			ilha("sabaody", "Arquipélago Sabaody", "Manguezais gigantes", ["Grove 1", "Casa de leilão", "Oficina de revestimento"], 9)
 		] },
 		{ id: "skypiea", pagina: "mar-skypiea.html", nome: "Mar do Céu", cor: "#f4f0c8", aberto: true, desc: "Rotas aéreas sobre nuvens, ilhas celestes e correntes verticais.", ilhas: [
@@ -68,10 +68,10 @@ window.RpgMaresDados = (function () {
 			ilha("birka", "Birka", "Ruínas celestes", ["Templo quebrado", "Arquivo antigo", "Campo elétrico"], 4)
 		] },
 		{ id: "novo", pagina: "mar-novo.html", nome: "Novo Mundo", cor: "#ff7b7b", aberto: true, desc: "Segunda metade da Grand Line, território de Yonkou, alianças e guerras gigantes.", ilhas: [
-			ilha("fishman-island", "Ilha dos Homens-Peixe", "Reino submarino", ["Palácio Ryugu", "Distrito dos tritões", "Noah"], 1),
+			ilha("fishman-island", "Ilha dos Homens-Peixe", "Sob a Red Line · 10.000 m de profundidade", ["Palácio Ryugu", "Distrito dos tritões", "Noah"], 1),
 			ilha("punk-hazard", "Punk Hazard", "Ilha experimental", ["Lado fogo", "Lado gelo", "Laboratório central"], 2),
 			ilha("dressrosa", "Dressrosa", "Reino coliseu", ["Coliseu Corrida", "Palácio real", "Porto subterrâneo"], 3),
-			ilha("zou", "Zou", "Ilha viva", ["Floresta da baleia", "Ducado Mokomo", "Estrada nas costas"], 4),
+			ilha("zou", "Zou", "Nas costas de Zunesha", ["Floresta da Baleia", "Ducado de Mokomo", "Escalada pela perna do elefante"], 4),
 			ilha("whole-cake", "Whole Cake Island", "Território doce", ["Chateau", "Floresta sedutora", "Porto das tortas"], 5),
 			ilha("wano", "Wano", "País fechado", ["Capital das Flores", "Onigashima", "Udon"], 6),
 			ilha("egghead", "Egghead", "Ilha do futuro", ["Labophase", "Fabriophase", "Doca dos Pacifistas"], 7),
@@ -98,3 +98,16 @@ window.arteDaIlha = function (mar, id) {
     };
     return ilhas[id] ?? ({east:0,north:1,south:0,west:3,reverse:2,calm:5,paraiso:0,skypiea:6,novo:7,red:2})[mar];
 };
+
+// Travessias de fronteira. As distâncias são unidades do jogo, sem escala geográfica.
+window.Travessias=[
+ ...["east","north","south","west"].map((m,i)=>[[ "east-loguetown","north-minion","south-briss","west-kano"][i],"reverse-canal-"+m,2]),
+ ["reverse-twin-cape","paraiso-whisky-peak",1],["paraiso-jaya","skypiea-angel-island",2],
+ ["paraiso-sabaody","novo-fishman-island",2],["paraiso-sabaody","red-red-port",1],
+ ["red-red-port","novo-punk-hazard",3],["red-reverse-red","reverse-reverse-mountain",1],
+ ["east-loguetown","calm-ninho-reis",4],["south-baterilla","calm-amazon-lily",3],
+ ["paraiso-sabaody","calm-amazon-lily",2],["west-kano","calm-ninho-reis",5],
+ ["north-minion","calm-ninho-reis",5],["calm-ninho-reis","novo-egghead",5]
+];
+window.Portos=Object.fromEntries(window.RpgMaresDados.flatMap(m=>m.ilhas.map(i=>[m.id+"-"+i.id,{...i,regiao:m.id,mar:m.nome}])));
+

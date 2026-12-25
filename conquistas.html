@@ -25,12 +25,14 @@
         @media(max-width:860px){.grid,.resumo,.topo{grid-template-columns:1fr}.video-fundo{display:none}}
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=2" defer></script>
+    <script src="viagem.js?v=rumo1" defer></script>
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=1"></script>
+    <script src="era.js?v=2"></script>
+    <link rel="stylesheet" href="rumo.css?v=1">
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="conquistas">
-    <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
+    <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
     <main class="app">
         <header class="topo painel">
             <div><small>Medalhas do Personagem</small><h1>Conquistas</h1><p id="status">Carregando progresso...</p></div>
@@ -78,7 +80,7 @@
                 "primeira-batalha": batalhas.length > 0,
                 "equipamento": inv.some((item) => item.equipado),
                 "rank-a": (personagem.missoesConcluidas || []).some((missao) => missao.rank === "A"),
-                "viajante": !!localStorage.getItem("rpg_viagem_atual"),
+                "viajante": !!localStorage.getItem("rpg_viagem_atual_"+Era.nome)||!!localStorage.getItem("rpg_viagem_atual"),
                 "bando": !!personagem.grupoSocial?.nome,
                 "evento": (personagem.eventosConcluidos || []).length > 0,
                 "beta-dia-7": ler("rpg_beta_enviados_correio", []).includes("beta-dia-7"),

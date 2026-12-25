@@ -21,7 +21,7 @@ window.Era = (() => {
     const raridades = ["Comum","Incomum","Raro","Épico","Lendário"];
     const atributos = {arma:["Ataque",4],roupa:["Defesa",6],acessorio:["Vitalidade",5],reliquia:["Energia",5],naval:["Velocidade",7]};
     function poder(item,slot) {
-        return item && atributos[slot] ? Math.max(1,raridades.indexOf(item.raridade)+1)*atributos[slot][1] : 0;
+        return item && atributos[slot] ? Math.max(1,raridades.indexOf(item.raridade)+1)*atributos[slot][1]+(item.encanto||0)*3+(item.oficio&&p.profissao===item.oficio?8:0) : 0;
     }
     function bonus(slot) {return poder(inventario().find(i=>i.equipado===slot),slot);}
     function recompensa() {
@@ -32,7 +32,7 @@ window.Era = (() => {
     const ciclo = () => Math.floor(Date.now()/3600000);
     function evento() {
         const id = ciclo();
-        const [titulo,chefe] = [["O despertar do Kraken","kraken"],["Caçada à Serpente","serpente"],["Bloqueio do almirante","almirante"]][id%3];
+        const [titulo,chefe] = [["O despertar do Kraken","kraken"],["Caçada à Serpente","serpente"],["Bloqueio do almirante","almirante"],["Rugido do Rei dos Mares","rei"],["Invasão dos Wotans","wotan"]][id%5];
         const tempo = Math.max(0,Math.ceil(((id+1)*3600000-Date.now())/1000));
         return {id,titulo,chefe,tempo: [Math.floor(tempo/60),tempo%60].map(v=>String(v).padStart(2,"0")).join(":")};
     }
@@ -171,5 +171,5 @@ window.Era = (() => {
             tick();setInterval(tick,1000);
         });
     });
-    return {ler,p,nome,mov,bandeira,org,diario,gravar,noticia,inventario,bonus,poder,atributos,raridades,recompensa,evento,som,navegar,distintivos,escapar};
+    return {ler,p,nome,mov,bandeira,org,diario,gravar,noticia,inventario,bonus,poder,atributos,raridades,recompensa,ciclo,evento,som,navegar,distintivos,escapar};
 })();

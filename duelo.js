@@ -2,12 +2,20 @@
 window.Duelo=(()=>{
     const busca=new URLSearchParams(location.search);
     const chefes={
+        rei:{nome:"Rei dos Mares",golpe:"Mandíbula do abismo",hp:960,forca:88,furia:180,desc:"Soberano do Calm Belt"},
+        tritao:{nome:"Homem-peixe do recife",golpe:"Onda cortante",hp:380,forca:45,furia:124,desc:"Karatê das marés"},
+        wotan:{nome:"Wotan da fossa",golpe:"Punho de gigante",hp:680,forca:66,furia:145,desc:"Gigante das profundezas"},
+        sereiano:{nome:"Sereiano da corrente",golpe:"Lança de espuma",hp:410,forca:54,furia:120,desc:"Guarda da costa"},
         kraken:{nome:"Kraken Abissal",golpe:"Redemoinho",hp:480,forca:43,furia:138,desc:"Rei das profundezas"},
         serpente:{nome:"Serpente de coral",golpe:"Presa venenosa",hp:340,forca:41,furia:114,desc:"Predadora das correntes"},
         almirante:{nome:"Almirante Silas",golpe:"Barragem de aço",hp:450,forca:48,furia:140,desc:"Comandante do cerco"}
     };
     const slug=busca.get("chefe");
     const chefe=Object.hasOwn(chefes,slug)?chefes[slug]:null;
+    const obra=Era.ler('desafio_'+Era.nome,null);
+    if(chefe&&obra&&String(obra.id)===busca.get("obra")){
+        chefe.nome=obra.nome;chefe.desc=obra.descricao;
+    }
     const titulo=["Pulso vital","Haki do armamento","Passo relâmpago","Muralha de ferro","Haki da observação","Haki do rei"];
     let fase=1;
     if(chefe){
@@ -24,11 +32,18 @@ window.Duelo=(()=>{
             menu.add(new Option(n===0?"Haki · Onda de choque":titulo[grupo]+" · "+((n-1)%50+1),String(n)));
         }
         if(aprendidas.includes(Number(localStorage.getItem("tecnica_"+Era.nome)))) menu.value=localStorage.getItem("tecnica_"+Era.nome)||"0";
+        if(Bordo.estado().fruta)menu.add(new Option("Fruta · "+Bordo.estado().fruta,"-1"));
         menu.onchange=()=>{localStorage.setItem("tecnica_"+Era.nome,menu.value);Era.som("mapa")};
         Era.distintivos(document.getElementById("player-portrait"));
     }
     function tecnica(j){
         const id=Number(menu.value),grupo=id===0?5:Math.floor((id-1)/50);
+        if(id===-1){
+           const s=Bordo.estado(),i=s.fruta==="Maré"?0:s.fruta==="Cristal"?1:2;
+           if(i===0)j.playerHp=Math.min(j.playerMaxHp,j.playerHp+40);
+           if(i===1)j.defendendo=true;
+           return {nome:["Pulso oceânico","Muralha de cristal","Erupção solar"][i],poder:[1.75,1.6,2.28][i]+Math.min(10,s.maestria||0)*.05+(s.desperta?.55:0)};
+        }
         const bonus=id>0 ? .08+((id-1)%50)*.003 : 0;
         if(grupo===0) j.playerHp=Math.min(j.playerMaxHp,j.playerHp+26);
         if(grupo===2) j.playerEne=Math.min(j.playerMaxEne,j.playerEne+12);
@@ -100,6 +115,18 @@ window.Duelo=(()=>{
         return (1+(fase-1)*.23)*(especial?(slug==="almirante"?2.3:1.8):1);
     }
     async function concluir(){
+        const s=Bordo.estado();
+        Bordo.mudar({vitorias:s.vitorias+1,materia:s.materia+1,maestria:s.fruta?(s.maestria||0)+1:0,
+          procurados:[...new Set([...(s.procurados||[]),slug].filter(Boolean))]});
+        if(chefe&&obra&&String(obra.id)===busca.get("obra")){
+           try{await Frota.enviar('resgatar',{id:obra.id});log('Prêmio da frota recebido!')}catch(e){log(e.message)}
+        }
+        const contrato=Era.ciclo();
+        if(Number(busca.get("contrato"))===contrato&&s.contrato!==contrato&&["tritao","wotan","sereiano","rei"][contrato%4]===slug){
+           const atual=Era.ler("ultimoPersonagem",{}),pr=RpgSistemas.obterProgresso(atual);
+           pr.berris+=2000;RpgSistemas.salvarProgresso(atual,pr);Bordo.mudar({contrato});
+           log("Caçador · +2.000 Berris pelo procurado desta hora");
+        }
         const ilha=busca.get("ilha");
         const local=RpgMaresDados.flatMap(m=>m.ilhas.map(i=>({...i,ref:m.id+"-"+i.id}))).find(i=>i.ref===ilha);
         const guerra=local && slug==="almirante";

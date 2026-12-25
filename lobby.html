@@ -1340,11 +1340,13 @@
     <link rel="preload" href="assets/img/porto/enseada.webp" as="image">
     <link rel="stylesheet" href="lobby.css?v=porto1">
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=1"></script>
+    <script src="era.js?v=2"></script>
+    <link rel="stylesheet" href="rumo.css?v=1">
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
 </head>
 <body class="pagina-formulario" id="porto">
     <audio id="musica-fundo" loop preload="auto">
-        <source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg">
+        <source src="assets/audio/mares/east.mp3" type="audio/mpeg">
     </audio>
 
 
@@ -1402,6 +1404,7 @@
             <span>Jornal mundial</span><strong data-rotativo>Expedições</strong>
             <svg viewBox="0 0 20 26"><path d="M2 0h7l10 13L9 26H2l10-13z"/></svg>
         </button>
+        <a class="cartografia chamada-frota" href="conselho.html"><svg viewBox="0 0 24 24"><path d="M11 3v11H3zm2 1 8 10h-8zM1 16h22l-4 5H5Z"/></svg>Multiplayer <b>›</b></a>
         <a class="cartografia" href="aventura.html">
             <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 23S3 14 3 10a9 9 0 0 1 18 0c0 4-9 13-9 13m0-17a4 4 0 1 0 0 8 4 4 0 1 0 0-8"/></svg>
             Mapa dos mares <b>›</b>
@@ -1425,6 +1428,9 @@
     <dialog id="rotas" aria-label="Menu">
         <header>Menu<button data-fechar aria-label="Fechar">×</button></header>
         <div class="atalhos">
+            <button data-rota="navio.html">Meu navio</button>
+            <button data-rota="conselho.html">Multiplayer</button>
+            <button data-rota="aventuras.html">Explorar e evoluir</button>
             <button data-menu-acao="perfil">Perfil</button>
             <button id="botao-atributos">Atributos</button>
             <button data-menu-acao="treinos">Treinos</button>
@@ -1685,7 +1691,7 @@
         </div>
     </div>
 
-    <script src="supabase-config.js"></script>
+    
     <script src="banco-personagens.js?v=20260626-sync1"></script>
     <script src="musica-fundo.js?v=era1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>

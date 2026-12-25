@@ -7,13 +7,15 @@
 
     <link rel="stylesheet" href="inventario.css?v=1">
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=2" defer></script>
+    <script src="viagem.js?v=rumo1" defer></script>
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=1"></script>
+    <script src="era.js?v=2"></script>
+    <link rel="stylesheet" href="rumo.css?v=1">
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="inventario" class="pagina-inventario">
     <audio id="musica-fundo" loop preload="auto">
-        <source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg">
+        <source src="assets/audio/mares/east.mp3" type="audio/mpeg">
     </audio>
 
     <main class="inventario-jogo">
@@ -21,7 +23,7 @@
             <aside class="vestuario painel">
                 <div class="modelo">
                     <img alt="" id="modelo" src="assets/img/porto/capitao.webp">
-                    <div><h2 id="nome-heroi"></h2><p id="inventario-personagem-status"></p></div>
+                    <div><h2 id="nome-heroi"></h2><small data-saude></small><p id="inventario-personagem-status"></p></div>
                 </div>
                 <h3>Equipamento <small>Arraste para equipar</small></h3>
                 <section class="equipamento-slots" id="equipamento-slots" aria-label="Equipamentos"></section>
@@ -234,6 +236,7 @@
 	        }
 
         function iconeSprite(dado) {
+            if(dado.fruta||Number.isInteger(dado.arte))return Bordo.icone(dado);
             const tipo = obterCategoria(dado.tipo || dado.chave).chave;
             return `<i aria-hidden="true" class="saque" data-tipo="${tipo}"></i>`;
         }
@@ -273,6 +276,8 @@
         }
 
         function slotEquipamentoDoItem(item) {
+            if(item?.fruta||Bordo.cura(item))return "";
+            if(item?.tipo==="ferramentas")return "acessorio";
             const tipo = String(item?.tipo || "");
             const nome = String(item?.nome || "").toLowerCase();
             if (tipo === "armamentos" || /espada|arma|pistola|rifle|katana|meito|canhao/.test(nome)) return "arma";
@@ -354,18 +359,24 @@
                     <div class="item-stat"><span>Categoria</span><b>${escaparHtml(categoria.nome)}</b></div>
                     <div class="item-stat"><span>Quantidade</span><b>x${escaparHtml(item.quantidade)}</b></div>
                     <div class="item-stat"><span>Estado</span><b>${item.equipado ? "Equipado" : "Guardado"}</b></div>
-                    <div class="item-stat"><span>Uso</span><b>${equipavel ? "Equipável" : "Carga"}</b></div>
+                    <div class="item-stat"><span>Uso</span><b>${item.fruta||Bordo.cura(item)?"Consumível":equipavel?"Equipável":"Carga"}</b></div>
                 `;
 	            detalheItem.innerHTML = `
 	                <small>${escaparHtml(item.origem || item.adicionadoEm || "")}</small>
                     <p>${escaparHtml(item.descricao || "Sem descrição registrada.")}</p>
                     <div class="detalhe-acoes">
-                        ${equipavel ? `<button type="button" data-detalhe-equipar="${escaparHtml(item.id)}">${item.equipado ? "Retirar" : "Equipar"}</button>` : `<button type="button" disabled>Não equipável</button>`}
+                        ${item.fruta||Bordo.cura(item)?`<button type="button" data-consumir>${item.fruta?"Comer fruta":"Usar · +"+Bordo.cura(item)+" HP"}</button>`:equipavel ? `<button type="button" data-detalhe-equipar="${escaparHtml(item.id)}">${item.equipado ? "Retirar" : "Equipar"}</button>` : `<button type="button" disabled>Não equipável</button>`}
                         <button type="button" data-detalhe-remover="${escaparHtml(item.id)}">Descartar</button>
                     </div>
 	            `;
                 detalheItem.querySelector("[data-detalhe-equipar]")?.addEventListener("click", () => alternarEquipamento(item.id));
                 detalheItem.querySelector("[data-detalhe-remover]")?.addEventListener("click", () => removerItem(item.id));
+                detalheItem.querySelector("[data-consumir]")?.addEventListener("click",()=>{
+                    if(item.fruta&&!confirm("Comer "+item.nome+"? Você só pode ter uma fruta."))return;
+                    const msg=Bordo.consumir(item.id);
+                    renderizarInventario();
+                    window.RpgFeedback?.aviso(msg,[]);
+                });
                 compararEquipamento(item);
 	        }
 
@@ -469,6 +480,7 @@
                 };
                 slot.onfocus=()=>mostrarDetalhe(filtrados[i]);
             });
+            Bordo.vida(Bordo.vital().hp);
             atualizarTraje();
             mostrarDetalhe(filtrados.find(item=>item.id===selecionado) || filtrados[0]);
         }

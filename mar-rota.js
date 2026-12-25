@@ -3,14 +3,15 @@
     const mares = window.RpgMaresDados;
     const mar = mares.find(m => m.id === document.body.dataset.mar);
     const pontos = mar?.ilhas || mares;
-    const salva = JSON.parse(localStorage.getItem("rpg_viagem_atual") || "null");
+    const salva = JSON.parse(localStorage.getItem("rpg_viagem_atual_"+Era.nome) || "null");
     const origem = $("origem"), destino = $("destino"), barco = $("barco-rank");
     const barcos = [
         ["rank-e","Barco simples",0], ["rank-d","Veleiro leve",8], ["rank-c","Navio reforçado",15],
         ["rank-b","Navio de guerra",25], ["rank-a","Navio lendário",35]
     ];
-    const mundo = {east:[16,25],north:[36,17],south:[14,66],west:[35,78],reverse:[38,46],
-        calm:[59,22],paraiso:[57,57],skypiea:[64,82],novo:[81,72],red:[84,36]};
+    const mundo = {east:[22,16],north:[76,15],south:[22,83],west:[76,82],reverse:[10,47],
+        calm:[39,72],paraiso:[33,49],skypiea:[40,20],novo:[78,48],red:[55,48]};
+    if(!mar)document.querySelector(".carta").classList.add("faixas");
     const cartas = {
         3:[[19,65],[47,24],[78,60]],
         4:[[15,29],[33,71],[57,29],[80,65]],
@@ -27,7 +28,7 @@
         return local([x,y])+' Q'+((x+u)*5+(y-v)*1.25)+' '+((y+v)*3.125+(u-x)*.8)+' '+u*10+' '+v*6.25;
     }
     const linhas = mar ? pontos.slice(1).map((_,i)=>[i,i+1]) :
-        [[0,4],[1,4],[2,4],[3,4],[4,6],[4,5],[6,7],[6,8],[8,9],[9,5]];
+        [[0,4],[1,4],[2,4],[3,4],[4,6],[4,5],[6,7],[6,9],[8,9],[6,5],[5,8]];
     $("trilhas").innerHTML = linhas.map(([i,j])=>`<path d="${trajeto(i,j)}"/>`).join("")+'<path id="rumo"/>';
     const botoes = pontos.map((p,i)=>{
         const botao = document.createElement("button");
@@ -42,11 +43,17 @@
             destino.value = p.id;
             calcular();
         };
+        const arteNova=quadro(p.id);
+        if(arteNova!==undefined)botao.firstElementChild.dataset.terra=arteNova;
         $("pontos").append(botao);
         return botao;
     });
+    function quadro(id){return ({"zou":0,"little-garden":1,"red":2,"calm":3,"ninho-reis":3})[id]}
     function postal(regiao,titulo,tag,descricao){
         $("postal").style.backgroundImage = `linear-gradient(transparent,#06122bf2),url(assets/mares/mar-${regiao.id}.webp)`;
+        const id=regiao.ilhas.find(i=>i.nome===titulo)?.id;
+        const q=quadro(id)??quadro(regiao.id);
+        if(q!==undefined)$("postal").dataset.terra=q;else delete $("postal").dataset.terra;
         $("tipo").textContent = tag;
         $("alvo").textContent = titulo;
         $("resumo").textContent = descricao;
@@ -67,7 +74,7 @@
         });
         postal(mar,b.nome,b.tipo,b.locais.join("  •  "));
         $("calcular").disabled = i===j;
-        $("calcular").textContent = "Marcar viagem";
+        $("calcular").textContent = "Preparar partida";
         $("veleiro").hidden = i===j;
         $("rumo").setAttribute("d",i===j ? "" : trajeto(i,j));
         $("seguir").textContent = "Navegar no mundo ›";
@@ -84,13 +91,13 @@
         const custo = d*450, risco = d<=2 ? "Baixo" : d<=5 ? "Médio" : "Alto";
         $("resultado").innerHTML = `<span>Tempo<b>${horas}h</b></span><span>Custo estimado<b>${custo.toLocaleString("pt-BR")} Berris</b></span><span>Risco<b>${risco}</b></span>`;
         $("veleiro").classList.toggle("leste",coords[j][0]>coords[i][0]);
-        const viagem = {mar:mar.nome,origem:a.nome,destino:b.nome,barco:rank.slice(-1).toUpperCase()+" - "+nome,desconto,horasBase,horas,custo,risco,alvo:mar.id+"-"+b.id};
+        const viagem = {de:mar.id+"-"+a.id,nivel:barco.selectedIndex,mar:mar.nome,origem:a.nome,destino:b.nome,barco:rank.slice(-1).toUpperCase()+" - "+nome,desconto,horasBase,horas,custo,risco,alvo:mar.id+"-"+b.id};
         viagem.barco = "Rank "+viagem.barco;
         return viagem;
     }
     function guiar(viagem) {
-        $("calcular").textContent = "Viagem marcada ✓";
-        $("seguir").textContent = "Seguir rumo a "+viagem.destino+" ›";
+        $("calcular").textContent = "Preparar partida";
+        $("seguir").textContent =  "Explorar perto de "+viagem.destino+" ›";
         $("seguir").href="mundo.html?destino="+encodeURIComponent(viagem.alvo);
     }
     if (mar) {
@@ -101,12 +108,12 @@
             el.onchange = calcular;
         }
         barcos.forEach(([id,nome,pct])=>barco.add(new Option("Rank "+id.slice(-1).toUpperCase()+" · "+nome+(pct ? " (−"+pct+"%)" : ""),id)));
-        barco.value=localStorage.getItem("rpg_barco_rank") || "rank-e";
+        barco.value=localStorage.getItem("rpg_barco_rank_"+Era.nome)||localStorage.getItem("rpg_barco_rank") || "rank-e";
         if(barco.selectedIndex<0) barco.selectedIndex=0;
-        barco.onchange=()=>{localStorage.setItem("rpg_barco_rank",barco.value);calcular()};
+        barco.onchange=()=>{localStorage.setItem('rpg_barco_rank_'+Era.nome,barco.value);calcular()};
         $("inverter").onclick=()=>{[origem.value,destino.value]=[destino.value,origem.value];calcular()};
         destino.selectedIndex=1;
-        if(salva?.mar===mar.nome){
+        if(salva?.mar===mar.nome&&pontos.some(p=>p.nome===salva.origem)){
             origem.value=pontos.find(p=>p.nome===salva.origem)?.id || pontos[0].id;
             destino.value=pontos.find(p=>p.nome===salva.destino)?.id || pontos[1].id;
         }
@@ -116,9 +123,8 @@
             e.preventDefault();
             const viagem=calcular();
             if (!viagem) return;
-            localStorage.setItem("rpg_viagem_atual",JSON.stringify({...viagem,quando:new Date().toISOString()}));
-            guiar(viagem);
-            window.RpgFeedback?.aviso("Viagem marcada",[viagem.origem+" → "+viagem.destino]);
+            
+            location.href="navio.html?de="+viagem.de+"&para="+viagem.alvo+"&nivel="+viagem.nivel;
         };
     } else {
         mares.forEach(m=>$("regiao").add(new Option(m.nome,m.id)));
@@ -127,9 +133,27 @@
         selecionarMar(ultimo || mares[0]);
         if (ultimo?.ilhas.some(i=>ultimo.id+"-"+i.id===salva.alvo)) {
             $("seguir").href = "mundo.html?destino="+encodeURIComponent(salva.alvo);
-            $("seguir").textContent = "Retomar rumo a "+salva.destino+" ›";
+            $("seguir").textContent =  "Explorar perto de "+salva.destino+" ›";
         }
         $("anterior").textContent=ultimo ? "Última viagem · "+salva.origem+" → "+salva.destino : mares.length+" regiões · "+mares.reduce((n,m)=>n+m.ilhas.length,0)+" destinos";
+    }
+    const atalhos=Travessias.filter(([a,b])=>!mar||a.startsWith(mar.id+"-")||b.startsWith(mar.id+"-"));
+    const lista=document.createElement("details");
+    lista.className="travessias";
+    lista.innerHTML='<summary>Travessias entre mares</summary>'+atalhos.map(([a,b])=>{
+      if(mar&&b.startsWith(mar.id+"-"))[a,b]=[b,a];
+      return `<a href="navio.html?de=${a}&para=${b}">${Portos[a].nome} → ${Portos[b].nome}</a>`;
+    }).join("");
+    $("seguir").before(lista);
+    if(!mar){
+        const s=Bordo.estado();
+        const extras=[...(s.atol?[{id:0,nome:'Atol de Vidro'}]:[]),...(s.ilhas||[])];
+        for(const ilha of extras){
+            const a=document.createElement("a");
+            a.href="aventuras.html?extra="+ilha.id;a.textContent="✦ "+ilha.nome;
+            lista.append(a);
+        }
+        if(extras.length)lista.querySelector('summary').textContent="Travessias e ilhas descobertas";
     }
     const visor=document.querySelector(".visor"), carta=document.querySelector(".carta");
     let escala=1;
