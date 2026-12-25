@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prêmios Beta - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+
     <style>
         html, body { margin: 0; min-height: 100%; background: #030708; color: #fff7df; overflow-y: auto; }
         body { overflow-x: hidden; }
@@ -35,28 +35,29 @@
         .aviso { margin-top: 12px; padding: 12px; border: 1px solid rgba(54,224,255,.26); border-radius: 8px; background: rgba(54,224,255,.07); color: #d9e8d4; }
         @media(max-width:900px){.video-fundo{display:none}.topo,.resumo{grid-template-columns:1fr}.painel{backdrop-filter:none}.app{padding:10px}.grade{grid-template-columns:repeat(7, minmax(172px, 1fr)); padding:10px}.premio{min-height:282px}}
     </style>
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
 </head>
-<body>
+<body id="jornada" data-tela="beta-recompensas">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true"><source src="fundo-login.mp4" type="video/mp4"></video>
     <main class="app">
         <header class="topo painel">
             <div>
                 <small>Beta testers / 7 dias</small>
                 <h1>Prêmios Beta</h1>
-                <p>Resgate um prêmio por dia. Primeiro ele vai para o Correio; depois colete para enviar ao Inventário.</p>
+                <p>Resgate um prêmio por dia. Abra o anexo no Correio para guardar o item.</p>
             </div>
             <a class="voltar" href="lobby.html">Voltar ao Lobby</a>
         </header>
         <section class="resumo">
             <article class="hud painel"><small>Evento</small><b>Semana Beta</b><span>7 recompensas únicas.</span></article>
-            <article class="hud painel"><small>Fluxo</small><b>Prêmio -> Correio -> Inventário</b><span>Coleta confirmada pelo jogador.</span></article>
+            <article class="hud painel"><small>Fluxo</small><b>Prêmio → Correio → Inventário</b><span>Coleta confirmada pelo jogador.</span></article>
             <article class="hud painel"><small>Último dia</small><b>Lendário</b><span>Item exclusivo de testador.</span></article>
         </section>
         <section class="grade painel" id="grade-premios"></section>
         <p class="aviso" id="aviso-premio">Clique em um prêmio liberado para enviar ao Correio.</p>
     </main>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script>
         const recompensasBeta = [
             { id: "beta-dia-1", dia: 1, nome: "Kit de Navegador Beta", tipo: "navegacao", quantidade: 1, raridade: "Comum", cor: "#49d2ff", icone: "🧭", sprite: [1, 1], descricao: "Bússola, tinta de mapa e marcador de rota para testadores do RPG." },
@@ -127,7 +128,7 @@
                     <article class="premio ${classe}" style="--cor:${premio.cor}">
                         <div class="premio-topo"><span class="dia">${premio.dia}</span><span class="raridade">${premio.raridade}</span></div>
                         <div>
-                            <div class="arte" aria-hidden="true">${premio.icone}</div>
+                            <div class="arte" aria-hidden="true"><i class="saque" data-tipo="${premio.tipo}"></i></div>
                             <h2>${premio.nome}</h2>
                             <p>${premio.descricao}</p>
                         </div>

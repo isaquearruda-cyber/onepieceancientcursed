@@ -368,7 +368,9 @@
 			"@media(max-width:960px) and (orientation:landscape){body.pagina-formulario{width:100%;min-height:100svh;overflow:hidden!important;background:#030809}.pagina-formulario .video-fundo{display:block!important;filter:brightness(.34) saturate(1.12)}.orientacao-celular{display:none!important}.container-lobby{width:100%!important;height:100svh!important;height:100vh!important;min-height:100vh!important;max-width:none!important;display:grid!important;grid-template-columns:minmax(156px,.72fr) minmax(260px,1.55fr) minmax(178px,.82fr)!important;grid-template-rows:1fr!important;gap:7px!important;padding:6px!important;margin:0!important;align-items:stretch!important;overflow:hidden!important}.painel-lobby,.personagem-palco{min-height:0!important}.painel-personagem,.painel-comandos,.personagem-palco{padding:8px!important;border-color:rgba(144,255,0,.2)!important;background:linear-gradient(180deg,rgba(2,8,10,.66),rgba(2,5,7,.58))!important;box-shadow:0 12px 28px rgba(0,0,0,.32),inset 0 0 24px rgba(54,224,255,.04)!important;backdrop-filter:blur(3px)!important}.painel-personagem{order:1!important;display:grid!important;grid-template-rows:auto auto!important;align-content:start!important;gap:8px!important;overflow:hidden!important}.personagem-palco{order:2!important;padding:4px 10px 8px!important;display:grid!important;place-items:center!important;overflow:hidden!important}.painel-comandos{order:3!important;display:grid!important;grid-template-rows:1fr auto auto!important;gap:8px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}.cabecalho-lobby{text-align:left!important;display:grid!important;gap:6px!important}.cabecalho-lobby h1,.cabecalho-lobby .subtitulo-lobby,.status-online{display:none!important}.battle-hud-lobby{margin:0!important;grid-template-columns:1fr!important;grid-template-areas:'perfil' 'berris' 'xp'!important;gap:6px!important}.battle-perfil,.battle-berris,.battle-xp{min-height:0!important;padding:6px 7px!important;border-radius:7px!important}.battle-perfil{grid-template-columns:34px 1fr!important}.battle-avatar{width:32px!important;height:32px!important}.battle-nome{font-size:.82rem!important}.battle-nivel,.battle-xp-topo{font-size:.62rem!important}.battle-berris strong{font-size:.9rem!important}.battle-xp-barra{height:6px!important}.painel-proxima-acao{align-self:start!important;gap:6px!important;padding:9px!important;overflow:hidden!important}.painel-proxima-acao .info-label,.painel-proxima-acao h2,.painel-proxima-acao p,.chips-rota{display:none!important}.acoes-rapidas-lobby{grid-template-columns:1fr 1fr!important;gap:6px!important}.botao-acao-rapida{min-height:34px!important;border-radius:6px!important;font-size:.62rem!important}.palco-identidade{top:8px!important;width:min(68%,260px)!important;padding:7px 10px!important;background:rgba(2,8,10,.56)!important}.palco-identidade span{font-size:.55rem!important}.palco-identidade strong{font-size:clamp(1rem,3vw,1.55rem)!important}.palco-moldura{width:100%!important;min-height:0!important;height:100%!important;padding-top:38px!important}.palco-placeholder{width:min(56%,238px)!important;max-height:calc(100svh - 74px)!important;aspect-ratio:3/4!important;background:radial-gradient(circle at 50% 78%,rgba(247,200,75,.18),transparent 46%)!important}.palco-placeholder.tem-imagem{width:min(64%,270px)!important}.painel-titulo{font-size:.72rem!important;letter-spacing:.14em!important}.acoes-lobby,.grupo-comandos,.menu-lobby-recolhivel{gap:6px!important}.botao-lobby,.botao-menu-lobby,.botao-registros{grid-template-columns:38px 1fr auto!important;min-height:46px!important;padding:5px 8px!important;gap:8px!important;border-radius:7px!important;font-size:.72rem!important}.botao-registros{grid-template-columns:38px 1fr!important}.botao-lobby img,.botao-menu-lobby img,.botao-registros img{width:36px!important;height:36px!important;border-radius:6px!important}.menu-seta{font-size:.95rem!important}.grade-menu-lobby{grid-template-columns:1fr!important;gap:5px!important;padding:6px!important;max-height:44svh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}.atalho-menu-lobby{min-height:40px!important;grid-template-columns:34px 1fr!important;justify-items:start!important;text-align:left!important;gap:7px!important;padding:5px 7px!important;border-radius:7px!important}.atalho-menu-lobby img{width:32px!important;height:32px!important;border-radius:6px!important}.atalho-menu-lobby span{font-size:.62rem!important;line-height:1.05!important}.botao-voltar-inicio{min-height:34px!important;font-size:.62rem!important;padding:4px 7px!important}}",
 			"@media(max-width:760px) and (orientation:portrait){.orientacao-celular{display:none!important}body.pagina-formulario{overflow-y:auto!important}.container-lobby{grid-template-columns:1fr!important;gap:10px!important;padding:10px!important}.personagem-palco{order:2!important;min-height:360px!important}.painel-personagem{order:1!important}.painel-comandos{order:3!important}.cabecalho-lobby h1{font-size:1.7rem!important}.botao-lobby,.botao-menu-lobby,.botao-registros{min-height:54px!important}}",
 			"@media (hover:none),(pointer:coarse),(max-width:680px){body{overflow:auto!important}.video-fundo{display:none!important}.skill-stage{overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x pan-y!important;-webkit-overflow-scrolling:touch!important;min-height:520px!important}.skill-stage>*{min-width:720px!important}.stage-bg:before,.stage-bg:after,.branch-band{display:none!important}.tree-line,.skill-node,.skill-core{filter:none!important;animation:none!important}}"
-		].join("");
+		].filter(function (css) {
+			return document.body.id !== "jornada" || css.startsWith(".rpg-toast") || css.includes(".rpg-comando-overlay");
+		}).join("");
 		document.head.appendChild(style);
 	}
 
@@ -783,6 +785,10 @@
 	}
 
 	function soltarConfetti(tipo) {
+        if (document.body.id === "jornada") {
+            document.dispatchEvent(new Event("jogo:premio"));
+            return;
+        }
 		if (typeof window.confetti !== "function") return;
 		var base = { particleCount: tipo === "conquista" ? 150 : 80, spread: tipo === "conquista" ? 92 : 62, ticks: 180, scalar: tipo === "conquista" ? 1.05 : 0.92, disableForReducedMotion: true };
 		window.confetti({ ...base, origin: { x: 0.18, y: 0.72 }, colors: ["#90ff00", "#36e0ff", "#ffe28a"] });
@@ -809,7 +815,12 @@
 		var toast = document.createElement("div");
 		toast.className = "rpg-toast";
 		toast.style.setProperty("--cor", cor || "#ffe28a");
-		toast.innerHTML = "<i>" + (iconeTexto || "!") + "</i><span><strong>" + titulo + "</strong><span>" + (Array.isArray(linhas) ? linhas.join("<br>") : String(linhas || "")) + "</span></span>";
+		toast.innerHTML = "<i></i><span><strong></strong><span></span></span>";
+		toast.querySelector("i").textContent = iconeTexto || "!";
+		toast.querySelector("strong").textContent = titulo;
+		var mensagem = toast.querySelector("span span");
+		mensagem.style.whiteSpace = "pre-line";
+		mensagem.textContent = Array.isArray(linhas) ? linhas.join("\n") : String(linhas || "");
 		pilha.appendChild(toast);
 		setTimeout(function () { toast.classList.add("sumindo"); }, 3600);
 		setTimeout(function () { toast.remove(); }, 3920);
@@ -909,6 +920,10 @@
 			if (porto.classList.contains("partindo")) return;
 			porto.classList.add("partindo");
 			setTimeout(function () { window.location.href = destino; }, document.body.classList.contains("sem-movimento") ? 0 : 310);
+			return;
+		}
+		if (document.body.id === "jornada") {
+			window.location.href = destino;
 			return;
 		}
 		if (window.NProgress) window.NProgress.start();
@@ -1495,6 +1510,7 @@
 		dicas.innerHTML = "<span>Ctrl+K comandos</span><span>Alt+M mapa</span>";
 		document.body.appendChild(dicas);
 		document.addEventListener("keydown", function (evento) {
+			if (document.querySelector("dialog[open]")) return;
 			var tag = String(evento.target && evento.target.tagName || "").toLowerCase();
 			if (tag === "input" || tag === "textarea" || tag === "select") return;
 			if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === "k") {
@@ -1825,11 +1841,12 @@
 
 	function iniciar() {
 		var porto = document.getElementById("cais");
+		var jornada = document.body.id === "jornada";
 		instalarPwa();
 		corrigirDownloadNoMenu();
 		instalarCss();
 		// O porto usa sua própria interface e animação local.
-		if (!porto) {
+		if (!porto && !jornada) {
 			carregarBibliotecasPremium();
 			carregarBibliotecasCdn();
 			instalarAmbientePremium();
@@ -1840,17 +1857,17 @@
 		carregarRpgSistemas();
 		injetarAtalhos();
 		substituirFichaLobby();
-		if (!porto) instalarPortalMundoLobby();
+		if (!porto && !jornada) instalarPortalMundoLobby();
 		instalarSeloVersaoNova();
 		instalarObjetivosLobby();
 		atualizarIcones();
 		habilitarScroll();
-		decorarBiblioteca();
+		if (!jornada) decorarBiblioteca();
 		instalarFeedback();
-		if (!porto) instalarStatusSalvamento();
-		instalarHudGlobal();
-		instalarMenuSistema();
-		if (!porto) instalarPageRail();
+		if (!porto && !jornada) instalarStatusSalvamento();
+		if (!jornada) instalarHudGlobal();
+		if (!jornada) instalarMenuSistema();
+		if (!porto && !jornada) instalarPageRail();
 		instalarHotkeys();
 		setTimeout(sincronizarPersonagemAtivoComSupabase, 900);
 		atualizarHudBattle();
@@ -1862,12 +1879,12 @@
 				if (premioBetaDisponivel()) abrirLoginDiarioBeta();
 				else transicionarPagina(rotasMenu.beta);
 			});
-		} else if (!porto) {
+		} else if (!porto && !jornada) {
 			setTimeout(abrirLoginDiarioBeta, 450);
 		}
 		setTimeout(instalarPasseLobby, 820);
 		setTimeout(instalarPatchNotes, 1100);
-		if (!porto) setTimeout(instalarPortalMundoLobby, 500);
+		if (!porto && !jornada) setTimeout(instalarPortalMundoLobby, 500);
 		setTimeout(instalarSeloVersaoNova, 350);
 		iniciarAudio();
 		setTimeout(instalarObjetivosLobby, 900);

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bando / Organização - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+
     <style>
         html, body { margin: 0; min-height: 100%; background: #030708; color: #fff7df; overflow-y: auto; }
         .video-fundo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.3) saturate(1.18); z-index: 0; }
@@ -25,10 +25,11 @@
         .avatar { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #061011; }
         @media(max-width:860px){.grid,.topo,.stats{grid-template-columns:1fr}.video-fundo{display:none}}
     </style>
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
 </head>
-<body>
+<body id="jornada" data-tela="bando">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true"><source src="fundo-login.mp4" type="video/mp4"></video>
     <main class="app">
         <header class="topo painel">
             <div><small>Tripulação</small><h1>Bando / Organização</h1><p id="status">Monte sua base social e evolua o grupo.</p></div>
@@ -48,14 +49,14 @@
             <section class="painel">
                 <h2>Missões do grupo</h2>
                 <div id="missoes"></div>
-                <h2>Membros no cache</h2>
+                <h2>Tripulação</h2>
                 <div id="membros"></div>
             </section>
         </section>
     </main>
     <script src="supabase-config.js"></script>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         let personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
@@ -88,6 +89,12 @@
             renderizar();
         }
         async function renderizarMembros() {
+            const lista = document.getElementById("membros");
+            if (!grupo().nome) {
+                lista.textContent = "Dê um nome ao grupo para reunir a tripulação.";
+                return;
+            }
+            lista.textContent = "Buscando tripulantes…";
             const todos = await BancoPersonagens.obterTodos().catch(() => []);
             const g = grupo();
             document.getElementById("membros").innerHTML = todos.filter((p) => p.grupoSocial?.nome === g.nome || p.nome === personagem.nome).slice(0, 8).map((p) => `

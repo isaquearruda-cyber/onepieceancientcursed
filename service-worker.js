@@ -1,4 +1,4 @@
-const CACHE_NAME = "one-piece-rpg-app-v50";
+const CACHE_NAME = "one-piece-rpg-app-v51";
 const CACHE_PREFIX = "one-piece-rpg-app-";
 
 const APP_SHELL = [
@@ -16,6 +16,26 @@ const APP_SHELL = [
   "./assets/img/porto/icones.webp",
   "./assets/img/porto/tempestade.webp",
   "./assets/mares/mar-paraiso.webp",
+  "./viagem.css?v=1",
+  "./viagem.js?v=1",
+  "./musica-fundo.js?v=viagem1",
+  "./mar-rota.js?v=1",
+  "./mar-rota.css?v=1",
+  "./mares-dados.js?v=viagem1",
+  "./acao.css?v=1",
+  "./inventario.css?v=1",
+  "./notificacoes.html",
+  "./beta-recompensas.html",
+  "./assets/img/viagem/atlas.webp",
+  "./assets/img/viagem/cabine.webp",
+  "./assets/img/viagem/ilhas.webp",
+  "./assets/img/viagem/itens.webp",
+  "./assets/img/viagem/rival.webp",
+  "./assets/mares/mar-calm.webp",
+  "./assets/mares/mar-novo.webp",
+  "./assets/mares/mar-red.webp",
+  "./assets/mares/mar-reverse.webp",
+  "./assets/mares/mar-skypiea.webp",
   "./mundo.html",
   "./aventura.html",
   "./inventario.html",
@@ -158,7 +178,9 @@ function buscarRedePrimeiro(event) {
     .then((response) => salvarNoCache(event.request, response))
     .catch(() => caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      if (event.request.mode === "navigate") return caches.match("./index.html");
+      if (event.request.mode === "navigate") {
+        return caches.match(event.request, {ignoreSearch:true}).then((pagina) => pagina || caches.match("./index.html"));
+      }
       return caches.match("./assets/img/app-logo-192.png");
     }));
 }

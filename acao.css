@@ -1,0 +1,134 @@
+#jornada main.world-app{width:100%;height:calc(100dvh - var(--altura));display:grid;grid-template-rows:auto minmax(0,1fr);padding:0;gap:0;overflow:hidden}
+#jornada main.world-app>header.world-top:first-child{margin:0;border-radius:0;background:#0d2039;padding:6px 1.4vw;gap:6px}
+#jornada .world-frame{border-radius:0;border-width:1px 0 0}
+#jornada .world-frame::before{mix-blend-mode:normal;opacity:1;background:none;box-shadow:inset 0 0 60px #03153494}
+#jornada .world-frame :is(.world-card,.world-zone,.world-stat,.world-objectives,.world-actionbar,.world-prompt){background:#071931de;border:1px solid #ecd59d70;border-radius:6px}
+#jornada .world-frame :is(.world-card,.world-stat,.world-objectives,.world-actionbar,.world-prompt) :is(kbd,strong,b,span::before){color:var(--ouro)}
+#jornada .world-stat{padding:5px 9px}
+#jornada .world-stat b{font:italic 800 21px var(--fonte)}
+#jornada .world-stat small{color:#e7eefb;font-size:13px}
+#jornada .world-zone{text-align:center;min-width:180px}
+#jornada .world-zone strong{font:italic 800 24px/1 var(--fonte)}
+#jornada .world-objectives{width:205px}
+#jornada .world-hud{width:265px;gap:4px}
+#jornada .world-actionbar span[data-hotkey]::before,#jornada .world-prompt kbd{color:var(--ouro);background:#2e4969;border:0}
+#jornada .world-prompt{bottom:106px;font:700 18px var(--fonte)}
+#jornada .world-log{width:min(26%,310px);max-height:75px}
+#jornada .world-log p{background:#091b37cd;border-color:var(--ouro);font-weight:400}
+#jornada .world-actions a,#jornada .world-top .lente button,#jornada .world-top .world-actions button{display:grid;place-items:center;border:1px solid var(--linha);border-radius:5px;color:var(--claro);font:700 16px/1 var(--fonte);padding:0 12px;text-transform:uppercase;min-height:36px;background:var(--botao)}
+#jornada .world-top #guia,#jornada .world-actions a.primary,#jornada .world-frame .world-touch [data-dir=action]{background:var(--sol);color:#361e0c;text-shadow:none}
+#jornada .world-top #guia span{display:inline-block;margin-right:7px}
+#jornada .world-top #guia{margin-right:auto}
+#jornada .lente{display:flex;gap:5px}
+#jornada .world-top .lente button{font-size:23px;width:38px}
+#jornada .world-frame .world-touch button{background:#091b37bd;touch-action:none;padding:0;font-size:23px;user-select:none}
+@media(max-width:940px){
+ #jornada .world-hud{width:200px}
+ #jornada .world-zone{min-width:0}
+}
+@media(max-width:760px),(pointer:coarse){
+ #jornada .world-frame .world-touch{display:grid;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(3,43px);gap:4px;left:7px;bottom:9px}
+ #jornada .world-log{width:calc(100% - 162px);right:7px;bottom:9px}
+ #jornada .world-prompt{bottom:min(28%,165px);font-size:15px;max-width:95%}
+ #jornada .world-actionbar,#jornada .world-objectives{display:none}
+}
+@media(max-width:760px){
+ #jornada .world-top #guia{width:100%}
+ #jornada .world-actions{flex:1;gap:4px;flex-wrap:nowrap}
+ #jornada .world-top .world-actions :is(a,button){font-size:14px;flex:auto;padding:0 5px}
+ #jornada .world-top .lente button{width:33px;padding:0}
+ #jornada .world-zone{left:8px;right:auto;top:8px;padding:7px 10px}
+ #jornada .world-zone small,#jornada .world-card{display:none}
+ #jornada .world-zone strong{font-size:18px}
+ #jornada .world-hud{left:auto;right:7px;top:8px;width:49%}
+ #jornada .world-stats{gap:3px;grid-template-columns:1fr 1.65fr 1fr}
+ #jornada .world-stat{text-align:center;padding:3px 0;overflow:hidden;line-height:1}
+ #jornada .world-stat b{font-size:15px}
+ #jornada .world-stat small{font-size:10px}
+}
+
+/* Arena */
+#jornada main.battle-app{width:min(96%,1500px);padding-block:12px}
+.battle-arena{display:grid;grid-template-columns:1fr minmax(324px,29%) 1fr;gap:1.3vw;align-items:stretch}
+.battle-link{font:700 18px var(--fonte);text-decoration:none}
+.battle-link::after{content:" ›"}
+.fighter{display:grid;grid-template-rows:auto 1fr auto;text-align:center;min-width:0;position:relative;isolation:isolate;overflow:hidden;border-radius:16px;background:linear-gradient(#07132cda,transparent 28%,#07132c45 72%,#07132cf7);border:1px solid var(--cor)}
+.fighter::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 61%,var(--cor),transparent 70%);opacity:.63;animation:brasa 2.2s infinite alternate}
+@keyframes brasa{to{opacity:.32}}
+.fighter-head{padding:9px;position:relative;z-index:1;color:#fff3d9;text-shadow:1px 1px 3px #000;font:700 17px var(--fonte)}
+#jornada .fighter h2{font-size:clamp(26px,2.6vw,47px);text-transform:uppercase}
+.battle-meta{font:700 15px var(--fonte);text-transform:uppercase;color:var(--ouro);letter-spacing:.16em}
+.fighter-portrait{position:relative;min-height:clamp(267px,43dvh,590px);display:grid;place-items:center}
+.fighter-portrait img{position:absolute;height:119%;width:100%;top:-3%;object-fit:contain;object-position:center top;filter:drop-shadow(0 0 10px #0518397a)}
+#enemy-card img{object-fit:cover}
+.bar-stack{position:relative;background:linear-gradient(transparent,#061329 30%);padding:25px 1vw 13px;display:grid;gap:5px}
+.bar-row{display:grid;grid-template-columns:38px 1fr 64px;align-items:center;gap:6px;font:700 17px var(--fonte)}
+.bar{height:16px;transform:skew(-13deg);border:1px solid #b59263;background:#12101e;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(#b7ffcb,#21d78d 40%,#0d8e71);transition:width .32s}
+#enemy-hp-bar{background:linear-gradient(#ffc480,#ff552d 44%,#b81e18)}
+.ene i{background:linear-gradient(#8df0ff,#149efd 44%,#1b51ac)}
+#enemy-ene-bar{background:var(--sol)}
+.battle-center{display:grid;grid-template-rows:auto 1fr auto;gap:10px;min-width:0}
+.turn-card,.battle-log,.battle-footer article{background:var(--painel);border:1px solid var(--linha);box-shadow:var(--sombra);border-radius:9px;padding:12px}
+.turn-card,.battle-footer{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font:700 16px var(--fonte)}
+.turn-card strong{display:block;font:italic 800 32px/1 var(--fonte);color:var(--ouro)}
+.turn-card span+span{border-left:1px solid var(--linha)}
+.battle-log{overflow-y:auto;height:0;min-height:100%;background:#071730d9}
+#jornada .battle-log p{font-size:14px;padding-block:7px;border-bottom:1px solid #ffffff22}
+#jornada .battle-log p:first-child{color:var(--ouro);font-weight:bold;animation:chegada .24s ease-out}
+.battle-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#jornada main .battle-actions button[data-action]{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 2px;text-transform:uppercase;font:italic 800 clamp(16px,1.34vw,24px) var(--fonte)}
+.battle-actions .saque{width:clamp(32px,3.1vw,52px)}
+#jornada main .battle-actions button[data-action=reset]{background:#24182ac7;color:#ffcab8}
+.battle-actions button[data-action=finish][hidden]+button{grid-column:1/-1}
+.battle-footer{grid-template-columns:repeat(4,1fr);margin-top:12px;gap:12px}
+.battle-footer strong{display:block;overflow-wrap:anywhere;font-size:19px}
+.impacto{position:absolute;z-index:1;font:italic 800 clamp(38px,5vw,90px) var(--fonte);color:#fff9ce;text-shadow:0 4px #ad2014,0 0 18px #ff5300;animation:dano .86s both;pointer-events:none}
+.impacto::after{content:"";position:absolute;inset:0 -94%;border-top:10px solid #fff8e2;border-radius:50%;transform:rotate(-33deg);filter:drop-shadow(0 0 10px #ff6120);animation:talho .44s both}
+.especial::after{border-bottom:8px solid #f5e2ff;filter:drop-shadow(0 0 13px #a737ff)}
+.cura,.defesa{font-size:clamp(26px,3.2vw,62px);text-shadow:0 3px #005475,0 0 12px #00ffd0}
+.cura::after,.defesa::after{inset:-45%;border:4px solid #73fffb;filter:drop-shadow(0 0 16px #56ffed)}
+@keyframes talho{0%{scale:.1}65%{scale:1.1}100%{opacity:0}}
+@keyframes dano{0%{scale:1.5}22%{scale:1}75%,100%{translate:0 -42px}100%{opacity:0}}
+.venceu #enemy-card img{filter:grayscale(1);opacity:.6}
+.venceu #enemy-card::after{content:"Vitória";position:absolute;top:41%;width:100%;transform:rotate(-8deg);background:var(--sol);font:italic 800 clamp(28px,4vw,70px) var(--fonte);text-transform:uppercase;color:#432015;animation:chegada .36s ease-out}
+@media(max-width:910px){
+ .battle-arena{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .battle-center{order:3;grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:6px}
+ .battle-log{grid-column:1;max-height:130px;min-height:95px;height:auto}
+ .battle-actions{grid-column:2;grid-row:1/3}
+ .fighter-portrait{min-height:clamp(140px,26dvh,280px)}
+ .bar-row{grid-template-columns:32px 1fr 50px;font-size:13px;gap:2px}
+ .bar-stack{padding:12px 2px 5px;gap:2px}
+ .bar{height:11px}
+ .battle-footer{grid-template-columns:1fr 1fr;gap:6px}
+ .turn-card,.battle-footer article{padding:6px}
+ .turn-card strong{font-size:22px;display:inline;margin-right:6px}
+}
+@media(max-width:640px){
+ #jornada main.battle-app>header.battle-top:first-child{padding:6px 9px;margin-bottom:7px;flex-wrap:nowrap}
+ #jornada .battle-top #battle-brief,.battle-link{font-size:15px}
+ .battle-link{flex:0 0 78px;text-align:right}
+ .fighter-head{font-size:14px;padding:6px}
+ #jornada .fighter h2{font-size:20px}
+ .battle-meta{display:none}
+ .battle-center{display:flex;flex-direction:column}
+ .battle-log{min-height:0;height:82px;padding:0 8px}
+ #jornada .battle-log p{font-size:13px;line-height:1.25;padding:5px 0}
+ .battle-footer strong{font-size:16px}
+ .battle-actions{gap:6px}
+ #jornada main .battle-actions button[data-action]{padding:2px}
+}
+#player-card img{object-fit:cover}
+#jornada .battle-log p:first-child{animation:none}
+@media(max-height:530px) and (orientation:landscape){
+ #jornada.mundo-jogavel{--altura:46px}
+ #jornada .world-hud,#jornada .world-log,#jornada .world-zone small,#jornada .world-objectives,#jornada .world-actionbar{display:none}
+ #jornada .world-zone{left:8px;top:5px;transform:none;right:auto;padding:4px}
+ #jornada .world-zone strong{font-size:16px;margin:0}
+ #jornada .world-top #guia{width:auto;margin:0;flex:auto}
+ #jornada main.world-app>header.world-top:first-child{padding:3px 6px;gap:4px}
+ #jornada .world-top :is(#guia,.world-actions a,.world-actions button){font-size:14px;padding:4px}
+ #jornada .world-frame .world-touch{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px)}
+ #jornada .world-prompt{left:auto;right:8px;bottom:8px;min-width:0;max-width:60vw;transform:none;padding:5px 10px}
+}

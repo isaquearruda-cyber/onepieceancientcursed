@@ -1,0 +1,98 @@
+#jornada main.inventario-jogo{width:96%;max-width:1660px;padding-bottom:var(--espaco)}
+.inventario-shell{display:grid;grid-template-columns:22fr 50fr 28fr;gap:var(--espaco)}
+.inventario-shell>*{min-width:0;display:flex;flex-direction:column;padding:var(--espaco)}
+#jornada .vestuario{padding:0;overflow:hidden}
+.modelo{position:relative;flex:1;min-height:235px;overflow:hidden;background:linear-gradient(#1535642b,#0017348a),url(assets/img/porto/enseada.webp) 56% center/cover}
+.modelo img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:top}
+.modelo div{position:absolute;bottom:0;text-align:center;width:100%;padding:50px 6px 10px;background:linear-gradient(transparent,#10233efa 75%)}
+#jornada .modelo h2{font-size:clamp(26px,2.5vw,46px)}
+#jornada .vestuario h3{font-size:19px;color:var(--ouro);text-transform:uppercase;margin:12px var(--espaco)}
+.equipamento-slots{display:grid;gap:5px;margin-inline:var(--espaco)}
+.equipamento-slot{display:flex;gap:10px;align-items:center;border:1px solid #8fb2cb42;border-radius:6px;color:#c8d7f0;background:#07152c99;text-align:left;padding:5px 9px;min-width:0}
+.equipamento-slot span{display:grid;min-width:0;font:700 14px var(--fonte);color:var(--ouro)}
+.equipamento-slot b{font:700 16px var(--fonte);color:#cfdef4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.equipamento-slot i{width:36px}
+.equipamento-slot:not(.equipado) i{opacity:.52;filter:grayscale(1)!important}
+.equipamento-slot.equipado{background:linear-gradient(105deg,#306272,#102446);border-color:#74d2e5}
+.inventario-shell a{display:block;text-align:center;margin:14px 0;font:700 17px var(--fonte);text-decoration:none}
+.inventario-painel{gap:12px}
+.inventario-status,.inventario-acoes,.categorias-recolhiveis,.inventario-abas,.inspecao-topo{display:flex;align-items:center;gap:8px}
+.inventario-status>div,.inspecao-topo>div{flex:1}
+.inventario-status span{font-size:13px;color:#c6d5e5}
+.inventario-metricas{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;text-align:center;padding:9px 0 0;background:#08162ce8;border-radius:7px;overflow:hidden}
+.inventario-metrica{display:grid;font:700 14px/1.18 var(--fonte);color:#c7d6ec}
+.inventario-metrica b{font-size:20px;color:var(--ouro)}
+.inventario-capacidade{grid-column:1/-1;height:4px;background:#455774}
+.inventario-capacidade i{display:block;width:var(--capacidade);height:100%;background:linear-gradient(90deg,#2393dd,#74fff5);transition:width .3s}
+.inventario-abas{flex:1;justify-content:space-evenly;gap:4px}
+.categoria-jogo{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px;border:1px solid #6f8bac5c;border-radius:6px;background:#07182d85;color:var(--claro)}
+.categoria-jogo i{width:min(100%,38px)}
+.categoria-jogo.ativa{border-color:var(--ouro);background:linear-gradient(#503619,#956028);box-shadow:inset 0 0 8px #ffcc6e36}
+.inventario-filtros{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:7px}
+#jornada .inventario-filtros :is(input,select){padding:9px 7px;font-size:14px}
+.inventario-grid{display:grid;align-content:start;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;min-height:250px;max-height:54dvh;overflow:auto;scrollbar-gutter:stable;padding:4px;flex:1}
+.slot-vazio-quadrado,.slot-jogo{position:relative;display:grid;place-items:center;aspect-ratio:1;border:1px solid #87acda3d;border-radius:8px;background:#09192e;box-shadow:inset 0 4px 12px #0004}
+.slot-vazio-quadrado::before{content:"✦";color:#96b2db25}
+.slot-jogo{padding:0;background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--raridade) 39%,#101d35),#101e38);border:1.5px solid var(--raridade);color:white;min-width:0;text-shadow:0 1px 3px #000}
+.slot-jogo[aria-pressed=true]{outline:2px solid #fff2a9;outline-offset:1px;box-shadow:0 0 15px #ffb93888}
+.slot-jogo i{width:72%;margin-top:-15%;transition:transform .18s}
+.slot-jogo:hover i{transform:scale(1.1) rotate(5deg)}
+.slot-jogo b{position:absolute;right:3px;top:2px;background:#071326df;padding:1px 4px;border-radius:4px;font:700 13px var(--fonte)}
+.slot-jogo.equipado::after{content:"✓";position:absolute;left:3px;top:3px;background:#03796c;border-radius:50%;font:bold 12px Arial;padding:2px 3px}
+.slot-nome{position:absolute;bottom:0;background:#030b1ece;max-width:100%;width:100%;padding:2px 4px;border-radius:0 0 7px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(12px,1vw,16px) var(--fonte)}
+.inventario-painel a.catalogo{margin:0}
+.inspecao-inventario,#gerenciar{border-radius:12px;box-shadow:var(--sombra);background:var(--painel);border:1px solid var(--detalhe-cor,var(--ouro));color:var(--claro)}
+.inspecao-inventario{gap:16px}
+.inspecao-topo strong{display:block;overflow-wrap:anywhere;font:italic 800 clamp(23px,2vw,36px)/1.05 var(--fonte);color:var(--detalhe-cor)}
+.inspecao-topo span{font:700 14px var(--fonte);text-transform:uppercase;letter-spacing:.1em}
+.inspecao-rank:not(:empty){padding:4px 7px;color:var(--detalhe-cor);border:1px solid;border-radius:5px;font:700 15px var(--fonte)}
+.item-arte{min-height:205px;flex:1;display:grid;place-items:center;isolation:isolate;position:relative;border-radius:9px;background:radial-gradient(circle,color-mix(in srgb,var(--detalhe-cor) 42%,transparent),transparent 66%),#03122b9e;overflow:hidden}
+.item-arte::before,.item-arte::after{content:"";position:absolute;aspect-ratio:1;width:66%;border:1px solid var(--detalhe-cor);border-radius:50%;opacity:.4;z-index:-1}
+.item-arte::after{width:72%;border:3px dashed var(--detalhe-cor);animation:giro 60s linear infinite}
+@keyframes giro{to{rotate:360deg}}
+.item-arte i{width:min(60%,210px);animation:flutuar 3s ease-in-out infinite,chegada .3s ease-out}
+.item-stats:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item-stat{display:grid;padding:8px 12px;background:#0612269c;border-radius:5px;color:#bfcee1;font-size:13px}
+.item-stat b{font:700 18px var(--fonte);color:var(--claro)}
+.detalhe-item{display:grid;gap:10px;overflow-wrap:anywhere}
+.detalhe-item>strong{font:700 24px var(--fonte)}
+.detalhe-acoes{display:flex;gap:8px}
+.detalhe-acoes button{flex:1}
+#jornada button[data-detalhe-remover]{color:#ffb9ad;background:#45212d}
+#gerenciar{position:fixed;inset:0;width:min(580px,95vw);max-height:88dvh;padding:24px;margin:auto}
+#gerenciar::backdrop{background:#020814be;backdrop-filter:blur(5px)}
+#gerenciar header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.form-adicionar-inventario,#inventario-categorias{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-adicionar-inventario label{font:700 17px var(--fonte);display:grid;gap:4px}
+.form-adicionar-inventario label:last-of-type{grid-column:1/-1}
+#inventario-categorias button{justify-content:start;font:700 17px var(--fonte)}
+#inventario-categorias small{margin-left:auto;margin-right:6px}
+.historico-card{display:grid;background:#081934;padding:14px;margin:8px 0;overflow-wrap:anywhere}
+@media(max-width:1160px){.inventario-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.inventario-shell{grid-template-columns:21fr 48fr 31fr}.inventario-filtros{grid-template-columns:1fr 1fr}.inventario-filtros input{grid-column:1/-1}}
+@media(max-width:850px){
+    .inventario-shell{grid-template-columns:100%}
+    .vestuario{order:3}
+    .inventario-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-height:36dvh;min-height:180px;flex:auto}
+    .slot-vazio-quadrado:nth-child(n+16){display:none}
+    .inspecao-inventario{display:grid;grid-template-columns:35% 1fr;gap:10px}
+    .inspecao-topo,.detalhe-item{grid-column:1/-1}
+    .item-arte{min-height:115px}
+    .item-stat{padding:5px}.item-stat b{font-size:16px}
+    .modelo{height:200px;min-height:200px;background-position:center}
+    .modelo img{object-fit:contain}
+    #jornada .inventario-status button,#jornada #alternar-categorias{font-size:15px;padding:6px}
+    .inventario-status span{font-size:11px}
+    .categoria-jogo{padding:4px 1px}
+    #gerenciar{padding:12px}
+    #inventario-categorias{gap:5px}
+    #inventario-categorias button{font-size:15px}
+    #inventario-categorias i{width:26px}
+}
+#jornada main.inventario-jogo{padding-top:var(--espaco)!important}
+@media(min-width:851px) and (max-height:830px){
+ #jornada[data-tela=inventario]{--espaco:12px}
+ .inventario-painel,.inspecao-inventario{gap:9px}
+ .inventario-grid{max-height:calc(100dvh - var(--altura) - 314px)}
+ .equipamento-slot{padding:3px 8px}
+ .item-arte{min-height:175px}
+}

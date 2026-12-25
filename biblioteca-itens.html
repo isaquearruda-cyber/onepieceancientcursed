@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Biblioteca de Itens - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+
     <style>
         html,
         body {
@@ -296,10 +296,11 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
 </head>
-<body>
+<body id="jornada" data-tela="biblioteca-itens">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true"><source src="fundo-login.mp4" type="video/mp4"></video>
 
     <main class="biblioteca-app">
         <header class="biblioteca-topo">
@@ -324,7 +325,7 @@
         <p class="fonte-biblioteca">Fontes de classificação: <a href="https://onepiece.fandom.com/pt/wiki/Meito" target="_blank" rel="noopener">One Piece Wiki - Meito</a> e <a href="https://onepiece.fandom.com/pt/wiki/Categoria:Navios" target="_blank" rel="noopener">One Piece Wiki - Navios</a>.</p>
     </main>
 
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script>
         const itensMeito = [
             { nome: "Yoru", raridade: "Supremo Grau", categoria: "Espada Negra", usuario: "Dracule Mihawk", descricao: "Lamina negra gigantesca, tratada como uma das armas mais fortes do mundo. Ideal para builds de corte absoluto e domínio técnico." },
@@ -440,11 +441,6 @@
             });
         }
 
-        function imagemWiki(nome) {
-            const arquivo = encodeURIComponent(`${nome.replaceAll(" ", "_")}_Infobox.png`);
-            return `https://onepiece.fandom.com/wiki/Special:Redirect/file/${arquivo}`;
-        }
-
         function renderizar() {
             const termo = normalizar(busca.value);
             const filtrados = itensBiblioteca.filter((item) => {
@@ -457,7 +453,7 @@
             grid.innerHTML = filtrados.map((item) => `
                 <article class="item-card" data-raridade="${escaparHtml(item.raridade)}">
                     <div class="item-cabeca">
-                        <span class="item-imagem"><img src="${imagemWiki(item.nome)}" alt="${escaparHtml(item.nome)}" loading="lazy" onerror="this.closest('.item-imagem').className='item-icone';this.remove();"></span>
+                        <span class="item-imagem"><i class="saque" data-tipo="${/navio|barco/i.test(item.categoria) ? 'navio' : 'armamentos'}"></i></span>
                         <div>
                             <span class="item-raridade">${escaparHtml(item.raridade)}</span>
                             <h2>${escaparHtml(item.nome)}</h2>

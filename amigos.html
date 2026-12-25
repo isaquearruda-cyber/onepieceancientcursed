@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Amigos e Grupo - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+
     <style>
         body.pagina-formulario { position: relative; min-height: 100vh; padding: 0; overflow-x: hidden; background: #040c0d; color: #fff7df; }
         .social-app { position: relative; z-index: 2; width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: clamp(18px, 4vw, 42px) 0; display: grid; gap: 18px; }
@@ -27,10 +27,11 @@
         .grupo-banner.organizacao { background-image: linear-gradient(135deg, rgba(54,224,255,.14), rgba(3,8,10,.76)), url("assets/img/sistemas/sistema-3.webp"); }
         @media (max-width: 860px) { .social-grid, .social-topo, .social-form { grid-template-columns: 1fr; } }
     </style>
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
 </head>
-<body class="pagina-formulario">
+<body id="jornada" data-tela="amigos" class="pagina-formulario">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true"><source src="fundo-login.mp4" type="video/mp4"></video>
 
     <main class="social-app">
         <header class="social-topo">
@@ -76,7 +77,7 @@
 
     <script src="supabase-config.js"></script>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
@@ -95,7 +96,8 @@
 
         async function carregar() {
             if (!personagem?.nome) { window.location.href = "index.html"; return; }
-            jogadores = await BancoPersonagens.obterTodos();
+            renderizar();
+            jogadores = await BancoPersonagens.obterTodos().catch(() => []);
             renderizar();
         }
 
@@ -106,7 +108,7 @@
                 .filter((p) => id(p.nome) && id(p.nome) !== id(personagem.nome) && !amigos.has(id(p.nome)))
                 .slice(0, 12)
                 .map((p) => `<div class="jogador-card"><img src="${avatar(p)}" alt=""><span><strong>${p.nome}</strong>${p.organizacao || "Sem organização"}</span><button type="button" data-convidar="${p.nome}">Convidar</button></div>`)
-                .join("") || "<p>Nenhum jogador disponível no cache ainda.</p>";
+                .join("") || "<p>Nenhum novo jogador disponível no momento.</p>";
             document.querySelectorAll("[data-convidar]").forEach((botao) => botao.addEventListener("click", () => enviarConvite(botao.dataset.convidar)));
         }
 
@@ -136,7 +138,7 @@
             document.getElementById("grupo-banner").classList.toggle("organizacao", cacador);
             const grupo = personagem.grupoSocial || {};
             document.getElementById("nome-grupo").textContent = grupo.nome || (cacador ? "Organização não criada" : "Bando não criado");
-            document.getElementById("descricao-grupo").textContent = cacador ? "Rede exclusiva para Caçadores de Recompensa." : pirata ? "Rede exclusiva para personagens piratas." : "Seu personagem nao pertence aos Piratas nem aos Caçadores de Recompensa.";
+            document.getElementById("descricao-grupo").textContent = cacador ? "Rede exclusiva para Caçadores de Recompensa." : pirata ? "Rede exclusiva para personagens piratas." : "Seu personagem não pertence aos Piratas nem aos Caçadores de Recompensa.";
             document.getElementById("input-grupo").placeholder = cacador ? "Nome da organização" : "Nome do bando";
             document.querySelector("#form-grupo button").disabled = !(cacador || pirata);
             document.getElementById("input-grupo").disabled = !(cacador || pirata);

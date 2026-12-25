@@ -1,13 +1,11 @@
 window.RpgMaresDados = (function () {
 	function ilha(id, nome, tipo, locais, ordem) {
-		var arquivo = encodeURIComponent(nome.replaceAll(" ", "_") + "_Infobox.png");
 		return {
 			id: id,
 			nome: nome,
 			tipo: tipo,
 			locais: locais,
-			ordem: ordem,
-			imagem: "url('https://onepiece.fandom.com/wiki/Special:Redirect/file/" + arquivo + "')"
+			ordem: ordem
 		};
 	}
 
@@ -86,3 +84,17 @@ window.RpgMaresDados = (function () {
 		] }
 	];
 })();
+
+// Índices das miniaturas na carta e no mundo jogável.
+window.arteDaIlha = function (mar, id) {
+    const ilhas = {
+        shells: 9, orange: 10, syrup: 5, baratie: 10, arlong: 9, loguetown: 10,
+        lvneel: 9, spider: 10, minion: 3, karate: 8, torino: 5, briss: 4,
+        ohara: 5, ilusia: 9, kano: 8, "twin-cape": 10, "amazon-lily": 8, "ninho-reis": 3,
+        "whisky-peak": 2, "little-garden": 5, drum: 1, alabasta: 4, "water-seven": 10,
+        "enies-lobby": 9, "thriller-bark-grand": 3, sabaody: 5, "upper-yard": 5,
+        "fishman-island": 6, "punk-hazard": 7, dressrosa: 4, zou: 5, "whole-cake": 6,
+        wano: 8, egghead: 9, elbaf: 5, mariejois: 9, "red-port": 10
+    };
+    return ilhas[id] ?? ({east:0,north:1,south:0,west:3,reverse:2,calm:5,paraiso:0,skypiea:6,novo:7,red:2})[mar];
+};

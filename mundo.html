@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mundo - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+
     <style>
         html, body { min-height: 100%; margin: 0; background: #020708; color: #fff7df; overflow: hidden; }
         body { font-family: Arial, sans-serif; }
@@ -74,30 +74,32 @@
             body.mundo-jogavel #rpg-minimap { display: none !important; }
         }
     </style>
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
+    <link rel="stylesheet" href="acao.css?v=1">
 </head>
-<body class="mundo-jogavel">
+<body id="jornada" data-tela="mundo" class="mundo-jogavel">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true"><source src="fundo-login.mp4" type="video/mp4"></video>
     <main class="world-app">
         <header class="world-top">
-            <div>
-                <small>World Mode / Phaser</small>
-                <h1>Entrar no Mundo</h1>
-            </div>
+            <button type="button" id="guia" hidden><span>➤</span> <b></b></button>
             <nav class="world-actions" aria-label="Ações do mundo">
-                <a href="lobby.html">Lobby</a>
-                <a href="aventura.html">Mapa clássico</a>
+                <a href="aventura.html">Atlas dos mares</a>
                 <a class="primary" href="batalha.html" id="battle-link">Batalha</a>
-                <button type="button" id="world-reset">Reset mundo</button>
+                <button type="button" id="world-reset">Reiniciar</button>
+            </nav>
+            <nav class="lente" aria-label="Zoom do mapa">
+                <button id="menos" type="button" aria-label="Afastar">−</button>
+                <button id="mais" type="button" aria-label="Aproximar">+</button>
             </nav>
         </header>
         <section class="world-frame" aria-label="Cena jogável do mundo">
             <div id="world-canvas"></div>
-            <div class="world-loading" id="world-loading">Inicializando cena jogável</div>
+            <div class="world-loading" id="world-loading">Içando as velas…</div>
             <aside class="world-hud">
                 <div class="world-card">
                     <strong id="world-name">Personagem</strong>
-                    <span id="world-quest">Explore o mar, chegue perto dos pontos e use E/A para interagir.</span>
+                    <span id="world-quest">Aproxime-se de uma âncora para registrar o porto. Explore os pontos dourados.</span>
                 </div>
                 <div class="world-stats">
                     <div class="world-stat"><b id="world-level">1</b><small>Nível</small></div>
@@ -119,7 +121,7 @@
                 <span data-hotkey="WASD">Mover</span>
                 <span data-hotkey="Shift">Sprint</span>
                 <span data-hotkey="E">Interagir</span>
-                <span data-hotkey="Click">Rota</span>
+                <span data-hotkey="Clique">Rota</span>
             </div>
             <div class="world-touch" aria-label="Controles mobile">
                 <button type="button" data-dir="up">↑</button>
@@ -132,8 +134,8 @@
             <div class="world-log" id="world-log"></div>
         </section>
     </main>
-    <script src="mares-dados.js?v=20260625-rpg11"></script>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="mares-dados.js?v=viagem1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
@@ -144,8 +146,8 @@
         const progresso = sistemas.obterProgresso(personagem || {});
         const nomeNormalizado = sistemas.normalizar(personagem?.nome || "jogador");
         const estadoMundo = JSON.parse(localStorage.getItem("rpg_world_" + nomeNormalizado) || "null") || {
-            x: 980,
-            y: 760,
+            x: 589,
+            y: 595,
             fame: 0,
             chests: [],
             npcs: [],
@@ -206,11 +208,13 @@
                 zonasGeradas.push({ nome: mar.nome, x: regiao.x - regiao.w / 2, y: regiao.y - regiao.h / 2, w: regiao.w, h: regiao.h, cor });
                 const ordenadas = [...mar.ilhas].sort((a, b) => Number(a.ordem || 0) - Number(b.ordem || 0));
                 ordenadas.forEach((ilha, indiceIlha) => {
-                    const total = Math.max(ordenadas.length - 1, 1);
-                    const t = indiceIlha / total;
-                    const curva = Math.sin(t * Math.PI * 2 + indiceMar) * regiao.w * .18;
-                    const x = regiao.x - regiao.w * .38 + regiao.w * .76 * t + curva;
-                    const y = regiao.y - regiao.h * .34 + regiao.h * .68 * t + Math.cos(t * Math.PI * 2) * regiao.h * .12;
+                    const colunas = Math.min(ordenadas.length, ordenadas.length > 4 ? 3 : 2);
+                    const linhas = Math.ceil(ordenadas.length / colunas);
+                    const linha = Math.floor(indiceIlha / colunas);
+                    const pos = indiceIlha % colunas;
+                    const coluna = linha % 2 ? colunas - 1 - pos : pos;
+                    const x = regiao.x + (coluna - (colunas - 1) / 2) * Math.min(315, regiao.w / colunas);
+                    const y = regiao.y + (linha - (linhas - 1) / 2) * Math.min(266, regiao.h / linhas) + 22 * (coluna % 2);
                     ilhasGeradas.push({
                         id: mar.id + "-" + ilha.id,
                         ilhaId: ilha.id,
@@ -221,8 +225,8 @@
                         locais: ilha.locais || [],
                         x: Math.round(x),
                         y: Math.round(y),
-                        w: 230 + Math.min(90, String(ilha.nome).length * 7),
-                        h: 96 + Math.min(40, (ilha.locais || []).length * 8),
+                        w: 184,
+                        h: 126,
                         cor
                     });
                 });
@@ -265,7 +269,14 @@
         if (!Array.isArray(estadoMundo.routes)) estadoMundo.routes = [];
         if (!Array.isArray(estadoMundo.locais)) estadoMundo.locais = [];
 
+        const guia = document.getElementById("guia");
+        const pedido = new URLSearchParams(location.search).get("destino");
+        const destino = ilhas.find(ilha => ilha.id === pedido);
+        const artes = {};
+        let reiniciando = false;
+
         function salvarMundo() {
+            if (reiniciando) return;
             localStorage.setItem("rpg_world_" + nomeNormalizado, JSON.stringify(estadoMundo));
         }
 
@@ -284,13 +295,17 @@
         }
 
         function setPrompt(texto) {
+            if (promptEl.dataset.atual === texto) return;
+            promptEl.dataset.atual = texto;
             if (!texto) {
                 promptEl.hidden = true;
                 promptEl.innerHTML = "";
                 return;
             }
             promptEl.hidden = false;
-            promptEl.innerHTML = '<kbd>E</kbd>' + texto;
+            const atalho = document.createElement("kbd");
+            atalho.textContent = innerWidth <= 760 ? "A" : "E";
+            promptEl.replaceChildren(atalho, texto);
         }
 
         function carregarScript(src, id) {
@@ -332,7 +347,7 @@
                     adicionadoEm: new Date().toLocaleString("pt-BR"),
                     sprite: [2, 1]
                 });
-                localStorage.setItem(chaveInv, JSON.stringify(inv.slice(0, 120)));
+                localStorage.setItem(chaveInv, JSON.stringify(inv));
                 atualizarObjetivo("Tesouro coletado. O item foi enviado para o inventário.");
             }
             estadoMundo.fame += valor;
@@ -345,6 +360,12 @@
             try {
                 await carregarScript("assets/vendor/phaser/phaser.min.js", "phaser-world").catch(() => carregarScript("https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js", "phaser-world-cdn"));
                 if (!window.Phaser) throw new Error("Phaser indisponível");
+                await Promise.all(["atlas", "ilhas", "itens"].map(async nome => {
+                    const imagem = new Image();
+                    imagem.src = "assets/img/viagem/" + nome + ".webp";
+                    await imagem.decode();
+                    artes[nome] = imagem;
+                }));
                 const parent = document.getElementById("world-canvas");
                 const config = {
                     type: Phaser.AUTO,
@@ -354,108 +375,35 @@
                     backgroundColor: "#041419",
                     scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
                     physics: { default: "arcade", arcade: { debug: false } },
-                    scene: { preload, create, update }
+                    scene: { create, update }
                 };
                 new Phaser.Game(config);
             } catch (erro) {
-                loadingEl.textContent = "Phaser offline. Abra com internet para jogar o mundo.";
+                loadingEl.textContent = "Não foi possível abrir o mapa. Verifique a conexão e recarregue.";
                 console.warn(erro);
             }
         }
 
-        let player, cursors, keys, npcs, chests, threats, ports, locaisGrupo, cameraText, targetMarker, routeLayer, nearestInteractable = null, actionCooldown = 0;
+        let player, cursors, keys, npcs, chests, threats, ports, locaisGrupo, targetMarker, routeLayer, nearestInteractable = null, actionCooldown = 0;
         let moveTarget = null;
         const worldSize = { w: 5200, h: 3400 };
-        const texturasMares = {
-            east: "assets/mares/mar-east.webp",
-            north: "assets/mares/mar-north.webp",
-            south: "assets/mares/mar-south.webp",
-            west: "assets/mares/mar-west.webp",
-            reverse: "assets/mares/mar-reverse.webp",
-            calm: "assets/mares/mar-calm.webp",
-            paraiso: "assets/mares/mar-paraiso.webp",
-            skypiea: "assets/mares/mar-skypiea.webp",
-            novo: "assets/mares/mar-novo.webp",
-            red: "assets/mares/mar-red.webp"
-        };
-
-        function preload() {
-            Object.entries(texturasMares).forEach(([id, src]) => this.load.image("mar-" + id, src));
-        }
 
         function create() {
             loadingEl.remove();
             this.physics.world.setBounds(0, 0, worldSize.w, worldSize.h);
-            const ocean = this.add.graphics();
-            ocean.fillGradientStyle(0x08334d, 0x062a3f, 0x041827, 0x020b12, 1);
-            ocean.fillRect(0, 0, worldSize.w, worldSize.h);
-            zonas.forEach((zona, i) => {
-                const mar = maresCadastrados.find((entrada) => entrada.nome === zona.nome || entrada.cor && corNumerica(entrada.cor, 0) === zona.cor);
-                const key = mar?.id ? "mar-" + mar.id : "";
-                if (this.textures.exists(key)) {
-                    const imagem = this.add.image(zona.x + zona.w / 2, zona.y + zona.h / 2, key)
-                        .setDisplaySize(zona.w * 1.18, zona.h * 1.02)
-                        .setAlpha(.24)
-                        .setDepth(0);
-                    imagem.setBlendMode(Phaser.BlendModes.SCREEN);
-                }
-            });
-            for (let i = 0; i < 120; i += 1) {
-                const x = Math.random() * worldSize.w;
-                const y = Math.random() * worldSize.h;
-                ocean.lineStyle(1 + Math.random() * 2, i % 3 ? 0x36e0ff : 0xffe28a, i % 3 ? .08 : .05);
-                ocean.beginPath();
-                ocean.arc(x, y, 40 + Math.random() * 130, Math.random() * Math.PI, Math.random() * Math.PI + Math.PI);
-                ocean.strokePath();
-            }
-            const grid = this.add.graphics();
-            grid.lineStyle(1, 0x36e0ff, .09);
-            for (let x = 0; x < worldSize.w; x += 96) grid.lineBetween(x, 0, x, worldSize.h);
-            for (let y = 0; y < worldSize.h; y += 96) grid.lineBetween(0, y, worldSize.w, y);
-            const fog = this.add.graphics();
-            zonas.forEach((zona, i) => {
-                fog.fillStyle(zona.cor || 0x36e0ff, i === 4 ? .055 : .038);
-                fog.fillEllipse(zona.x + zona.w / 2, zona.y + zona.h / 2, zona.w * 1.06, zona.h * .82);
-                fog.lineStyle(2, zona.cor || 0x36e0ff, .12);
-                fog.strokeEllipse(zona.x + zona.w / 2, zona.y + zona.h / 2, zona.w * 1.06, zona.h * .82);
-                if (zona.nome === "Red Line") {
-                    fog.fillStyle(0xe24b4b, .10);
-                    fog.fillRoundedRect(zona.x + zona.w * .34, zona.y - 120, zona.w * .32, zona.h + 240, 26);
-                    fog.lineStyle(3, 0xffe28a, .14);
-                    fog.strokeRoundedRect(zona.x + zona.w * .34, zona.y - 120, zona.w * .32, zona.h + 240, 26);
-                }
-                this.add.rectangle(zona.x + zona.w / 2, zona.y + 34, Math.min(zona.w * .62, 520), 58, 0x020708, .42)
-                    .setStrokeStyle(1, zona.cor || 0x36e0ff, .28)
-                    .setDepth(5);
-                this.add.text(zona.x + zona.w / 2, zona.y + 24, zona.nome, {
-                    fontFamily: "Arial Black",
-                    fontSize: "30px",
-                    color: "#fff7df",
-                    stroke: "#041011",
-                    strokeThickness: 8
-                }).setOrigin(.5).setAlpha(.72).setDepth(6);
-                this.add.text(zona.x + zona.w / 2, zona.y + 52, "Regiao navegavel", {
-                    fontFamily: "Arial",
-                    fontSize: "11px",
-                    color: "#ffe28a",
-                    stroke: "#041011",
-                    strokeThickness: 4
-                }).setOrigin(.5).setAlpha(.72).setDepth(6);
+            const efeitos = !document.body.classList.contains("quieto");
+            this.textures.addImage("agua", artes.atlas);
+            this.textures.addSpriteSheet("ilhas", artes.ilhas, {frameWidth:280, frameHeight:280});
+            this.textures.addSpriteSheet("itens", artes.itens, {frameWidth:200, frameHeight:200});
+            this.add.image(0,0,"agua").setOrigin(0).setDisplaySize(worldSize.w,worldSize.h);
+            zonas.forEach(zona => {
+                this.add.text(zona.x + zona.w/2, zona.y + 16, zona.nome.toUpperCase(), {
+                    fontFamily:"Barlow", fontSize:"32px", color:"#fff4c6", stroke:"#12365c", strokeThickness:5
+                }).setOrigin(.5).setAlpha(.8).setDepth(3);
             });
             routeLayer = this.add.graphics().setDepth(2);
-            const shipTexture = this.make.graphics({ x: 0, y: 0, add: false });
-            shipTexture.fillStyle(0xffe28a, 1);
-            shipTexture.fillTriangle(32, 2, 58, 58, 32, 46);
-            shipTexture.fillStyle(0x36e0ff, 1);
-            shipTexture.fillTriangle(32, 2, 6, 58, 32, 46);
-            shipTexture.fillStyle(0x061011, 1);
-            shipTexture.fillCircle(32, 35, 9);
-            shipTexture.lineStyle(3, 0x90ff00, 1);
-            shipTexture.strokeTriangle(32, 2, 58, 58, 6, 58);
-            shipTexture.generateTexture("playerShipPro", 64, 64);
-            shipTexture.destroy();
             const targetTexture = this.make.graphics({ x: 0, y: 0, add: false });
-            targetTexture.lineStyle(3, 0x90ff00, .9);
+            targetTexture.lineStyle(3, 0xffce58, .9);
             targetTexture.strokeCircle(24, 24, 20);
             targetTexture.lineBetween(24, 0, 24, 48);
             targetTexture.lineBetween(0, 24, 48, 24);
@@ -466,51 +414,6 @@
             wakeTexture.fillCircle(6, 6, 6);
             wakeTexture.generateTexture("wakeParticle", 12, 12);
             wakeTexture.destroy();
-            const chestTexture = this.make.graphics({ x: 0, y: 0, add: false });
-            chestTexture.fillStyle(0x2b1406, 1);
-            chestTexture.fillRoundedRect(3, 12, 46, 30, 6);
-            chestTexture.fillStyle(0xffc247, 1);
-            chestTexture.fillRoundedRect(6, 6, 40, 32, 5);
-            chestTexture.lineStyle(3, 0x120803, 1);
-            chestTexture.strokeRoundedRect(6, 6, 40, 32, 5);
-            chestTexture.lineStyle(2, 0xfff0a6, .7);
-            chestTexture.lineBetween(10, 19, 42, 19);
-            chestTexture.fillStyle(0x07100d, 1);
-            chestTexture.fillCircle(26, 24, 4);
-            chestTexture.generateTexture("worldChest", 52, 46);
-            chestTexture.destroy();
-            const npcTexture = this.make.graphics({ x: 0, y: 0, add: false });
-            npcTexture.fillStyle(0x08232c, 1);
-            npcTexture.fillCircle(28, 28, 25);
-            npcTexture.fillStyle(0x36e0ff, .9);
-            npcTexture.fillCircle(28, 26, 18);
-            npcTexture.lineStyle(3, 0xffffff, .54);
-            npcTexture.strokeCircle(28, 28, 24);
-            npcTexture.fillStyle(0xffe28a, .95);
-            npcTexture.fillCircle(21, 22, 3);
-            npcTexture.fillCircle(35, 22, 3);
-            npcTexture.generateTexture("worldNpc", 56, 56);
-            npcTexture.destroy();
-            const threatTexture = this.make.graphics({ x: 0, y: 0, add: false });
-            threatTexture.fillStyle(0x2b0907, .95);
-            threatTexture.fillRoundedRect(6, 6, 54, 54, 7);
-            threatTexture.lineStyle(3, 0xffe28a, .52);
-            threatTexture.strokeRoundedRect(6, 6, 54, 54, 7);
-            threatTexture.lineStyle(2, 0xff4128, .9);
-            threatTexture.strokeCircle(33, 33, 22);
-            threatTexture.generateTexture("worldThreat", 66, 66);
-            threatTexture.destroy();
-            const portTexture = this.make.graphics({ x: 0, y: 0, add: false });
-            portTexture.fillStyle(0x061011, 1);
-            portTexture.fillRoundedRect(5, 9, 54, 42, 8);
-            portTexture.fillStyle(0xffe28a, 1);
-            portTexture.fillTriangle(32, 4, 52, 46, 12, 46);
-            portTexture.fillStyle(0x36e0ff, .9);
-            portTexture.fillCircle(32, 30, 9);
-            portTexture.lineStyle(3, 0x90ff00, .75);
-            portTexture.strokeRoundedRect(5, 9, 54, 42, 8);
-            portTexture.generateTexture("worldPort", 64, 58);
-            portTexture.destroy();
             const localTexture = this.make.graphics({ x: 0, y: 0, add: false });
             localTexture.fillStyle(0x041011, 1);
             localTexture.fillCircle(18, 18, 15);
@@ -520,26 +423,14 @@
             localTexture.strokeCircle(18, 18, 14);
             localTexture.generateTexture("worldLocal", 36, 36);
             localTexture.destroy();
-            ilhas.forEach((ilha) => {
-                const key = "mar-" + ilha.marId;
-                const sombra = this.add.ellipse(ilha.x, ilha.y + 22, ilha.w * 1.16, ilha.h * 1.18, 0x020708, .48).setDepth(1);
-                const praia = this.add.ellipse(ilha.x, ilha.y + 5, ilha.w * 1.08, ilha.h * 1.10, 0xffe28a, .25).setDepth(2);
-                const corpo = this.add.ellipse(ilha.x, ilha.y, ilha.w, ilha.h, ilha.cor, .72).setStrokeStyle(3, 0xffe28a, .32).setDepth(4);
-                if (this.textures.exists(key)) {
-                    const fotoIlha = this.add.image(ilha.x, ilha.y, key)
-                        .setDisplaySize(ilha.w * .92, ilha.h * .82)
-                        .setAlpha(.30)
-                        .setDepth(5);
-                    fotoIlha.setBlendMode(Phaser.BlendModes.SCREEN);
-                }
-                this.add.ellipse(ilha.x - ilha.w * .16, ilha.y - ilha.h * .12, ilha.w * .46, ilha.h * .32, 0xf7c84b, .24).setDepth(6);
-                this.add.ellipse(ilha.x + ilha.w * .18, ilha.y + ilha.h * .10, ilha.w * .36, ilha.h * .26, 0x061011, .18).setDepth(6);
-                this.add.circle(ilha.x - ilha.w * .36, ilha.y + ilha.h * .16, 9, 0x90ff00, .62).setDepth(7);
-                this.add.circle(ilha.x + ilha.w * .30, ilha.y - ilha.h * .12, 8, 0x36e0ff, .54).setDepth(7);
-                this.add.rectangle(ilha.x, ilha.y - ilha.h * .72, Math.max(190, ilha.nome.length * 9), 44, 0x020708, .56).setStrokeStyle(1, ilha.cor, .5).setDepth(8);
-                this.add.text(ilha.x, ilha.y - ilha.h * .80, ilha.nome, { fontFamily: "Arial Black", fontSize: "15px", color: "#fff7df", stroke: "#041011", strokeThickness: 5 }).setOrigin(.5).setDepth(9);
-                this.add.text(ilha.x, ilha.y - ilha.h * .62, ilha.marNome + " / " + ilha.subtitulo, { fontFamily: "Arial", fontSize: "10px", color: "#ffe28a", stroke: "#041011", strokeThickness: 4 }).setOrigin(.5).setDepth(9);
-                sombra.nomeIlha = praia.nomeIlha = corpo.nomeIlha = ilha.nome;
+            ilhas.forEach(ilha => {
+                this.add.image(ilha.x, ilha.y - 14, "ilhas", arteDaIlha(ilha.marId, ilha.ilhaId))
+                    .setDisplaySize(170,170).setDepth(4);
+                const titulo = this.add.text(ilha.x, ilha.y + 86, ilha.nome, {
+                    fontFamily:"Barlow", fontSize:"20px", color:ilha === destino ? "#ffd75a" : "#fff5dc",
+                    backgroundColor:"#091b36df", padding:{x:9,y:3}, resolution:2
+                }).setOrigin(.5).setDepth(8);
+                if (titulo.width > 212) titulo.setScale(212 / titulo.width);
             });
             function desenharRotas() {
                 routeLayer.clear();
@@ -547,13 +438,13 @@
                     const a = ilhas.find((ilha) => ilha.id === rota[0]);
                     const b = ilhas.find((ilha) => ilha.id === rota[1]);
                     const descoberta = estadoMundo.routes.includes(rota[0]) && estadoMundo.routes.includes(rota[1]);
-                    routeLayer.lineStyle(descoberta ? 8 : 5, descoberta ? 0x90ff00 : 0x36e0ff, descoberta ? .16 : .06);
+                    routeLayer.lineStyle(descoberta ? 8 : 5, descoberta ? 0xffce58 : 0x36e0ff, descoberta ? .16 : .06);
                     routeLayer.beginPath();
                     routeLayer.moveTo(a.x, a.y);
                     routeLayer.lineTo((a.x + b.x) / 2, (a.y + b.y) / 2 - 70 + (i % 2) * 120);
                     routeLayer.lineTo(b.x, b.y);
                     routeLayer.strokePath();
-                    routeLayer.lineStyle(descoberta ? 3 : 2, descoberta ? 0x90ff00 : 0x36e0ff, descoberta ? .54 : .22);
+                    routeLayer.lineStyle(descoberta ? 3 : 2, descoberta ? 0xffce58 : 0x36e0ff, descoberta ? .96 : .58);
                     routeLayer.beginPath();
                     routeLayer.moveTo(a.x, a.y);
                     routeLayer.lineTo((a.x + b.x) / 2, (a.y + b.y) / 2 - 70 + (i % 2) * 120);
@@ -566,7 +457,7 @@
             chests = this.physics.add.staticGroup();
             ilhas.filter((_, indice) => indice % 4 === 1).slice(0, 8).forEach((ilha, i) => {
                 if (estadoMundo.chests.includes(i)) return;
-                const chest = this.add.image(ilha.x - ilha.w * .24, ilha.y + ilha.h * .18, "worldChest");
+                const chest = this.add.image(ilha.x - ilha.w * .24, ilha.y + ilha.h * .18, "itens", 10).setDisplaySize(58, 58).setDepth(9);
                 chest.idMundo = i;
                 chest.tipoInteracao = "bau";
                 this.physics.add.existing(chest, true);
@@ -578,13 +469,13 @@
                 [1180, 300, "Ferreiro: treinos aumentam seu dano em batalha."],
                 [1660, 820, "Cartógrafa: siga os pontos dourados do radar."]
             ].forEach((npc, i) => {
-                const body = this.add.image(npc[0], npc[1], "worldNpc");
+                const body = this.add.image(npc[0], npc[1], "itens", 11).setDisplaySize(50, 50).setDepth(9);
                 body.fala = npc[2];
                 body.idMundo = i;
                 body.tipoInteracao = "npc";
                 this.physics.add.existing(body, true);
                 npcs.add(body);
-                this.add.text(npc[0], npc[1] - 44, "NPC", { fontFamily: "Arial Black", fontSize: "13px", color: "#fff7df", stroke: "#041011", strokeThickness: 4 }).setOrigin(.5);
+                this.add.text(npc[0], npc[1] - 44, "NPC", { fontFamily: "Arial Black", fontSize: "13px", color: "#fff7df", stroke: "#041011", strokeThickness: 4 }).setOrigin(.5).setDepth(9);
             });
             threats = this.physics.add.staticGroup();
             ilhas.filter((_, indice) => indice % 6 === 3).slice(0, 6).forEach((ilha, indice) => {
@@ -592,31 +483,31 @@
                 const rank = ranks[Math.min(ranks.length - 1, indice)];
                 const x = ilha.x + ilha.w * .34;
                 const y = ilha.y + ilha.h * .36;
-                const threat = this.add.image(x, y, "worldThreat");
+                const threat = this.add.image(x, y, "itens", 2).setDisplaySize(56, 56).setDepth(9);
                 threat.rank = rank;
                 threat.nomeIlha = ilha.nome;
                 threat.tipoInteracao = "ameaca";
                 this.physics.add.existing(threat, true);
                 threats.add(threat);
                 const ring = this.add.circle(x, y, 48, 0xff4128, .10).setStrokeStyle(2, 0xff4128, .34).setDepth(3);
-                this.tweens.add({ targets: ring, scale: 1.4, alpha: .03, duration: 980, repeat: -1, yoyo: true, ease: "sine.inOut" });
-                this.add.text(x, y, rank, { fontFamily: "Arial Black", fontSize: "26px", color: "#fff7df", stroke: "#210b08", strokeThickness: 5 }).setOrigin(.5);
+                if (efeitos) this.tweens.add({ targets: ring, scale: 1.4, alpha: .03, duration: 980, repeat: -1, yoyo: true, ease: "sine.inOut" });
+                this.add.text(x, y, rank, { fontFamily: "Arial Black", fontSize: "26px", color: "#fff7df", stroke: "#210b08", strokeThickness: 5 }).setOrigin(.5).setDepth(9);
             });
             ports = this.physics.add.staticGroup();
             locaisGrupo = this.physics.add.staticGroup();
             ilhas.forEach((ilha) => {
-                const port = this.add.image(ilha.x + ilha.w * .18, ilha.y - ilha.h * .08, "worldPort").setDepth(8);
+                const port = this.add.image(ilha.x + ilha.w * .18, ilha.y - ilha.h * .08, "itens", 9).setDisplaySize(52, 52).setDepth(9);
                 port.tipoInteracao = "porto";
                 port.nomePorto = ilha.nome;
                 port.nomeMar = ilha.marNome;
                 port.idMundo = ilha.id;
                 this.physics.add.existing(port, true);
                 ports.add(port);
-                if (estadoMundo.routes.includes(ilha.id)) port.setTint(0x90ff00);
+                if (estadoMundo.routes.includes(ilha.id)) port.setTint(0xffce58);
                 ilha.locais.forEach((local, indiceLocal) => {
                     const totalLocais = Math.max(ilha.locais.length, 1);
                     const angulo = (-110 + indiceLocal * (220 / Math.max(totalLocais - 1, 1))) * Math.PI / 180;
-                    const localNode = this.add.image(ilha.x + Math.cos(angulo) * ilha.w * .43, ilha.y + Math.sin(angulo) * ilha.h * .48, "worldLocal").setDepth(8);
+                    const localNode = this.add.image(ilha.x + Math.cos(angulo) * ilha.w * .43, ilha.y + Math.sin(angulo) * ilha.h * .48, "worldLocal").setDisplaySize(21,21).setDepth(8);
                     localNode.tipoInteracao = "local";
                     localNode.nomeLocal = local;
                     localNode.nomeIlha = ilha.nome;
@@ -627,14 +518,14 @@
                 });
             });
             targetMarker = this.add.image(estadoMundo.x, estadoMundo.y, "targetMarker").setDepth(8).setVisible(false).setAlpha(.82);
-            player = this.physics.add.sprite(estadoMundo.x, estadoMundo.y, "playerShipPro");
-            player.setDisplaySize(64, 64).setDepth(10);
+            player = this.physics.add.sprite(estadoMundo.x, estadoMundo.y, "itens", 18);
+            player.setDisplaySize(99, 99).setDepth(10);
             player.setCollideWorldBounds(true);
-            player.body.setSize(42, 42);
-            player.aura = this.add.circle(player.x, player.y, 48, 0x90ff00, .13).setStrokeStyle(2, 0x90ff00, .55).setDepth(9);
-            this.tweens.add({ targets: player.aura, scale: 1.22, alpha: .22, yoyo: true, repeat: -1, duration: 760, ease: "sine.inOut" });
+            player.body.setSize(90, 90);
+            player.aura = this.add.circle(player.x, player.y, 48, 0xffce58, .13).setStrokeStyle(2, 0xffce58, .55).setDepth(9);
+            if (efeitos) this.tweens.add({ targets: player.aura, scale: 1.22, alpha: .22, yoyo: true, repeat: -1, duration: 760, ease: "sine.inOut" });
             try {
-                player.wake = this.add.particles(0, 0, "wakeParticle", {
+                if (efeitos) player.wake = this.add.particles(0, 0, "wakeParticle", {
                     lifespan: 520,
                     speed: { min: 8, max: 28 },
                     scale: { start: .55, end: 0 },
@@ -651,34 +542,36 @@
             keys = this.input.keyboard.addKeys("W,A,S,D,E,SPACE,SHIFT");
             this.cameras.main.startFollow(player, true, .12, .12);
             this.cameras.main.setBounds(0, 0, worldSize.w, worldSize.h);
-            this.cameras.main.setZoom(1.04);
+            const camera = this.cameras.main;
+            camera.setZoom(innerWidth < 761 ? .78 : .94);
+            document.getElementById("mais").onclick = () => camera.setZoom(Math.min(1.6, camera.zoom + .2));
+            document.getElementById("menos").onclick = () => camera.setZoom(Math.max(.44, camera.zoom - .2));
+            if (destino) {
+                const porto = ports.getChildren().find(p => p.idMundo === destino.id);
+                guia.hidden = false;
+                guia.onclick = () => {
+                    moveTarget = porto;
+                    targetMarker.setPosition(porto.x, porto.y).setVisible(true);
+                };
+                this.time.addEvent({delay:100,loop:true,callback:() => {
+                    const dx = porto.x - player.x, dy = porto.y - player.y;
+                    const distancia = Math.round(Math.hypot(dx, dy));
+                    guia.firstElementChild.style.transform = "rotate(" + Math.atan2(dy,dx) + "rad)";
+                    guia.lastElementChild.textContent = distancia < 22 ? "Chegada · " + destino.nome :
+                        "Navegar até " + destino.nome + " · " + distancia + " m";
+                }});
+            }
             this.input.on("pointerdown", (pointer) => {
-                if (pointer.y < 120) return;
+                if (document.querySelector("dialog[open]")) return;
                 const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
                 moveTarget = {
                     x: Phaser.Math.Clamp(worldPoint.x, 20, worldSize.w - 20),
                     y: Phaser.Math.Clamp(worldPoint.y, 20, worldSize.h - 20)
                 };
                 targetMarker.setPosition(moveTarget.x, moveTarget.y).setVisible(true);
-                this.tweens.add({ targets: targetMarker, scale: { from: 1.35, to: .8 }, alpha: { from: 1, to: .55 }, duration: 220, yoyo: true });
+                if (efeitos) this.tweens.add({ targets: targetMarker, scale: { from: 1.35, to: .8 }, alpha: { from: 1, to: .55 }, duration: 220, yoyo: true });
             });
-            this.physics.add.overlap(player, chests, (_p, chest) => {
-                setPrompt("Abrir tesouro de rota");
-            });
-            this.physics.add.overlap(player, npcs, (_p, npc) => {
-                setPrompt("Conversar com tripulante");
-            });
-            this.physics.add.overlap(player, threats, (_p, threat) => {
-                setPrompt("Enfrentar ameaça rank " + threat.rank);
-            });
-            this.physics.add.overlap(player, ports, (_p, port) => {
-                setPrompt("Registrar rota em " + port.nomePorto);
-            });
-            this.physics.add.overlap(player, locaisGrupo, (_p, localNode) => {
-                setPrompt("Explorar " + localNode.nomeLocal);
-            });
-            cameraText = this.add.text(16, 16, "", { fontFamily: "Arial", fontSize: "12px", color: "#d9e8d4", backgroundColor: "rgba(0,0,0,.24)", padding: { x: 8, y: 6 } }).setScrollFactor(0).setDepth(20).setVisible(false);
-            log("Mundo carregado. Explore, colete e procure ameaças.");
+            log("Clique ou toque no mar para navegar.");
             atualizarObjetivosHud();
         }
 
@@ -703,10 +596,16 @@
             if (!item || actionCooldown > scene.time.now) return;
             actionCooldown = scene.time.now + 700;
             if (item.tipoInteracao === "bau") {
+                const itens = JSON.parse(localStorage.getItem("inventario_" + personagem?.nome) || "[]");
+                if (!personagem?.nome || itens.length >= 120) {
+                    log(personagem?.nome ? "Mochila cheia. Libere espaço para abrir o baú." : "Escolha um personagem no lobby.");
+                    return;
+                }
                 estadoMundo.chests.push(item.idMundo);
                 item.destroy();
                 recompensar("bau", 3);
-                scene.cameras.main.flash(180, 255, 226, 138);
+                document.dispatchEvent(new Event("jogo:premio"));
+                if (!document.body.classList.contains("quieto")) scene.cameras.main.flash(180, 255, 226, 138);
                 log("Tesouro coletado: item raro enviado ao inventário.");
                 setPrompt("");
                 return;
@@ -714,7 +613,7 @@
             if (item.tipoInteracao === "npc") {
                 atualizarObjetivo(item.fala);
                 log(item.fala);
-                scene.cameras.main.flash(90, 54, 224, 255);
+                if (!document.body.classList.contains("quieto")) scene.cameras.main.flash(90, 54, 224, 255);
                 return;
             }
             if (item.tipoInteracao === "porto") {
@@ -722,7 +621,7 @@
                     estadoMundo.routes.push(item.idMundo);
                     estadoMundo.fame += 4;
                     document.getElementById("world-fame").textContent = estadoMundo.fame;
-                    item.setTint(0x90ff00);
+                    item.setTint(0xffce58);
                     scene.desenharRotas?.();
                     log("Nova rota descoberta: " + item.nomePorto + " (" + item.nomeMar + ").");
                 } else {
@@ -730,7 +629,7 @@
                 }
                 atualizarObjetivosHud();
                 atualizarObjetivo("Rota registrada em " + item.nomePorto + ". Explore outro porto para expandir o mapa.");
-                scene.cameras.main.flash(120, 144, 255, 0);
+                if (!document.body.classList.contains("quieto")) scene.cameras.main.flash(120, 144, 255, 0);
                 salvarMundo();
                 return;
             }
@@ -739,9 +638,9 @@
                     estadoMundo.locais.push(item.idMundo);
                     estadoMundo.fame += 2;
                     document.getElementById("world-fame").textContent = estadoMundo.fame;
-                    item.setTint(0x90ff00);
+                    item.setTint(0xffce58);
                     log("Local explorado: " + item.nomeLocal + " em " + item.nomeIlha + ".");
-                    scene.cameras.main.flash(100, 255, 226, 138);
+                    if (!document.body.classList.contains("quieto")) scene.cameras.main.flash(100, 255, 226, 138);
                 } else {
                     log("Local já explorado: " + item.nomeLocal + ".");
                 }
@@ -757,13 +656,17 @@
                 salvarMundo();
                 atualizarObjetivo("Ameaça rank " + item.rank + " encontrada. Entrando em batalha.");
                 log("Ameaça rank " + item.rank + " encontrada. Preparando combate.");
-                scene.cameras.main.shake(180, .01);
+                if (!document.body.classList.contains("quieto")) scene.cameras.main.shake(180, .01);
                 setTimeout(() => { location.href = battleLink.href; }, 260);
             }
         }
 
         function update() {
             if (!player) return;
+            if (document.querySelector("dialog[open],.rpg-comando-overlay:not([hidden])")) {
+                player.setVelocity(0);
+                return;
+            }
             const speed = keys.SHIFT.isDown ? 335 : 235;
             const left = cursors.left.isDown || keys.A.isDown || teclasMobile.left;
             const right = cursors.right.isDown || keys.D.isDown || teclasMobile.right;
@@ -788,7 +691,11 @@
                     this.physics.moveTo(player, moveTarget.x, moveTarget.y, speed);
                 }
             }
-            if (player.body.velocity.length() > 0) player.rotation = Phaser.Math.Angle.Between(0, 0, player.body.velocity.x, player.body.velocity.y) + Math.PI / 2;
+            if (Math.abs(player.body.velocity.x) > 1) player.setFlipX(player.body.velocity.x > 0);
+            if (player.wake) {
+                player.wake.emitting = player.body.velocity.length() > 0;
+                player.wake.followOffset.set(-player.body.velocity.x * .13, 24 - player.body.velocity.y * .11);
+            }
             nearestInteractable = procurarInteracao();
             if (nearestInteractable) {
                 const texto = nearestInteractable.tipoInteracao === "bau"
@@ -796,9 +703,9 @@
                     : nearestInteractable.tipoInteracao === "npc"
                         ? "Conversar"
                         : nearestInteractable.tipoInteracao === "porto"
-                            ? "Registrar rota"
+                            ? "Registrar " + nearestInteractable.nomePorto
                             : nearestInteractable.tipoInteracao === "local"
-                                ? "Explorar local"
+                                ? "Explorar " + nearestInteractable.nomeLocal
                                 : "Marcar batalha rank " + nearestInteractable.rank;
                 setPrompt(texto);
             } else {
@@ -810,16 +717,21 @@
             }
             player.aura.setPosition(player.x, player.y);
             const zonaAtual = zonas.find((zona) => player.x >= zona.x && player.x <= zona.x + zona.w && player.y >= zona.y && player.y <= zona.y + zona.h);
-            if (zonaAtual && zoneNameEl.textContent !== zonaAtual.nome) zoneNameEl.textContent = zonaAtual.nome;
+            const nomeZona = zonaAtual?.nome || "Mar aberto";
+            if (zoneNameEl.textContent !== nomeZona) zoneNameEl.textContent = nomeZona;
             estadoMundo.x = Math.round(player.x);
             estadoMundo.y = Math.round(player.y);
             if (Math.random() < .01) salvarMundo();
-            cameraText.setText("WASD/clique mover | Shift acelerar | E interagir");
+
         }
 
         document.querySelectorAll("[data-dir]").forEach((botao) => {
             const dir = botao.dataset.dir;
             const ligar = (valor) => { teclasMobile[dir] = valor; };
+            if (dir === "action") {
+                botao.addEventListener("click", () => ligar(true));
+                return;
+            }
             botao.addEventListener("pointerdown", () => ligar(true));
             botao.addEventListener("pointerup", () => ligar(false));
             botao.addEventListener("pointercancel", () => ligar(false));
@@ -827,11 +739,13 @@
         });
 
         document.getElementById("world-reset").onclick = () => {
+            if (!confirm("Reiniciar a exploração? Isso apaga a posição, fama, rotas e descobertas deste personagem no mundo.")) return;
+            reiniciando = true;
             localStorage.removeItem("rpg_world_" + nomeNormalizado);
             location.reload();
         };
 
-        window.addEventListener("beforeunload", salvarMundo);
+        window.addEventListener("pagehide", salvarMundo);
         iniciarWorld();
     </script>
 </body>

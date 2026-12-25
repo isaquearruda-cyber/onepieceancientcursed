@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Missões de Organização - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+
     <style>
         html,
         body {
@@ -352,15 +352,13 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
 </head>
-<body class="pagina-formulario">
+<body id="jornada" data-tela="missoes" class="pagina-formulario">
     <audio id="musica-fundo" loop preload="auto">
         <source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg">
     </audio>
-
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true">
-        <source src="fundo-login.mp4" type="video/mp4">
-    </video>
 
     <main class="missoes-app">
         <header class="missoes-topo">
@@ -429,7 +427,7 @@
 
     <script src="supabase-config.js"></script>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const ranks = ["E", "D", "C", "B", "A"];
@@ -1005,6 +1003,7 @@
             }
 
             personagemAtual = local;
+            renderizar();
 
             try {
                 const remoto = await BancoPersonagens.buscarPorNome(local.nome);

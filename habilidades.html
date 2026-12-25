@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Árvore de Habilidades - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+
     <style>
         html,
         body {
@@ -584,10 +584,11 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
 </head>
-<body>
+<body id="jornada" data-tela="habilidades">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true"><source src="fundo-login.mp4" type="video/mp4"></video>
 
     <main class="skill-app">
         <header class="skill-topo">
@@ -604,14 +605,15 @@
 
         <section class="skill-layout">
             <aside class="ramo-lista" id="ramo-lista"></aside>
-            <section class="skill-stage" id="skill-stage" aria-label="Árvore de habilidades">
-                <div class="stage-bg"></div>
+            <section class="skill-stage" aria-label="Árvore de habilidades">
+                <div id="skill-stage" class="arvore">
+                <div class="stage-bg"></div></div>
             </section>
             <aside class="skill-detalhe" id="skill-detalhe"></aside>
         </section>
     </main>
 
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
@@ -839,14 +841,14 @@
                 ${etiquetas}
                 ${tiers}
                 <svg class="tree-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${linhas}</svg>
-                <button class="skill-core" type="button" data-skill="0" style="--c:${core.cor}">
+                <button class="skill-core" type="button" aria-label="Habilidade principal" data-skill="0" style="--c:${core.cor}">
                     <img src="${core.imagem}" alt="">
                 </button>
                 ${visiveis.map((h) => {
                     const p = posicao(h.indice);
                     const e = estado(h, abertas);
                     return `
-                        <button class="skill-node ${e}" type="button" data-skill="${h.id}" data-nivel="${h.indice + 1}" data-linha="${h.linha + 1}" style="left:${p.x}%;top:${p.y}%;--c:${h.cor}">
+                        <button class="skill-node ${e}" type="button" aria-label="${h.nome}" data-skill="${h.id}" data-nivel="${h.indice + 1}" data-linha="${h.linha + 1}" style="left:${p.x}%;top:${p.y}%;--c:${h.cor}">
                             <img src="${h.imagem}" alt="">
                         </button>
                     `;

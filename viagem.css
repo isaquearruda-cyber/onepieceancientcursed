@@ -1,0 +1,297 @@
+@font-face{font-family:Barlow;src:url(assets/fonts/barlow-condensed/bold.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Barlow;src:url(assets/fonts/barlow-condensed/extrabold-italic.woff2);font-weight:800;font-style:italic;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:#d1a4638c #08152940}
+html{background:#08142b;color-scheme:dark;min-height:100%}
+#jornada{
+    --ouro:#ffda82;--claro:#fffae5;--azul:#8cf5fb;--linha:#ecd59d70;
+    --painel:linear-gradient(150deg,#1a3753f7,#0c1d36f7 65%,#0a172af7);
+    --botao:linear-gradient(#355873,#182f4c);
+    --sol:linear-gradient(170deg,#fff5b0,transparent 45%),linear-gradient(#ffdc5d,#ffb020 55%,#ff9815);
+    --sombra:0 8px 22px #03071557,inset 0 1px 0 #ffffff10;
+    --fonte:Barlow,"Arial Narrow",sans-serif;--altura:clamp(64px,8.8dvh,86px);
+    --espaco:clamp(12px,1.4vw,26px);--fundo:url(assets/img/viagem/cabine.webp);
+    display:block;height:auto;min-height:100dvh;padding:0;margin:0;overflow-x:hidden;
+    background:none;color:#fff7e5;font:15px/1.45 Arial,sans-serif
+}
+#jornada:is([data-tela=treinos],[data-tela=perfil],[data-tela=amigos],[data-tela=bando],[data-tela=eventos],[data-tela=loja]){--fundo:url(assets/img/porto/enseada.webp)}
+#jornada:is([data-tela=batalha],[data-tela=missoes]){--fundo:url(assets/img/porto/tempestade.webp)}
+#jornada:is([data-tela=atributos],[data-tela=habilidades]){--fundo:url(assets/img/viagem/atlas.webp)}
+#jornada::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#07132934,#08173473 50%,#051129d9),var(--fundo) center/cover}
+#jornada main{
+    display:block;position:relative;inset:auto;z-index:1;height:auto;max-height:none;min-height:0;
+    background:none;border:none;box-shadow:none;margin:auto;width:min(94%,1440px);padding:var(--espaco) 0 40px;
+    overflow:visible;animation:chegada .42s ease-out
+}
+#jornada #rpg-hotkeys,#jornada main>header:first-child a[href="lobby.html"]{display:none}
+#jornada :is(button,a){touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s,filter .2s,box-shadow .2s,border-color .2s}
+#jornada :is(a,button):focus-visible{outline:3px solid #fff29c;outline-offset:3px}
+#jornada button{cursor:pointer}
+#jornada button:disabled{cursor:default;opacity:.56}
+#jornada :where(button,input,select,textarea){font:inherit}
+#jornada :is(input:not([type=checkbox]),select,textarea){
+    width:100%;min-width:0;max-width:100%;color:var(--claro);border-radius:7px;
+    background:#091932;border:1px solid #7fa1bd82;padding:10px 12px;font:15px/1.3 Arial
+}
+#jornada :is(input,textarea)::placeholder{color:#b7c7d9}
+#jornada :is(input,textarea,select):focus{outline:1px solid var(--ouro)}
+#jornada a{color:var(--ouro)}
+#jornada :where(h1,h2,h3,strong,b){font-weight:700}
+#jornada main :is(h1,h2,h3),#jornada .modal-conteudo h2{
+    font:italic 800 clamp(22px,1.9vw,33px)/1.07 var(--fonte);color:var(--claro);
+    text-shadow:0 2px 2px #050c20;letter-spacing:.01em;overflow-wrap:anywhere
+}
+#jornada main p{color:#d7e6f5;line-height:1.5}
+#jornada main :is(small,.rotulo,.missao-meta,.treino-meta,.meta){
+    font:700 15px/1.15 var(--fonte);letter-spacing:.07em;color:var(--ouro);text-transform:uppercase
+}
+#jornada main :is(.painel,.item-card,.premio,.card,.evento-card,.treino-card,.missao-card,.social-card,.skill-detalhe,.ramo-lista,.skill-stage,.painel-atributos,.perfil-atributos,.radar-card,.item,.biblioteca-filtros,.treinos-status,.temporada),#jornada .modal-conteudo,#jornada #destinos{
+    border:1px solid var(--linha);border-radius:12px;background:var(--painel);box-shadow:var(--sombra)
+}
+#jornada main :is(.item-card,.premio,.card,.evento-card,.treino-card,.missao-card,.social-card,.item){
+    min-width:0;transition:transform .22s,border-color .22s;animation:chegada .36s ease-out backwards
+}
+#jornada main :is(.item-card,.premio,.card,.evento-card,.treino-card,.missao-card,.item):nth-child(3n+2){animation-delay:.05s}
+#jornada main :is(.item-card,.premio,.card,.evento-card,.treino-card,.missao-card,.item):nth-child(3n){animation-delay:.1s}
+#jornada main :is(.item-card,.premio,.card,.evento-card,.treino-card,.missao-card,.item):hover{border-color:var(--ouro);transform:translateY(-3px)}
+#jornada :is(main,.modal-overlay) button:not(.skill-node,.skill-core,.ramo-botao,.ponto-ilha,.slot-jogo,.categoria-jogo,.equipamento-slot){
+    background:var(--botao);border:1px solid #b8d7ec66;border-radius:6px;color:var(--claro);
+    min-height:38px;padding:7px 13px;text-shadow:0 1px 1px #08152a;
+    font:700 17px/1.1 var(--fonte);letter-spacing:.02em
+}
+#jornada :is(main,.modal-overlay) :is(button.ativa,button.ativo,button.principal,button.compra,button[type=submit],button.primary,button[data-treino],button[data-evento],button[data-detalhe-equipar],button[data-resgatar],.atributos-distribuir,#salvar,#alternar-adicionar,.skill-detalhe button,.missao-acoes button:first-child){
+    background:var(--sol);border:1px solid #fff5aa;box-shadow:inset 0 0 0 1px #ed9015,0 3px #924109;
+    color:#30200d;font:italic 800 18px/1.1 var(--fonte);text-shadow:0 1px #ffed9b;text-transform:uppercase
+}
+#jornada :is(button:not(:disabled),a):hover{filter:brightness(1.18);border-color:var(--ouro)}
+#jornada :is(button:not(:disabled),a):active{scale:.97}
+#jornada [hidden]{display:none!important}
+#jornada .modal-overlay{z-index:800;background:#020a1ac9;backdrop-filter:blur(5px)}
+#jornada .modal-conteudo{max-height:92dvh;overflow:auto}
+#jornada .rpg-toast{background:var(--painel);border-color:var(--ouro);box-shadow:var(--sombra)}
+#jornada .rpg-toast i{color:var(--ouro);box-shadow:none}
+#jornada .rpg-toast strong{color:var(--ouro);font:700 18px var(--fonte)}
+#jornada #rpg-toast-stack{top:auto;right:14px;bottom:15px;pointer-events:none;max-width:75vw}
+/* Navegação compartilhada */
+#ponte{
+    display:flex;align-items:center;gap:clamp(9px,1.1vw,22px);height:var(--altura);
+    padding:0 max(3vw,env(safe-area-inset-left));position:relative;z-index:10;
+    background:linear-gradient(110deg,#102644fa,#09162def 50%,#152c46f7);
+    border-bottom:2px solid;border-image:linear-gradient(90deg,#b07520,#ffecb0,#b47e30,#f7d692) 1;
+    box-shadow:0 4px 20px #0006
+}
+#ponte strong{font:italic 800 clamp(24px,2.4vw,40px)/1 var(--fonte);text-transform:uppercase;text-shadow:0 3px #050b1c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ponte nav{display:flex;align-self:stretch;gap:2vw;margin-left:auto}
+#ponte nav a{display:grid;place-items:center;text-decoration:none;color:#e6effb;font:700 18px var(--fonte);border-bottom:3px solid transparent}
+#ponte nav a[aria-current]{color:var(--ouro);border-color:currentColor;background:linear-gradient(transparent,#fcbd391a)}
+#jornada #ponte .retorno,#ponte button,#destinos header button{
+    flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
+    background:var(--botao);border:1px solid var(--ouro);box-shadow:inset 0 0 0 2px #071833,0 3px 4px #010a1d66;
+    color:var(--claro);text-decoration:none;font:32px/.9 Arial
+}
+#jornada #ponte .retorno{padding-bottom:4px}
+#ponte .saque{width:calc(var(--altura)*.75)}
+#ponte .jogador{display:flex;align-items:center;gap:8px;max-width:16vw;text-decoration:none;font:italic 800 20px/1 var(--fonte);margin-left:1.5vw}
+.jogador span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.jogador img{width:41px;height:41px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--ouro);background:#416589}
+.jogador img[src$="capitao.webp"]{object-view-box:inset(2% 22% 66% 34%)}
+#jornada #destinos{position:fixed;margin:auto;width:min(650px,94vw);padding:18px;max-height:92dvh;overflow:auto;color:var(--claro)}
+#destinos::backdrop{background:#010919b8;backdrop-filter:blur(6px)}
+#destinos[open]{animation:chegada .24s ease-out}
+#destinos header{display:flex;justify-content:space-between;align-items:center;font:italic 800 30px var(--fonte);text-transform:uppercase;color:var(--ouro);margin-bottom:14px}
+#destinos nav{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#jornada #destinos a{background:var(--botao);color:var(--claro);font:700 18px/1 var(--fonte);padding:8px;display:flex;align-items:center;gap:9px;border:1px solid #fff3;border-radius:6px;text-decoration:none}
+#jornada #destinos a:is([aria-current],:hover){color:var(--ouro);border-color:currentColor}
+#destinos .saque{width:36px}
+#jornada main>header:first-child{display:none}
+#jornada main>header:is(.atributos-topo,.skill-topo,.missoes-topo,.world-top,.battle-top):first-child{
+    display:flex;min-height:0;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;
+    border:none;box-shadow:none;background:#081932df;padding:10px 16px;border-radius:9px;margin:0 0 12px
+}
+#jornada main>header h1,#jornada .world-top>div,#jornada .battle-top small,#jornada .missoes-topo small{display:none}
+#jornada main>header p{font:700 18px/1.25 var(--fonte);margin:0}
+#jornada .saque{display:inline-block;flex:none;aspect-ratio:1;background:url(assets/img/viagem/itens.webp) 0 0/500% 400% no-repeat;filter:drop-shadow(0 3px 2px #030a1a85);pointer-events:none}
+#jornada .saque[data-tipo="todos"]{background-position:0% 0.0%}
+#jornada .saque[data-tipo="alimentacao"]{background-position:25% 0.0%}
+#jornada .saque[data-tipo="armamentos"]{background-position:50% 0.0%}
+#jornada .saque[data-tipo="equipamentos"]{background-position:75% 0.0%}
+#jornada .saque[data-tipo="vestimentas"]{background-position:100% 0.0%}
+#jornada .saque[data-tipo="medicinais"]{background-position:0% 33.3333%}
+#jornada .saque[data-tipo="ferramentas"]{background-position:25% 33.3333%}
+#jornada .saque[data-tipo="navegacao"]{background-position:50% 33.3333%}
+#jornada .saque[data-tipo="recursos"]{background-position:75% 33.3333%}
+#jornada .saque[data-tipo="nauticos"]{background-position:100% 33.3333%}
+#jornada .saque[data-tipo="tesouros"]{background-position:0% 66.6667%}
+#jornada .saque[data-tipo="documentos"]{background-position:25% 66.6667%}
+#jornada .saque[data-tipo="especiais"]{background-position:50% 66.6667%}
+#jornada .saque[data-tipo="consumiveis"]{background-position:75% 66.6667%}
+#jornada .saque[data-tipo="tecnologicos"]{background-position:100% 66.6667%}
+#jornada .saque[data-tipo="materiais"]{background-position:0% 100.0%}
+#jornada .saque[data-tipo="berris"]{background-position:25% 100.0%}
+#jornada .saque[data-tipo="cacaepesca"]{background-position:50% 100.0%}
+#jornada .saque[data-tipo="navio"]{background-position:75% 100.0%}
+#jornada .saque[data-tipo="livro"]{background-position:100% 100.0%}
+/* Movimento da interface */
+@keyframes chegada{from{opacity:0;transform:translateY(12px)}}
+@keyframes flutuar{50%{translate:0 -5px}}
+@keyframes faisca{0%{translate:0 0;opacity:0}30%,65%{opacity:.8}100%{translate:70px -105dvh;opacity:0}}
+@keyframes onda{to{opacity:0;scale:3}}
+.fagulhas{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.fagulhas i{position:absolute;width:3px;height:3px;bottom:-5px;border-radius:50%;background:#fff6ad;box-shadow:0 0 6px 1px orange;animation:faisca linear infinite}
+.toque-ouro{position:fixed;pointer-events:none;z-index:8000;translate:-50% -50%;width:25px;height:25px;border-radius:50%;box-shadow:inset 0 0 9px var(--ouro);border:1px solid white;animation:onda .4s forwards}
+#jornada.quieto *,#jornada.quieto *::before,#jornada.quieto *::after{transition:none!important;animation:none!important}
+@media(max-width:1050px){#ponte nav{display:none}#ponte .jogador{margin-left:auto;max-width:25vw}}
+@media(max-width:650px){
+    #jornada{--altura:58px}
+    #jornada main{width:95%}
+    #ponte .jogador span{display:none}
+    #ponte strong{font-size:clamp(17px,5.5vw,26px)}
+    #ponte{gap:7px}
+    #ponte .saque{width:33px}
+    #ponte button,#jornada #ponte .retorno,.jogador img{width:36px;height:36px}
+    #destinos nav{grid-template-columns:1fr 1fr;gap:6px}
+    #jornada #destinos a{font-size:16px;padding:6px}
+    #destinos .saque{width:28px}
+}
+
+/* Salas do porto */
+#jornada:not(.mundo-jogavel){overflow-y:auto}
+#jornada main:is(.app,.eventos-app,.biblioteca-app),#jornada main .treinos-painel{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--espaco)}
+#jornada main>.botao-voltar[href="lobby.html"]{display:none}
+#jornada main :is(.treinos-painel,.missoes-painel){background:none;box-shadow:none;padding:0;border:none;overflow:visible}
+#jornada main .treinos-status{margin:0;background:var(--painel)}
+#jornada :is(.treino-card,.arte,.medalha,.item-imagem) .saque{animation:boiar 3.8s ease-in-out infinite alternate;width:88px}
+#jornada :is(.item-card,.treino-card,.item):nth-child(even) .saque{animation-delay:-2s}
+@keyframes boiar{to{translate:0 -4px}}
+#jornada .item-imagem .saque{width:53px}
+#jornada .oferta-dia .arte .saque{width:74px}
+#jornada .item .arte .saque{width:116px}
+#jornada .medalha .saque{width:60px}
+#jornada .item .arte{height:136px}
+#jornada .oferta-dia.painel{background:linear-gradient(90deg,#081a30f5 15%,#081a30a1 78%),url(assets/img/viagem/cabine.webp) center 56%/cover}
+#jornada .item h2,#jornada .premio h2{color:var(--claro);text-transform:uppercase}
+#jornada .item .tags{margin:6px 0}
+#jornada .item button{margin-bottom:4px}
+#jornada .premio{min-width:0;padding:11px;gap:8px}
+#jornada .premio h2{font-size:21px}
+#jornada .premio .raridade{font:700 13px var(--fonte)}
+#jornada #grade-premios{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:9px}
+#jornada .evento-card{grid-template-rows:136px auto auto 1fr auto auto auto}
+#jornada .evento-card img{width:calc(100% + 32px);height:152px;object-fit:cover;border-radius:0;margin:-16px -16px 0;box-shadow:none;mask-image:linear-gradient(black 65%,transparent)}
+#jornada .treino-card{position:relative;overflow:hidden;align-items:start}
+#jornada .treino-card .saque{margin:auto;width:100px}
+#jornada .treino-card::before{content:"";background:radial-gradient(ellipse at top,#f3ac4b42,transparent 75%);position:absolute;inset:0;pointer-events:none}
+#jornada .treino-card button{align-self:end}
+#jornada main .missoes-painel :is(.abas-missoes,.ranks-missoes){box-shadow:none}
+#jornada .missoes-status{display:flex;flex-wrap:wrap;column-gap:15px}
+#jornada .missoes-status span{gap:7px}
+#jornada .missoes-resumo{background:#09182be6;display:flex;align-items:center;gap:20px;border-radius:6px}
+#jornada .missoes-resumo strong{font:italic 800 22px var(--fonte);color:var(--ouro)}
+#jornada .missao-card{position:relative;overflow:hidden;grid-template-rows:90px auto auto 1fr auto auto auto;gap:10px}
+#jornada .missao-card::before{content:"";display:block;margin:-16px -16px 0;mask-image:linear-gradient(black 50%,transparent);background:url(assets/mares/mar-east.webp) 50% 55%/cover}
+#jornada .missao-card:nth-child(3n+2)::before{background-image:url(assets/mares/mar-north.webp)}
+#jornada .missao-card:nth-child(3n)::before{background-image:url(assets/mares/mar-west.webp)}
+#jornada .missao-card.aceita{border-color:var(--azul)}
+#jornada .missao-card.concluida{border-color:#62eead}
+#jornada .missao-acoes{display:flex;flex-wrap:wrap}
+#jornada .missao-acoes button{flex:1}
+#jornada .missoes-painel .missao-detalhes{color:#bcd2df}
+#jornada .cartao-personagem{grid-template-rows:1fr auto}
+#jornada .cartao-personagem .avatar{position:relative;overflow:hidden;background:linear-gradient(#03102e16,#0b1d37a8),url(assets/img/porto/enseada.webp) center/cover}
+#jornada .cartao-personagem .avatar img{position:absolute;inset:0;height:100%;max-height:none;width:100%;object-fit:contain;object-position:center top}
+#jornada .ficha-linha{border-color:#8bdfff25;background:#081830}
+#jornada .atributos-shell{align-items:start}
+#jornada .radar-card{align-self:start}
+#jornada .skill-stage{overflow-x:auto;overflow-y:hidden;min-height:0}
+#jornada .arvore{min-width:720px;position:relative;height:clamp(426px,60dvh,660px)}
+#jornada .skill-stage .tree-svg{width:100%;height:100%}
+#jornada .skill-stage .skill-node img,#jornada .skill-stage .skill-core img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+#jornada .skill-stage .skill-node{min-width:0;min-height:0}
+#jornada .skill-layout .ramo-botao.ativo :is(strong,b,small,span){color:#281c10}
+#jornada .skill-layout .ramo-botao.ativo{text-shadow:none}
+#jornada .skill-layout .ramo-botao{text-align:left}
+#jornada .skill-layout .skill-detalhe{align-self:start}
+#jornada .banner,#jornada .grupo-banner{display:flex;flex-direction:column;justify-content:end;gap:5px;min-height:235px;background:linear-gradient(transparent,#061127f0),url(assets/img/porto/enseada.webp) center/cover;text-shadow:0 2px 6px #000}
+#jornada .grupo-banner.organizacao,#jornada .banner{background-image:linear-gradient(transparent,#061127fa),url(assets/img/porto/tempestade.webp)}
+#jornada .grupo-banner{margin-block:10px}
+#jornada :is(.missao,.mensagem,.notificacao,.jogador-card){padding:16px;border:1px solid #89bede30;border-left:3px solid var(--ouro);background:linear-gradient(115deg,#163151,#081830);border-radius:6px}
+#jornada .notificacao strong,#jornada .mensagem strong{font:700 21px var(--fonte)}
+#jornada :is(.mensagem,.notificacao,.missao) p{margin:5px 0}
+#jornada .lista.painel{display:grid;align-content:start;gap:10px}
+#jornada .social-card h2{margin-bottom:10px}
+#jornada .mensagem button{margin-top:9px}
+#jornada .card:not(.liberada){opacity:.9;filter:none}
+#jornada .card:not(.liberada) .medalha{filter:grayscale(1);opacity:.64}
+#jornada main .card.liberada{background:radial-gradient(circle at 12% 15%,color-mix(in srgb,var(--cor) 21%,transparent),transparent 40%),var(--painel);border-color:var(--cor)}
+#jornada main .card.liberada .medalha{box-shadow:0 0 20px color-mix(in srgb,var(--cor) 30%,transparent)}
+#jornada .biblioteca-filtros .filtro-grupo{flex-wrap:nowrap;overflow:auto;padding:4px 2px 10px;scrollbar-color:#bc995c #06172b}
+#jornada .biblioteca-filtros .filtro-grupo button{flex:none;white-space:nowrap}
+#jornada .biblioteca-filtros{min-width:0;grid-template-columns:minmax(0,1fr)}
+@media(min-width:821px){
+ #jornada[data-tela=loja] main .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #jornada .cartao-personagem{grid-row:span 2}
+}
+@media(max-width:820px){
+ #jornada .ficha-linha{grid-template-columns:minmax(80px,30%) 1fr}
+ #jornada .xp-card .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #jornada .xp-card .stat{padding:7px}
+ #jornada .missoes-resumo{display:grid;gap:2px}
+ #jornada .missoes-status{display:grid;grid-template-columns:1fr 1fr;width:100%;font-size:13px}
+ #jornada .abas-missoes,#jornada .ranks-missoes{display:flex;gap:5px;flex-wrap:wrap}
+ #jornada .missoes-painel :is(.ranks-missoes,.abas-missoes) button{padding:6px 8px;font-size:15px;flex:1}
+ #jornada .arvore{height:385px}
+ #jornada .ramo-lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}
+ #jornada .skill-layout .ramo-botao{grid-template-columns:32px 1fr;min-height:56px;padding:4px;gap:5px}
+ #jornada .ramo-botao img{width:32px;height:32px}
+ #jornada .ramo-botao :is(small,b){display:none}
+ #jornada .ramo-botao strong{font:700 16px var(--fonte)}
+ #jornada .skill-layout .skill-detalhe{width:100%}
+ #jornada .skill-acoes{width:auto}
+ #jornada .skill-topo .skill-chip{padding:5px}
+ #jornada .skill-topo .voltar-lobby{display:none}
+ #jornada main #grade-premios{padding:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #jornada .premio .premio-topo{flex-wrap:wrap}
+ #jornada .premio .arte{width:80px;height:80px}
+ #jornada .premio .arte .saque{width:74px}
+ #jornada .biblioteca-filtros{gap:5px}
+}
+@media(max-width:520px){
+ #jornada .premio h2{font-size:18px}
+ #jornada .premio button{padding:5px;font-size:15px}
+ #jornada .biblioteca-filtros{padding:12px}
+ #jornada .skill-topo{padding-inline:8px}
+ #jornada .missoes-status{grid-template-columns:1fr}
+}
+#jornada .tree-line{vector-effect:non-scaling-stroke;stroke-width:2.5}
+#jornada .tree-line.realce{stroke-width:4}
+#jornada .branch-label{display:none}
+#jornada .rpg-exp-barra{height:7px;margin-top:7px;overflow:hidden;background:#040e20;border-radius:3px}
+#jornada .rpg-exp-barra i{height:100%;background:var(--sol);display:block}
+#jornada .card:not(.liberada){animation-fill-mode:backwards}
+#jornada .skill-layout .ramo-botao.ativo :is(strong,b,small,span){text-shadow:none}
+@media(max-width:700px){
+ #jornada .temporada,#jornada .treinos-status{grid-template-columns:1fr 1fr;gap:6px}
+ #jornada .temporada{padding:9px}
+ #jornada .temporada div{padding:6px}
+ #jornada .temporada h2{font-size:19px}
+ #jornada .treinos-status>div:last-child{grid-column:1/-1}
+ #jornada[data-tela=loja] .hud{grid-template-columns:1fr 1.25fr 1fr;gap:5px}
+ #jornada[data-tela=loja] .hud .painel{padding:10px}
+ #jornada[data-tela=loja] .hud h2{font-size:20px}
+ #jornada .skill-layout .ramo-botao small{display:none}
+}
+#jornada .acoes .ir-correio{display:flex;align-items:center;gap:8px;text-decoration:none;font:italic 800 20px var(--fonte);margin-right:auto}
+#jornada .ir-correio i{width:36px}
+#jornada[data-tela=notificacoes] .acoes{margin-bottom:0;background:#07172dcc;padding:11px;border-radius:9px}
+#jornada .notificacao header{gap:8px;flex-wrap:wrap}
+#jornada .rpg-toast i{display:grid;place-items:center;font:italic 800 26px var(--fonte)}
+#jornada .festa{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:700}
+.festa i{position:absolute;top:-18px;width:7px;height:13px;animation:celebrar 1.8s ease-in forwards}
+@keyframes celebrar{50%{transform:translate(-36px,41vh) rotate(320deg) rotateY(430deg)}100%{transform:translate(30px,106vh) rotate(580deg) rotateY(820deg)}}
+@media(max-width:760px){
+ #jornada #rpg-toast-stack{top:8px;right:8px;bottom:auto;max-width:83vw}
+ #jornada #rpg-toast-stack .rpg-toast:not(:last-child){display:none}
+}
+#jornada .saque[data-tipo=diversos]{background-position:100% 100%}
+@media(min-width:761px){
+ #jornada[data-tela=inventario] #rpg-toast-stack{right:auto;left:16px;bottom:14px;max-width:24vw}
+}

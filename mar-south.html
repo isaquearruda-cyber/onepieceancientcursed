@@ -1,31 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>South Blue - Rotas</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
-    <link rel="stylesheet" href="mar-rota.css">
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <link rel="stylesheet" href="mar-rota.css?v=1">
+    <script defer src="viagem.js?v=1"></script>
 </head>
-<body>
-    <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true"><source src="fundo-login.mp4" type="video/mp4"></video>
-    <main class="app">
-        <header class="topo painel">
-            <div><small>Rotas do Mar</small><h1 id="mar-nome">South Blue</h1><p id="mar-desc"></p></div>
-            <div class="topo-acoes"><a class="voltar" href="aventura.html">Trocar Mar</a><a class="voltar" href="lobby.html">Lobby</a></div>
-        </header>
-        <section class="layout">
-            <article class="painel bloco"><span class="rotulo">Ilhas</span><div class="ilhas" id="ilhas"></div></article>
-            <section class="detalhes">
-                <article class="painel bloco"><span class="rotulo">Locais da ilha</span><h2 id="ilha-nome">Ilha</h2><div class="locais" id="locais"></div></article>
-                <article class="painel bloco"><span class="rotulo">Sistema de viagem</span><div class="viagem-grid"><label>Origem<br><select id="origem"></select></label><label>Destino<br><select id="destino"></select></label><button id="calcular" type="button">Calcular</button></div><p class="resultado" id="resultado">Selecione origem e destino para calcular tempo, custo e risco.</p></article>
-            </section>
+<body id="jornada" data-tela="mar-south" data-mar="south">
+    <audio id="musica-fundo" loop preload="auto" src="assets/audio/drums-of-liberation.mp3"></audio>
+    <main id="atlas">
+        <section class="cartas" aria-label="Carta náutica">
+            <h1 hidden>South Blue</h1>
+            <div class="visor">
+                <div class="carta">
+                    <svg viewBox="0 0 1000 625" aria-hidden="true" id="trilhas"></svg>
+                    <div id="pontos"></div>
+                    <i class="saque" data-tipo="navio" id="veleiro" hidden></i>
+                </div>
+            </div>
+            <div class="lupa">
+                <button id="aproximar" aria-label="Aproximar mapa">+</button>
+                <button id="escala" aria-label="Restaurar mapa">100%</button>
+                <button id="afastar" aria-label="Afastar mapa">−</button>
+            </div>
         </section>
+        <aside id="roteiro" class="painel">
+            <div id="postal"><small id="tipo"></small><h2 id="alvo"></h2></div>
+            <div class="legenda">
+                <p id="resumo"></p>
+                <div id="visao">
+                    <label>Região<select id="regiao"></select></label>
+                    <a class="zarpar" id="abrir">Explorar ilhas ›</a>
+                    <div id="anterior"></div>
+                </div>
+                <form id="rota" hidden>
+                    <div class="extremos">
+                        <label>Origem<select id="origem"></select></label>
+                        <button type="button" id="inverter" title="Inverter rota" aria-label="Inverter rota">⇄</button>
+                        <label>Destino<select id="destino"></select></label>
+                    </div>
+                    <label>Embarcação<select id="barco-rank"></select></label>
+                    <div id="resultado" aria-live="polite"></div>
+                    <button class="principal" type="submit" id="calcular">Marcar viagem</button>
+                </form>
+                <a class="seguir" href="mundo.html" id="seguir">Navegar no mundo ›</a>
+            </div>
+        </aside>
     </main>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
-    <script src="mares-dados.js?v=20260625-rpg11"></script>
-    <script>window.RPG_MAR_ID = "south";</script>
-    <script src="mar-rota.js?v=20260625-rpg11"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
+    <script src="mares-dados.js?v=viagem1"></script>
+    <script src="mar-rota.js?v=1"></script>
 </body>
 </html>

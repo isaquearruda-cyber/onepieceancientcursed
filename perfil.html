@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Perfil do Jogador - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+
     <style>
         html, body { margin: 0; min-height: 100%; background: #030708; color: #fff7df; }
         body { overflow-x: hidden; }
@@ -39,10 +39,11 @@
         .linha { padding: 11px; border: 1px solid rgba(255,247,223,.1); border-radius: 8px; background: rgba(0,0,0,.38); color: #d9e8d4; }
         @media (max-width: 820px) { .video-fundo { display: none; } .topo, .grid, .ficha-linha { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } .painel { backdrop-filter: none; } }
     </style>
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
 </head>
-<body>
+<body id="jornada" data-tela="perfil">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true"><source src="fundo-login.mp4" type="video/mp4"></video>
     <main class="perfil-app">
         <header class="topo painel">
             <div>
@@ -96,7 +97,7 @@
         </section>
     </main>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script>
         function obterPersonagem() {
             try {
@@ -128,8 +129,10 @@
         document.getElementById("ficha-organizacao").textContent = personagem?.organizacao || personagem?.organização || "---";
         document.getElementById("ficha-aparencia").textContent = aparenciaTexto;
         const avatar = document.getElementById("avatar-perfil");
-        if (personagem?.imagem) avatar.innerHTML = `<img src="${personagem.imagem}" alt="">`;
-        else avatar.innerHTML = "<span>Sem imagem</span>";
+        const retrato = new Image();
+        retrato.src = personagem?.imagemPersonagem || personagem?.imagem || "assets/img/porto/capitao.webp";
+        retrato.alt = "";
+        avatar.replaceChildren(retrato);
         const historico = Array.isArray(progresso.historico) ? progresso.historico.slice(-8).reverse() : [];
         document.getElementById("historico-perfil").innerHTML = historico.length ? historico.map((item) => `<div class="linha"><strong>${item.titulo || "Atividade"}</strong><br>${item.quandoTexto || ""} - +${fmt(item.exp)} EXP, +${fmt(item.berris)} berris</div>`).join("") : "<div class='linha'>Nenhuma atividade registrada ainda.</div>";
     </script>

@@ -4,1008 +4,78 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventário - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
-    <style>
-        html,
-        body {
-            min-height: 100%;
-            background: #06100d;
-        }
 
-        body.pagina-inventario {
-            position: relative;
-            height: 100vh;
-            height: 100dvh;
-            margin: 0;
-            overflow: hidden;
-            color: #fff7df;
-            background: #06100d;
-        }
-
-        body.pagina-inventario,
-        body.pagina-inventario * {
-            scrollbar-width: none;
-        }
-
-        body.pagina-inventario::-webkit-scrollbar,
-        body.pagina-inventario *::-webkit-scrollbar {
-            width: 0;
-            height: 0;
-        }
-
-        .inventario-jogo {
-            position: relative;
-            z-index: 2;
-            height: 100vh;
-            height: 100dvh;
-            display: grid;
-            grid-template-rows: auto minmax(0, 1fr) auto;
-            gap: 10px;
-            padding: clamp(10px, 1.6vw, 22px);
-            overflow: hidden;
-            background:
-                radial-gradient(circle at 78% 24%, rgba(247, 200, 75, 0.18), transparent 30%),
-                radial-gradient(circle at 18% 14%, rgba(36, 99, 74, 0.26), transparent 32%),
-                rgba(0, 0, 0, 0.18);
-        }
-
-        .inventario-topo,
-        .inventario-rodape {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            width: min(1180px, 100%);
-            margin: 0 auto;
-            color: rgba(255, 247, 223, 0.9);
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-        }
-
-        .inventario-topo h1 {
-            margin: 0;
-            color: #fff7df;
-            font-size: clamp(1.7rem, 4vw, 3rem);
-            line-height: 1;
-        }
-
-        .inventario-topo p,
-        .inventario-rodape span {
-            margin: 0;
-            color: #d9e8d4;
-            font-size: 0.92rem;
-            font-weight: 700;
-        }
-
-        .inventario-voltar {
-            min-width: 112px;
-            padding: 10px 14px;
-            border: 1px solid rgba(255, 247, 223, 0.34);
-            border-radius: 8px;
-            color: #fff7df;
-            background: rgba(3, 8, 10, 0.56);
-            text-align: center;
-            text-decoration: none;
-            font-weight: 900;
-            transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
-        }
-
-        .inventario-voltar:hover,
-        .inventario-voltar:focus-visible {
-            border-color: #ffe28a;
-            background: rgba(247, 200, 75, 0.16);
-            outline: none;
-            transform: translateY(-1px);
-        }
-
-        .inventario-shell {
-            width: min(1180px, 100%);
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-            gap: 0;
-            align-items: stretch;
-            min-height: 0;
-            max-height: 100%;
-            overflow: hidden;
-            border: 1px solid rgba(255, 247, 223, 0.14);
-            border-radius: 10px;
-            background:
-                linear-gradient(90deg, rgba(2, 7, 8, 0.88), rgba(14, 26, 20, 0.66)),
-                repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 5px);
-            box-shadow: 0 26px 80px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 247, 223, 0.08);
-            backdrop-filter: blur(8px);
-        }
-
-        .inventario-painel {
-            display: grid;
-            grid-template-rows: auto auto auto auto minmax(0, 1fr);
-            gap: 10px;
-            min-width: 0;
-            min-height: 0;
-            padding: clamp(12px, 1.7vw, 20px);
-            overflow: hidden;
-        }
-
-        .inventario-abas {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(255, 247, 223, 0.12);
-        }
-
-        .inventario-abas button {
-            display: grid;
-            place-items: center;
-            width: 46px;
-            height: 42px;
-            border: 1px solid transparent;
-            border-radius: 8px;
-            background: transparent;
-            color: rgba(255, 247, 223, 0.66);
-            font-size: 1.35rem;
-            cursor: pointer;
-        }
-
-        .inventario-abas img {
-            width: 30px;
-            height: 30px;
-            object-fit: cover;
-            border-radius: 6px;
-            filter: drop-shadow(0 0 8px rgba(247, 200, 75, 0.26));
-        }
-
-        .icone-sprite {
-            display: block;
-            width: var(--icone-tamanho, 34px);
-            height: var(--icone-tamanho, 34px);
-            border-radius: var(--icone-raio, 7px);
-            border: 1px solid color-mix(in srgb, var(--cor-icone, #ffe28a) 52%, rgba(255,255,255,.08));
-            background-image:
-                radial-gradient(circle at 34% 22%, rgba(255,255,255,.42), transparent 16%),
-                var(--icone-url),
-                radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--cor-icone, #ffe28a) 78%, #ffffff), color-mix(in srgb, var(--cor-icone, #ffe28a) 24%, transparent) 42%, rgba(3,8,10,.92) 72%),
-                linear-gradient(135deg, rgba(255,255,255,.12), rgba(0,0,0,.45));
-            background-size: 100% 100%, cover, 100% 100%, 100% 100%;
-            background-position: center;
-            background-repeat: no-repeat;
-            box-shadow: 0 0 12px color-mix(in srgb, var(--cor-icone, #ffe28a) 28%, transparent), inset 0 0 14px rgba(0,0,0,.42);
-            overflow: hidden;
-        }
-
-        .icone-sprite::before {
-            content: var(--icone-simbolo, "◆");
-            display: grid;
-            place-items: center;
-            width: 100%;
-            height: 100%;
-            color: #06100d;
-            font-family: "Segoe UI Black", "Arial Black", Impact, sans-serif;
-            font-size: calc(var(--icone-tamanho, 34px) * .46);
-            line-height: 1;
-            text-shadow: 0 1px 0 rgba(255,255,255,.38), 0 0 8px rgba(255,247,223,.7);
-            mix-blend-mode: soft-light;
-        }
-
-        .inventario-abas button.ativa,
-        .inventario-abas button:hover,
-        .inventario-abas button:focus-visible {
-            border-color: rgba(255, 226, 138, 0.52);
-            background: rgba(255, 247, 223, 0.08);
-            color: #ffe28a;
-            outline: none;
-        }
-
-	        .inventario-status {
-	            display: grid;
-	            grid-template-columns: 1fr auto;
-	            gap: 14px;
-	            align-items: center;
-	        }
-
-	        .inventario-metricas {
-	            display: grid;
-	            grid-template-columns: repeat(4, minmax(0, 1fr));
-	            gap: 8px;
-	        }
-
-	        .inventario-metrica {
-	            min-width: 0;
-	            padding: 9px;
-	            border: 1px solid rgba(255, 247, 223, 0.1);
-	            border-radius: 8px;
-	            background: rgba(0, 0, 0, 0.28);
-	        }
-
-	        .inventario-metrica span {
-	            display: block;
-	            color: #d9e8d4;
-	            font-size: 0.68rem;
-	            font-weight: 900;
-	            text-transform: uppercase;
-	        }
-
-	        .inventario-metrica b {
-	            display: block;
-	            margin-top: 3px;
-	            color: #fff7df;
-	            font-size: 1rem;
-	        }
-
-	        .inventario-capacidade {
-	            grid-column: 1 / -1;
-	            height: 9px;
-	            border: 1px solid rgba(255, 247, 223, 0.12);
-	            border-radius: 999px;
-	            background: rgba(0, 0, 0, 0.42);
-	            overflow: hidden;
-	        }
-
-	        .inventario-capacidade i {
-	            display: block;
-	            width: var(--capacidade, 0%);
-	            height: 100%;
-	            border-radius: inherit;
-	            background: linear-gradient(90deg, #36e0ff, #90ff00, #ffe28a);
-	            box-shadow: 0 0 16px rgba(144, 255, 0, 0.42);
-	        }
-
-        .equipamento-slots {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 8px;
-            padding: 8px;
-            border: 1px solid rgba(54, 224, 255, 0.18);
-            border-radius: 8px;
-            background: linear-gradient(90deg, rgba(54, 224, 255, 0.08), rgba(247, 200, 75, 0.06)), rgba(0, 0, 0, 0.2);
-        }
-
-        .equipamento-slot {
-            min-height: 74px;
-            display: grid;
-            place-items: center;
-            gap: 4px;
-            padding: 7px;
-            border: 1px solid rgba(255, 247, 223, 0.12);
-            border-radius: 8px;
-            background: rgba(3, 8, 10, 0.62);
-            color: #d9e8d4;
-            text-align: center;
-        }
-
-        .equipamento-slot strong {
-            color: #ffe28a;
-            font-size: 0.68rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-        }
-
-        .equipamento-slot span {
-            max-width: 100%;
-            color: #fff7df;
-            font-size: 0.76rem;
-            font-weight: 900;
-            overflow-wrap: anywhere;
-        }
-
-        .equipamento-slot.equipado {
-            border-color: rgba(144, 255, 0, 0.42);
-            box-shadow: 0 0 18px rgba(144, 255, 0, 0.12);
-        }
-
-        .slot-equipar {
-            position: absolute;
-            right: 7px;
-            bottom: 6px;
-            min-width: 58px;
-            min-height: 24px;
-            border: 1px solid rgba(144, 255, 0, 0.3);
-            border-radius: 999px;
-            color: #eaffd8;
-            background: rgba(28, 80, 14, 0.72);
-            font-size: 0.58rem;
-            font-weight: 1000;
-            text-transform: uppercase;
-            cursor: pointer;
-        }
-
-        .slot-jogo.equipado {
-            border-color: rgba(144, 255, 0, 0.62);
-        }
-
-        .inventario-status strong {
-            display: block;
-            color: #fff7df;
-            font-size: clamp(1.05rem, 2vw, 1.35rem);
-        }
-
-        .inventario-status span {
-            display: block;
-            margin-top: 4px;
-            color: #d9e8d4;
-            font-size: 0.92rem;
-        }
-
-	        .inventario-acoes {
-	            display: flex;
-	            gap: 8px;
-	        }
-
-	        .inventario-filtros {
-	            display: grid;
-	            grid-template-columns: minmax(180px, 1fr) 150px 150px;
-	            gap: 9px;
-	        }
-
-	        .inventario-filtros input,
-	        .inventario-filtros select {
-	            min-height: 40px;
-	            border: 1px solid rgba(255, 247, 223, 0.12);
-	            border-radius: 8px;
-	            padding: 9px 11px;
-	            color: #fff7df;
-	            background: rgba(2, 5, 5, 0.72);
-	            font-weight: 800;
-	        }
-
-        .inventario-acao {
-            min-height: 40px;
-            padding: 9px 12px;
-            border: 1px solid rgba(247, 200, 75, 0.28);
-            border-radius: 8px;
-            color: #fff7df;
-            background: rgba(3, 8, 10, 0.64);
-            cursor: pointer;
-            font-weight: 900;
-        }
-
-        .inventario-acao:hover,
-        .inventario-acao:focus-visible {
-            border-color: #ffe28a;
-            background: rgba(247, 200, 75, 0.16);
-            outline: none;
-        }
-
-        .inventario-corpo {
-            display: grid;
-            grid-template-columns: minmax(132px, 168px) 1fr;
-            gap: 14px;
-            min-height: 0;
-            overflow: hidden;
-        }
-
-        .categorias-recolhiveis {
-            display: grid;
-            grid-template-rows: auto 1fr;
-            gap: 8px;
-            min-height: 0;
-        }
-
-        .botao-categorias {
-            display: grid;
-            grid-template-columns: 28px 1fr auto;
-            align-items: center;
-            gap: 9px;
-            min-height: 40px;
-            padding: 6px 8px;
-            border: 1px solid rgba(247, 200, 75, 0.32);
-            border-radius: 8px;
-            color: #fff7df;
-            background: linear-gradient(90deg, rgba(247, 200, 75, 0.18), rgba(3, 8, 10, 0.72));
-            cursor: pointer;
-            font-weight: 900;
-            text-align: left;
-        }
-
-        .botao-categorias img,
-        .botao-categorias .icone-sprite {
-            width: 28px;
-            height: 28px;
-            border-radius: 7px;
-            object-fit: cover;
-            box-shadow: 0 0 12px rgba(247, 200, 75, 0.28);
-        }
-
-        .botao-categorias span {
-            color: #d9e8d4;
-            font-size: 0.8rem;
-            overflow-wrap: anywhere;
-        }
-
-        .botao-categorias b {
-            color: #ffe28a;
-            font-size: 1.05rem;
-            transition: transform 0.18s ease;
-        }
-
-        .categorias-recolhiveis.recolhido {
-            grid-template-rows: auto;
-        }
-
-        .categorias-recolhiveis.recolhido .inventario-categorias-jogo {
-            display: none;
-        }
-
-        .categorias-recolhiveis.recolhido .botao-categorias b {
-            transform: rotate(-90deg);
-        }
-
-        .inventario-categorias-jogo {
-            display: grid;
-            align-content: start;
-            gap: 8px;
-            max-height: none;
-            overflow-y: auto;
-            padding-right: 0;
-        }
-
-        .categoria-jogo {
-            display: grid;
-            grid-template-columns: 28px 1fr auto;
-            align-items: center;
-            gap: 8px;
-            min-height: 42px;
-            padding: 6px 8px;
-            border: 1px solid rgba(255, 247, 223, 0.12);
-            border-radius: 8px;
-            background: rgba(3, 8, 10, 0.54);
-            color: #d9e8d4;
-            cursor: pointer;
-            text-align: left;
-        }
-
-        .categoria-jogo.ativa,
-        .categoria-jogo:hover,
-        .categoria-jogo:focus-visible {
-            border-color: color-mix(in srgb, var(--cor-categoria, #ffe28a) 68%, transparent);
-            background: linear-gradient(90deg, color-mix(in srgb, var(--cor-categoria, #f7c84b) 24%, transparent), rgba(3, 8, 10, 0.62));
-            color: #fff7df;
-            outline: none;
-        }
-
-        .categoria-jogo img,
-        .categoria-jogo .icone-sprite {
-            width: 28px;
-            height: 28px;
-            border-radius: 7px;
-            object-fit: cover;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.34);
-        }
-
-        .categoria-jogo small {
-            min-width: 28px;
-            padding: 4px 7px;
-            border-radius: 999px;
-            color: #172018;
-            background: #f7c84b;
-            font-size: 0.76rem;
-            font-weight: 900;
-            text-align: center;
-        }
-
-        .inventario-grid-wrap {
-            min-width: 0;
-            min-height: 0;
-            border: 1px solid rgba(255, 247, 223, 0.08);
-            border-radius: 8px;
-            background: rgba(2, 5, 5, 0.46);
-            box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.42);
-            overflow: hidden;
-        }
-
-        .inventario-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
-            gap: 8px;
-            align-content: start;
-            height: 100%;
-            overflow: auto;
-            padding: 10px;
-            scroll-behavior: smooth;
-        }
-
-        .slot-jogo {
-            position: relative;
-            display: grid;
-            grid-template-rows: auto 1fr auto;
-            gap: 5px;
-            min-height: 0;
-            aspect-ratio: 1 / 1;
-            padding: 8px;
-            border: 1px solid rgba(255, 247, 223, 0.12);
-            border-radius: 4px;
-            background:
-                radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--cor-item, #f7c84b) 20%, transparent), transparent 46%),
-                linear-gradient(180deg, rgba(31, 38, 27, 0.86), rgba(6, 10, 8, 0.9));
-            box-shadow: inset 0 1px 0 rgba(255, 247, 223, 0.06), 0 12px 20px rgba(0, 0, 0, 0.24);
-            overflow: hidden;
-            color: #fff7df;
-            cursor: pointer;
-        }
-
-        .slot-jogo::before,
-        .slot-vazio-quadrado::before {
-            content: "";
-            position: absolute;
-            inset: 6px;
-            border: 1px solid rgba(255, 247, 223, 0.06);
-            pointer-events: none;
-        }
-
-	        .slot-jogo:hover {
-	            border-color: var(--cor-item, #ffe28a);
-	            box-shadow: inset 0 1px 0 rgba(255, 247, 223, 0.08), 0 0 0 2px color-mix(in srgb, var(--cor-item, #f7c84b) 26%, transparent);
-	        }
-
-	        .slot-jogo[data-raridade="Raro"],
-	        .slot-jogo[data-raridade="Épico"],
-	        .slot-jogo[data-raridade="Lendário"] {
-	            box-shadow: inset 0 1px 0 rgba(255, 247, 223, 0.08), 0 0 24px color-mix(in srgb, var(--cor-raridade, #ffe28a) 22%, transparent);
-	        }
-
-	        .slot-raridade {
-	            position: absolute;
-	            left: 7px;
-	            top: 7px;
-	            max-width: calc(100% - 42px);
-	            padding: 3px 6px;
-	            border: 1px solid color-mix(in srgb, var(--cor-raridade, #ffe28a) 55%, transparent);
-	            border-radius: 999px;
-	            background: rgba(0, 0, 0, 0.38);
-	            color: var(--cor-raridade, #ffe28a);
-	            font-size: 0.58rem;
-	            font-weight: 1000;
-	            text-transform: uppercase;
-	            overflow: hidden;
-	            text-overflow: ellipsis;
-	            white-space: nowrap;
-	        }
-
-        .slot-qtd {
-            position: absolute;
-            left: 7px;
-            bottom: 6px;
-            font-size: 0.74rem;
-            font-weight: 900;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-        }
-
-        .slot-icone {
-            display: grid;
-            place-items: center;
-            align-self: center;
-            min-height: 0;
-        }
-
-        .slot-icone img,
-        .slot-icone .icone-sprite {
-            width: min(70%, 58px);
-            height: auto;
-            aspect-ratio: 1 / 1;
-            border-radius: 8px;
-            object-fit: cover;
-            box-shadow: 0 0 18px color-mix(in srgb, var(--cor-item, #f7c84b) 36%, transparent);
-        }
-
-        .slot-nome {
-            align-self: end;
-            color: #fff7df;
-            font-size: 0.78rem;
-            line-height: 1.15;
-            text-align: center;
-            overflow-wrap: anywhere;
-        }
-
-        .slot-remover {
-            justify-self: end;
-            width: 26px;
-            height: 26px;
-            border: 1px solid rgba(255, 148, 122, 0.34);
-            border-radius: 50%;
-            color: #ffd6cc;
-            background: rgba(80, 12, 9, 0.68);
-            cursor: pointer;
-            font-weight: 900;
-        }
-
-        .slot-vazio-quadrado {
-            position: relative;
-            aspect-ratio: 1 / 1;
-            min-height: 0;
-            border: 1px solid rgba(255, 247, 223, 0.07);
-            border-radius: 4px;
-            background:
-                linear-gradient(135deg, rgba(255, 247, 223, 0.035), transparent 42%),
-                rgba(0, 0, 0, 0.26);
-            box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.36);
-        }
-
-        .slot-vazio-quadrado::after {
-            content: "";
-            position: absolute;
-            inset: 38%;
-            border: 1px solid rgba(255, 247, 223, 0.08);
-            transform: rotate(45deg);
-        }
-
-        .slot-vazio {
-            display: grid;
-            grid-column: 1 / -1;
-            place-items: center;
-            min-height: 120px;
-            padding: 18px;
-            border: 1px dashed rgba(255, 247, 223, 0.22);
-            color: rgba(255, 247, 223, 0.7);
-            text-align: center;
-        }
-
-        .inspecao-inventario {
-            position: relative;
-            display: grid;
-            grid-template-rows: auto auto minmax(0, 1fr) auto;
-            gap: 12px;
-            min-height: 0;
-            padding: clamp(14px, 1.9vw, 22px);
-            border-left: 1px solid rgba(255, 247, 223, 0.1);
-            background:
-                radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--detalhe-cor, #ffe28a) 16%, transparent), transparent 34%),
-                linear-gradient(180deg, rgba(255, 247, 223, 0.05), rgba(3, 8, 10, 0.32));
-            overflow: hidden;
-        }
-
-        .inspecao-inventario::after {
-            content: "";
-            position: absolute;
-            inset: auto 10% 7% 10%;
-            height: 28%;
-            background: radial-gradient(ellipse, color-mix(in srgb, var(--detalhe-cor, #ffe28a) 28%, transparent), transparent 64%);
-            filter: blur(4px);
-            pointer-events: none;
-        }
-
-        .inspecao-topo {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 10px;
-            align-items: start;
-            text-align: left;
-        }
-
-        .inspecao-topo span {
-            color: #ffe28a;
-            font-size: 0.78rem;
-            font-weight: 900;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .inspecao-topo strong {
-            display: block;
-            margin-top: 4px;
-            color: #fff7df;
-            font-size: clamp(1.25rem, 2.2vw, 1.8rem);
-            line-height: 1.05;
-            overflow-wrap: anywhere;
-        }
-
-        .inspecao-rank {
-            min-width: 58px;
-            padding: 7px 9px;
-            border: 1px solid color-mix(in srgb, var(--detalhe-cor, #ffe28a) 42%, transparent);
-            border-radius: 8px;
-            color: var(--detalhe-cor, #ffe28a);
-            background: rgba(0, 0, 0, 0.34);
-            font-size: 0.72rem;
-            font-weight: 1000;
-            text-align: center;
-            text-transform: uppercase;
-        }
-
-        .item-arte {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            place-items: center;
-            min-height: 170px;
-            border: 1px solid rgba(255, 247, 223, 0.12);
-            border-radius: 10px;
-            background:
-                radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--detalhe-cor, #ffe28a) 30%, transparent), transparent 48%),
-                repeating-linear-gradient(0deg, rgba(255, 247, 223, 0.035), rgba(255, 247, 223, 0.035) 1px, transparent 1px, transparent 9px),
-                rgba(3, 8, 10, 0.48);
-            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45), 0 18px 42px rgba(0, 0, 0, 0.28);
-        }
-
-        .item-arte .icone-sprite {
-            --icone-tamanho: min(42vw, 170px);
-            --icone-raio: 18px;
-            transform: perspective(640px) rotateX(7deg) rotateY(-11deg);
-            box-shadow: 0 26px 42px rgba(0, 0, 0, 0.52), 0 0 42px color-mix(in srgb, var(--detalhe-cor, #ffe28a) 34%, transparent), inset 0 0 34px rgba(0,0,0,.48);
-        }
-
-        .item-arte .icone-sprite::before {
-            font-size: calc(var(--icone-tamanho, 150px) * .44);
-        }
-
-        .item-stats {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-        }
-
-        .item-stat {
-            min-width: 0;
-            padding: 9px;
-            border: 1px solid rgba(255, 247, 223, 0.1);
-            border-radius: 8px;
-            background: rgba(0, 0, 0, 0.28);
-        }
-
-        .item-stat span {
-            display: block;
-            color: #d9e8d4;
-            font-size: 0.64rem;
-            font-weight: 900;
-            text-transform: uppercase;
-        }
-
-        .item-stat b {
-            display: block;
-            margin-top: 3px;
-            color: #fff7df;
-            font-size: 0.88rem;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .detalhe-item {
-            position: relative;
-            z-index: 1;
-            min-height: 0;
-            overflow: auto;
-            padding: 14px;
-            border: 1px solid rgba(255, 247, 223, 0.16);
-            border-radius: 8px;
-            background: rgba(3, 8, 10, 0.46);
-        }
-
-        .detalhe-item strong {
-            display: block;
-            color: #ffe28a;
-            font-size: 1.05rem;
-            margin-bottom: 7px;
-        }
-
-	        .detalhe-item p {
-	            margin: 0;
-	            color: #d9e8d4;
-	            font-size: 0.88rem;
-	            line-height: 1.38;
-	        }
-
-	        .detalhe-meta {
-	            display: flex;
-	            flex-wrap: wrap;
-	            gap: 7px;
-	            margin: 10px 0;
-	        }
-
-        .detalhe-meta span {
-	            padding: 5px 8px;
-	            border: 1px solid rgba(255, 247, 223, 0.12);
-	            border-radius: 999px;
-	            background: rgba(0, 0, 0, 0.28);
-	            color: #d9e8d4;
-	            font-size: 0.72rem;
-	            font-weight: 900;
-	            text-transform: uppercase;
-	        }
-
-        .detalhe-item-cabecalho {
-            display: grid;
-            grid-template-columns: 52px 1fr;
-            gap: 10px;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-
-        .detalhe-acoes {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 12px;
-        }
-
-        .detalhe-acoes button {
-            min-height: 38px;
-            border: 1px solid rgba(255, 226, 138, 0.34);
-            border-radius: 8px;
-            color: #fff7df;
-            background: rgba(247, 200, 75, 0.12);
-            cursor: pointer;
-            font-weight: 1000;
-            text-transform: uppercase;
-        }
-
-        .detalhe-acoes button:hover,
-        .detalhe-acoes button:focus-visible {
-            border-color: var(--detalhe-cor, #ffe28a);
-            outline: none;
-            box-shadow: 0 0 18px color-mix(in srgb, var(--detalhe-cor, #ffe28a) 22%, transparent);
-        }
-
-        .detalhe-item-cabecalho img,
-        .detalhe-item-cabecalho .icone-sprite {
-            width: 52px;
-            height: 52px;
-            border-radius: 8px;
-            object-fit: cover;
-            box-shadow: 0 0 18px rgba(247, 200, 75, 0.28);
-        }
-
-        .detalhe-item-cabecalho strong {
-            margin-bottom: 3px;
-        }
-
-        .detalhe-item-cabecalho span {
-            color: #d9e8d4;
-            font-size: 0.78rem;
-            font-weight: 800;
-        }
-
-
-        .painel-adicionar {
-            display: none;
-            width: min(1180px, 100%);
-            margin: 0 auto;
-            padding: 14px;
-            border: 1px solid rgba(247, 200, 75, 0.22);
-            background: rgba(3, 8, 10, 0.72);
-        }
-
-        .painel-adicionar.ativo {
-            display: grid;
-        }
-
-	        .form-adicionar-inventario {
-	            display: grid;
-	            grid-template-columns: minmax(150px, 1fr) minmax(150px, 0.9fr) minmax(130px, 0.7fr) 100px minmax(220px, 1.4fr) auto auto;
-	            gap: 10px;
-	            align-items: end;
-	        }
-
-        .form-adicionar-inventario label {
-            display: grid;
-            gap: 6px;
-            color: #ffe28a;
-            font-size: 0.78rem;
-            font-weight: 900;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-        }
-
-        .form-adicionar-inventario input,
-        .form-adicionar-inventario select {
-            min-height: 42px;
-            border: 1px solid rgba(255, 247, 223, 0.14);
-            border-radius: 8px;
-            padding: 9px 11px;
-            color: #fff7df;
-            background: rgba(2, 5, 5, 0.72);
-        }
-
-        .form-adicionar-inventario button {
-            min-height: 42px;
-            padding: 9px 12px;
-            border: 1px solid rgba(247, 200, 75, 0.34);
-            border-radius: 8px;
-            color: #fff7df;
-            background: rgba(247, 200, 75, 0.14);
-            cursor: pointer;
-            font-weight: 900;
-        }
-
-        .form-adicionar-inventario button[type="button"] {
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        .historico-inventario {
-            display: none;
-            width: min(1180px, 100%);
-            margin: 0 auto;
-            max-height: 230px;
-            overflow-y: auto;
-            padding: 14px;
-            border: 1px solid rgba(247, 200, 75, 0.2);
-            background: rgba(3, 8, 10, 0.72);
-        }
-
-        .historico-inventario.ativo {
-            display: grid;
-            gap: 10px;
-        }
-
-        .historico-card {
-            display: grid;
-            gap: 6px;
-            padding: 10px;
-            border: 1px solid rgba(255, 247, 223, 0.1);
-            color: #d9e8d4;
-            background: rgba(0, 0, 0, 0.26);
-        }
-
-        @media (max-width: 960px) {
-            .inventario-shell {
-                grid-template-columns: 1fr;
-            }
-
-            .inspecao-inventario {
-                border-left: 0;
-                border-top: 1px solid rgba(255, 247, 223, 0.1);
-            }
-
-            .inventario-corpo,
-            .form-adicionar-inventario {
-                grid-template-columns: 1fr;
-            }
-
-	            .inventario-status {
-	                grid-template-columns: 1fr;
-	            }
-
-	            .inventario-filtros,
-	            .inventario-metricas,
-                .equipamento-slots {
-	                grid-template-columns: 1fr;
-	            }
-	        }
-
-        @media (max-width: 560px) {
-            .inventario-topo,
-            .inventario-rodape {
-                align-items: stretch;
-                flex-direction: column;
-            }
-
-            .inventario-abas {
-                gap: 8px;
-                overflow-x: auto;
-            }
-
-            .inventario-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-            }
-
-            .inspecao-inventario {
-                max-height: 42vh;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="inventario.css?v=1">
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
 </head>
-<body class="pagina-inventario">
+<body id="jornada" data-tela="inventario" class="pagina-inventario">
     <audio id="musica-fundo" loop preload="auto">
         <source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg">
     </audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true">
-        <source src="fundo-login.mp4" type="video/mp4">
-    </video>
 
     <main class="inventario-jogo">
-        <header class="inventario-topo">
-            <div>
-                <p id="inventario-personagem-status">Carregando personagem...</p>
-                <h1>Inventário</h1>
-            </div>
-            <a class="inventario-voltar" href="lobby.html">Voltar ao Lobby</a>
-        </header>
+        <section class="inventario-shell">
+            <aside class="vestuario painel">
+                <div class="modelo">
+                    <img alt="" id="modelo" src="assets/img/porto/capitao.webp">
+                    <div><h2 id="nome-heroi"></h2><p id="inventario-personagem-status"></p></div>
+                </div>
+                <h3>Equipamento</h3>
+                <section class="equipamento-slots" id="equipamento-slots" aria-label="Equipamentos"></section>
+                <a href="atributos.html">Ver atributos ›</a>
+            </aside>
+            <section class="inventario-painel painel">
+                <div class="inventario-status">
+                    <div><h2 id="inventario-titulo">Mochila</h2><span id="inventario-resumo"></span></div>
+                    <button id="alternar-historico">Histórico</button>
+                    <button id="alternar-adicionar">+ Adicionar</button>
+                </div>
+                <div class="inventario-metricas" id="inventario-metricas"></div>
+                <div class="categorias-recolhiveis">
+                    <nav class="inventario-abas" aria-label="Categorias favoritas"></nav>
+                    <button id="alternar-categorias" aria-haspopup="dialog">Todas ▾</button>
+                </div>
+                <div class="inventario-filtros" aria-label="Filtros do inventário">
+	                    <input id="inventario-busca" type="search" placeholder="Buscar itens…">
+	                    <select aria-label="Filtrar raridade" id="inventario-raridade">
+	                        <option value="todas">Raridade</option>
+	                        <option value="Comum">Comum</option>
+	                        <option value="Incomum">Incomum</option>
+	                        <option value="Raro">Raro</option>
+	                        <option value="Épico">Épico</option>
+	                        <option value="Lendário">Lendário</option>
+	                    </select>
+	                    <select aria-label="Ordenar" id="inventario-ordem">
+	                        <option value="raridade">Mais raros</option>
+	                        <option value="nome">Nome</option>
+	                        <option value="quantidade">Quantidade</option>
+	                        <option value="recente">Mais recente</option>
+	                    </select>
+	                </div>
+                <div class="inventario-grid" id="inventario-grid"></div>
+                <a class="catalogo" href="biblioteca-itens.html">Biblioteca de itens ›</a>
+            </section>
+            <aside class="inspecao-inventario" id="inspecao-inventario" aria-label="Inspeção do item">
+                <div class="inspecao-topo">
+                    <div>
+                        <span>Item selecionado</span>
+                        <strong id="nome-item-detalhe">Nenhum item</strong>
+                    </div>
+                    <b class="inspecao-rank" id="rank-item-detalhe">--</b>
+                </div>
 
-        <section class="painel-adicionar" id="painel-adicionar" aria-label="Adicionar item ao inventário">
-            <form class="form-adicionar-inventario" id="form-adicionar-inventario">
+                <div class="item-arte" id="item-arte"></div>
+                <div class="item-stats" id="item-stats"></div>
+
+                <div class="detalhe-item" id="detalhe-item">
+                    <strong>Selecione um item</strong>
+                    <p>Clique em um slot para abrir a ficha do item neste painel.</p>
+                </div>
+            </aside>
+        </section>
+        <dialog id="gerenciar"><header><h2 id="titulo-janela"></h2><button aria-label="Fechar" id="fechar-janela">×</button></header>
+            <section id="painel-adicionar" hidden><form class="form-adicionar-inventario" id="form-adicionar-inventario">
                 <label>
                     Item
                     <input id="input-item-nome" type="text" placeholder="Espada, fruta, mapa...">
@@ -1034,106 +104,23 @@
                 </label>
                 <button type="submit">Adicionar</button>
                 <button type="button" id="limpar-formulario">Limpar</button>
-            </form>
-        </section>
-
-        <section class="historico-inventario" id="historico-inventario" aria-label="Histórico do inventário"></section>
-
-        <section class="inventario-shell" aria-label="Inventário do personagem">
-            <div class="inventario-painel">
-                <nav class="inventario-abas" aria-label="Abas do inventário">
-                    <button class="ativa" type="button" data-categoria="todos" title="Todos"><span class="icone-sprite" style="--icone-tamanho:30px;--sprite-x:0%;--sprite-y:0%"></span></button>
-                    <button type="button" data-categoria="armamentos" title="Armamentos"><span class="icone-sprite" style="--icone-tamanho:30px;--sprite-x:40%;--sprite-y:0%"></span></button>
-                    <button type="button" data-categoria="equipamentos" title="Equipamentos"><span class="icone-sprite" style="--icone-tamanho:30px;--sprite-x:60%;--sprite-y:0%"></span></button>
-                    <button type="button" data-categoria="alimentacao" title="Alimentação"><span class="icone-sprite" style="--icone-tamanho:30px;--sprite-x:20%;--sprite-y:0%"></span></button>
-                    <button type="button" data-categoria="tesouros" title="Tesouros"><span class="icone-sprite" style="--icone-tamanho:30px;--sprite-x:80%;--sprite-y:50%"></span></button>
-                    <button type="button" data-categoria="documentos" title="Documentos"><span class="icone-sprite" style="--icone-tamanho:30px;--sprite-x:100%;--sprite-y:50%"></span></button>
-                </nav>
-
-	                <div class="inventario-status">
-	                    <div>
-	                        <strong id="inventario-titulo">Todos os itens</strong>
-	                        <span id="inventario-resumo">0 itens no inventário</span>
-	                    </div>
-                    <div class="inventario-acoes">
-                        <button class="inventario-acao" id="alternar-adicionar" type="button">Adicionar</button>
-	                        <button class="inventario-acao" id="alternar-historico" type="button">Histórico</button>
-	                    </div>
-	                </div>
-
-	                <div class="inventario-metricas" id="inventario-metricas" aria-label="Resumo do inventário"></div>
-
-                    <section class="equipamento-slots" id="equipamento-slots" aria-label="Equipamentos do personagem"></section>
-
-	                <div class="inventario-filtros" aria-label="Filtros do inventário">
-	                    <input id="inventario-busca" type="search" placeholder="Buscar item, descrição ou categoria">
-	                    <select id="inventario-raridade">
-	                        <option value="todas">Todas raridades</option>
-	                        <option value="Comum">Comum</option>
-	                        <option value="Incomum">Incomum</option>
-	                        <option value="Raro">Raro</option>
-	                        <option value="Épico">Épico</option>
-	                        <option value="Lendário">Lendário</option>
-	                    </select>
-	                    <select id="inventario-ordem">
-	                        <option value="raridade">Raridade</option>
-	                        <option value="nome">Nome</option>
-	                        <option value="quantidade">Quantidade</option>
-	                        <option value="recente">Mais recente</option>
-	                    </select>
-	                </div>
-
-                <div class="inventario-corpo">
-                    <div class="categorias-recolhiveis" id="categorias-recolhiveis">
-                        <button class="botao-categorias" id="alternar-categorias" type="button" aria-expanded="true" aria-controls="inventario-categorias">
-                            <span class="icone-sprite" id="categoria-atual-imagem" style="--sprite-x:0%;--sprite-y:0%"></span>
-                            <span id="categoria-atual-texto">Categorias</span>
-                            <b>▾</b>
-                        </button>
-                        <nav class="inventario-categorias-jogo" id="inventario-categorias" aria-label="Categorias"></nav>
-                    </div>
-                    <div class="inventario-grid-wrap">
-                        <div class="inventario-grid" id="inventario-grid"></div>
-                    </div>
-                </div>
-            </div>
-
-            <aside class="inspecao-inventario" id="inspecao-inventario" aria-label="Inspeção do item">
-                <div class="inspecao-topo">
-                    <div>
-                        <span>Item selecionado</span>
-                        <strong id="nome-item-detalhe">Nenhum item</strong>
-                    </div>
-                    <b class="inspecao-rank" id="rank-item-detalhe">--</b>
-                </div>
-
-                <div class="item-arte" id="item-arte"></div>
-                <div class="item-stats" id="item-stats"></div>
-
-                <div class="detalhe-item" id="detalhe-item">
-                    <strong>Selecione um item</strong>
-                    <p>Clique em um slot para abrir a ficha do item neste painel.</p>
-                </div>
-            </aside>
-        </section>
-
-        <footer class="inventario-rodape">
-            <span id="inventario-rodape-resumo">Sort: categoria</span>
-            <span>Back: lobby</span>
-        </footer>
+            </form></section>
+            <section id="historico-inventario" hidden></section>
+            <nav id="inventario-categorias" hidden></nav>
+        </dialog>
     </main>
 
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
         const categoriaInicial = new URLSearchParams(window.location.search).get("categoria") || "todos";
 	        let categoriaAtiva = categoriaInicial;
-	        let categoriasRecolhidas = false;
+	        let selecionado = null;
 	        let termoBusca = "";
 	        let raridadeAtiva = "todas";
 	        let ordemInventario = "raridade";
-	        const slotsMinimos = 36;
+	        const slotsMinimos = 24;
 	        const capacidadeMaxima = 120;
             const slotsEquipamento = [
                 { chave: "arma", nome: "Arma" },
@@ -1182,7 +169,7 @@
         const gridEl = document.getElementById("inventario-grid");
         const tituloEl = document.getElementById("inventario-titulo");
         const resumoEl = document.getElementById("inventario-resumo");
-        const rodapeResumo = document.getElementById("inventario-rodape-resumo");
+
 	        const detalheItem = document.getElementById("detalhe-item");
 	        const metricasInventario = document.getElementById("inventario-metricas");
             const equipamentoSlotsEl = document.getElementById("equipamento-slots");
@@ -1197,13 +184,15 @@
 	        const inputRaridade = document.getElementById("input-item-raridade");
 	        const inputQuantidade = document.getElementById("input-item-quantidade");
         const inputDescricao = document.getElementById("input-item-descricao");
-        const categoriasRecolhiveis = document.getElementById("categorias-recolhiveis");
-        const alternarCategorias = document.getElementById("alternar-categorias");
-        const categoriaAtualImagem = document.getElementById("categoria-atual-imagem");
-        const categoriaAtualTexto = document.getElementById("categoria-atual-texto");
+        const janela = document.getElementById("gerenciar");
+        const favoritos = ["todos", "armamentos", "vestimentas", "equipamentos", "alimentacao", "medicinais", "tesouros"];
+        document.querySelector(".inventario-abas").innerHTML = favoritos.map(chave => {
+            const cat = obterCategoria(chave);
+            return `<button class="categoria-jogo" data-categoria="${chave}" title="${cat.nome}" aria-label="${cat.nome}">${iconeSprite(cat)}</button>`;
+        }).join("");
 
         function escaparHtml(texto) {
-            return String(texto || "").replace(/[&<>"']/g, (caractere) => ({
+            return String(texto ?? "").replace(/[&<>"']/g, (caractere) => ({
                 "&": "&amp;",
                 "<": "&lt;",
                 ">": "&gt;",
@@ -1242,49 +231,9 @@
 	            return raridadesInventario[raridadeDe(item)].peso;
 	        }
 
-        function obterSprite(itemOuCategoria) {
-            const sprite = itemOuCategoria?.sprite || obterCategoria(itemOuCategoria?.tipo || itemOuCategoria?.chave).sprite || [0, 0];
-            return Array.isArray(sprite) ? sprite : [0, 0];
-        }
-
-        function simboloCategoria(itemOuCategoria) {
-            const chave = itemOuCategoria?.tipo || itemOuCategoria?.chave || "todos";
-            const simbolos = {
-                todos: "◆",
-                alimentacao: "✦",
-                armamentos: "⚔",
-                equipamentos: "◈",
-                vestimentas: "◐",
-                medicinais: "+",
-                ferramentas: "⚙",
-                navegacao: "⌖",
-                recursos: "▣",
-                nauticos: "◒",
-                tesouros: "◇",
-                documentos: "≡",
-                especiais: "✹",
-                consumiveis: "●",
-                tecnologicos: "✧",
-                materiais: "▰",
-                berris: "$",
-                cacaepesca: "◌",
-                diversos: "◆"
-            };
-            return simbolos[chave] || "◆";
-        }
-
-        function estiloSprite(itemOuCategoria, tamanho = "") {
-            const [coluna, linha] = obterSprite(itemOuCategoria);
-            const x = coluna <= 0 ? 0 : coluna >= 5 ? 100 : coluna * 20;
-            const y = linha <= 0 ? 0 : linha >= 2 ? 100 : linha * 50;
-            const chave = itemOuCategoria?.tipo || itemOuCategoria?.chave || "todos";
-            const cor = itemOuCategoria?.cor || obterCategoria(chave).cor || "#ffe28a";
-            const imagem = `assets/img/inventario/${chave === "diversos" ? "todos" : chave}.webp`;
-            return `--sprite-x:${x}%;--sprite-y:${y}%;--cor-icone:${cor};--icone-url:url("${imagem}");--icone-simbolo:"${simboloCategoria(itemOuCategoria)}";${tamanho ? `--icone-tamanho:${tamanho};` : ""}`;
-        }
-
-        function iconeSprite(itemOuCategoria, tamanho = "") {
-            return `<span class="icone-sprite" style="${estiloSprite(itemOuCategoria, tamanho)}"></span>`;
+        function iconeSprite(dado) {
+            const tipo = obterCategoria(dado.tipo || dado.chave).chave;
+            return `<i aria-hidden="true" class="saque" data-tipo="${tipo}"></i>`;
         }
 
         function renderizarSlotsVazios(quantidade) {
@@ -1335,7 +284,7 @@
         function alternarEquipamento(id) {
             if (!personagem) return;
             const inventario = obterInventario();
-            const item = inventario.find((entrada) => Number(entrada.id) === Number(id));
+            const item = inventario.find((entrada) => String(entrada.id) === String(id));
             if (!item) return;
             const slot = slotEquipamentoDoItem(item);
             if (!slot) {
@@ -1375,21 +324,20 @@
         }
 
 	        function mostrarDetalhe(item) {
+            selecionado = item?.id ?? null;
+            for (const slot of gridEl.querySelectorAll(".slot-jogo")) {
+                slot.setAttribute("aria-pressed", String(slot.dataset.id === String(selecionado)));
+            }
             if (!item) {
-                inspecaoInventario.style.setProperty("--detalhe-cor", "#ffe28a");
-                nomeItemDetalhe.textContent = "Nenhum item";
-                rankItemDetalhe.textContent = "--";
-                itemArte.innerHTML = iconeSprite({ chave: "todos", cor: "#ffe28a" }, "150px");
-                itemStats.innerHTML = `
-                    <div class="item-stat"><span>Categoria</span><b>--</b></div>
-                    <div class="item-stat"><span>Quantidade</span><b>--</b></div>
-                    <div class="item-stat"><span>Estado</span><b>Selecione</b></div>
-                    <div class="item-stat"><span>Uso</span><b>--</b></div>
-                `;
-                detalheItem.innerHTML = `
-                    <strong>Selecione um item</strong>
-                    <p>Clique em um slot para abrir a ficha do item neste painel.</p>
-                `;
+                inspecaoInventario.style.setProperty("--detalhe-cor", "#ffcc66");
+                nomeItemDetalhe.textContent = "Mochila";
+                rankItemDetalhe.textContent = "";
+                itemArte.innerHTML = iconeSprite({chave:"todos"});
+                itemStats.innerHTML = "";
+                detalheItem.innerHTML = obterInventario().length
+                    ? '<strong>Nenhum resultado</strong><p>Altere a busca ou selecione outra categoria.</p><button id="zerar">Limpar filtros</button>'
+                    : '<strong>Sua mochila está vazia</strong><p>Abra baús enquanto navega ou colete os anexos no Correio.</p><a href="correio.html">Abrir Correio ›</a>';
+                detalheItem.querySelector("#zerar")?.addEventListener("click",limparFiltros);
                 return;
             }
 
@@ -1399,7 +347,7 @@
                 inspecaoInventario.style.setProperty("--detalhe-cor", corRaridade(item));
                 nomeItemDetalhe.textContent = item.nome || "Item";
                 rankItemDetalhe.textContent = raridade;
-                itemArte.innerHTML = iconeSprite(item, "150px");
+                itemArte.innerHTML = iconeSprite(item);
                 itemStats.innerHTML = `
                     <div class="item-stat"><span>Categoria</span><b>${escaparHtml(categoria.nome)}</b></div>
                     <div class="item-stat"><span>Quantidade</span><b>x${escaparHtml(item.quantidade)}</b></div>
@@ -1407,26 +355,15 @@
                     <div class="item-stat"><span>Uso</span><b>${equipavel ? "Equipável" : "Carga"}</b></div>
                 `;
 	            detalheItem.innerHTML = `
-	                <div class="detalhe-item-cabecalho">
-	                    ${iconeSprite(item, "52px")}
-	                    <div>
-	                        <strong>${escaparHtml(item.nome)}</strong>
-	                        <span>${escaparHtml(categoria.nome)} / x${escaparHtml(item.quantidade)}</span>
-	                    </div>
-	                </div>
-	                <div class="detalhe-meta">
-	                    <span style="color:${corRaridade(item)}">${escaparHtml(raridade)}</span>
-	                    <span>${escaparHtml(categoria.nome)}</span>
-	                    <span>${escaparHtml(item.adicionadoEm || "Sem data")}</span>
-	                </div>
-	                <p>${escaparHtml(item.descricao || "Sem descrição registrada.")}</p>
+	                <small>${escaparHtml(item.origem || item.adicionadoEm || "")}</small>
+                    <p>${escaparHtml(item.descricao || "Sem descrição registrada.")}</p>
                     <div class="detalhe-acoes">
-                        ${equipavel ? `<button type="button" data-detalhe-equipar="${Number(item.id)}">${item.equipado ? "Retirar" : "Equipar"}</button>` : `<button type="button" disabled>Não equipável</button>`}
-                        <button type="button" data-detalhe-remover="${Number(item.id)}">Descartar</button>
+                        ${equipavel ? `<button type="button" data-detalhe-equipar="${escaparHtml(item.id)}">${item.equipado ? "Retirar" : "Equipar"}</button>` : `<button type="button" disabled>Não equipável</button>`}
+                        <button type="button" data-detalhe-remover="${escaparHtml(item.id)}">Descartar</button>
                     </div>
 	            `;
-                detalheItem.querySelector("[data-detalhe-equipar]")?.addEventListener("click", () => alternarEquipamento(Number(item.id)));
-                detalheItem.querySelector("[data-detalhe-remover]")?.addEventListener("click", () => removerItem(Number(item.id)));
+                detalheItem.querySelector("[data-detalhe-equipar]")?.addEventListener("click", () => alternarEquipamento(item.id));
+                detalheItem.querySelector("[data-detalhe-remover]")?.addEventListener("click", () => removerItem(item.id));
 	        }
 
 	        function filtrarOrdenar(inventario) {
@@ -1451,13 +388,13 @@
 	            const totalItens = inventario.reduce((soma, item) => soma + Math.max(1, Number(item.quantidade || 1)), 0);
 	            const lendarios = inventario.filter((item) => raridadeDe(item) === "Lendário").length;
 	            const epicos = inventario.filter((item) => raridadeDe(item) === "Épico").length;
-	            const categoriasUsadas = new Set(inventario.map((item) => item.tipo)).size;
+	
                 const equipados = inventario.filter((item) => item.equipado).length;
 	            const capacidade = Math.min(100, Math.round((inventario.length / capacidadeMaxima) * 100));
 	            metricasInventario.style.setProperty("--capacidade", `${capacidade}%`);
 	            metricasInventario.innerHTML = `
-	                <div class="inventario-metrica"><span>Slots</span><b>${inventario.length}/${capacidadeMaxima}</b></div>
-	                <div class="inventario-metrica"><span>Qtd. total</span><b>${totalItens.toLocaleString("pt-BR")}</b></div>
+	                <div class="inventario-metrica"><span>Espaço</span><b>${inventario.length}/${capacidadeMaxima}</b></div>
+	                <div class="inventario-metrica"><span>Unidades</span><b>${totalItens.toLocaleString("pt-BR")}</b></div>
 	                <div class="inventario-metrica"><span>Épicos+</span><b>${(epicos + lendarios).toLocaleString("pt-BR")}</b></div>
 	                <div class="inventario-metrica"><span>Equipados</span><b>${equipados}/${slotsEquipamento.length}</b></div>
 	                <div class="inventario-capacidade"><i></i></div>
@@ -1465,15 +402,25 @@
 	        }
 
         function renderizarEquipamentos(inventario) {
-            equipamentoSlotsEl.innerHTML = slotsEquipamento.map((slot) => {
-                const item = inventario.find((entrada) => entrada.equipado === slot.chave);
-                return `
-                    <article class="equipamento-slot ${item ? "equipado" : ""}">
-                        <strong>${escaparHtml(slot.nome)}</strong>
-                        ${item ? `${iconeSprite(item, "34px")}<span>${escaparHtml(item.nome)}</span>` : `<span>Vazio</span>`}
-                    </article>
-                `;
+            const tipos = ["armamentos","vestimentas","equipamentos","especiais","nauticos"];
+            equipamentoSlotsEl.innerHTML = slotsEquipamento.map((slot, i) => {
+                const item = inventario.find(entrada => entrada.equipado === slot.chave);
+                return `<button class="equipamento-slot ${item ? "equipado" : ""}" data-pos="${i}" title="${escaparHtml(item?.nome || slot.nome)}">
+                    ${iconeSprite(item || {chave:tipos[i]})}<span>${slot.nome}<b>${escaparHtml(item?.nome || "Vazio")}</b></span></button>`;
             }).join("");
+            equipamentoSlotsEl.querySelectorAll("button").forEach((botao,i)=>{
+                botao.onclick=()=>{
+                    const item=inventario.find(v=>v.equipado===slotsEquipamento[i].chave);
+                    selecionado=item?.id ?? null;
+                    limparFiltros(item ? "todos" : tipos[i]);
+                    gridEl.querySelector('[aria-pressed=true]')?.scrollIntoView({block:"nearest"});
+                };
+            });
+        }
+        function limparFiltros(categoria="todos"){
+            termoBusca=buscaInventario.value="";
+            raridadeAtiva=filtroRaridade.value="todas";
+            selecionarCategoria(typeof categoria==="string" ? categoria : "todos");
         }
 
         function renderizarCategorias(inventario) {
@@ -1487,16 +434,13 @@
             `).join("");
 
             categoriasEl.querySelectorAll("[data-categoria]").forEach((botao) => {
-                botao.addEventListener("click", () => selecionarCategoria(botao.dataset.categoria));
+                botao.addEventListener("click", () => { selecionarCategoria(botao.dataset.categoria); janela.close(); });
             });
 
             document.querySelectorAll(".inventario-abas [data-categoria]").forEach((botao) => {
                 botao.classList.toggle("ativa", categoriaAtiva === botao.dataset.categoria);
             });
 
-            const categoria = obterCategoria(categoriaAtiva);
-            categoriaAtualImagem.setAttribute("style", estiloSprite(categoria));
-            categoriaAtualTexto.textContent = categoriaAtiva === "todos" ? "Categorias" : categoria.nome;
         }
 
         function renderizarInventario() {
@@ -1509,70 +453,21 @@
                 renderizarEquipamentos(inventario);
 	            tituloEl.textContent = categoriaAtiva === "todos" ? "Todos os itens" : categoria.nome;
 	            resumoEl.textContent = `${filtrados.length} ${filtrados.length === 1 ? "item encontrado" : "itens encontrados"} / ${inventario.length} no inventário`;
-	            rodapeResumo.textContent = `Sort: ${categoria.nome} / ${ordemSelect.options[ordemSelect.selectedIndex]?.text || "Raridade"}`;
-
-            if (!personagem) {
-                gridEl.innerHTML = renderizarSlotsVazios(slotsMinimos);
-                mostrarDetalhe(null);
-                return;
-            }
-
-            if (inventario.length === 0) {
-                gridEl.innerHTML = renderizarSlotsVazios(slotsMinimos);
-                mostrarDetalhe(null);
-                return;
-            }
-
-            if (filtrados.length === 0) {
-                gridEl.innerHTML = renderizarSlotsVazios(slotsMinimos);
-                mostrarDetalhe(null);
-                return;
-            }
-
-	            const slotsOcupados = filtrados.map((item) => {
-	                const itemCategoria = obterCategoria(item.tipo);
-	                const raridade = raridadeDe(item);
-                    const slotEquipavel = slotEquipamentoDoItem(item);
-	                return `
-	                    <article class="slot-jogo ${item.equipado ? "equipado" : ""}" data-id="${Number(item.id)}" tabindex="0" data-raridade="${escaparHtml(raridade)}" data-tippy-content="${escaparHtml(item.nome)} / ${escaparHtml(raridade)}" style="--cor-item:${itemCategoria.cor};--cor-raridade:${corRaridade(item)}">
-	                        <button class="slot-remover" type="button" data-remover="${Number(item.id)}" title="Remover">x</button>
-	                        <span class="slot-raridade">${escaparHtml(raridade)}</span>
-	                        <div class="slot-icone">${iconeSprite(item, "58px")}</div>
-	                        <strong class="slot-nome">${escaparHtml(item.nome)}</strong>
-                        <span class="slot-qtd">x${escaparHtml(item.quantidade)}</span>
-                        ${slotEquipavel ? `<button class="slot-equipar" type="button" data-equipar="${Number(item.id)}">${item.equipado ? "Retirar" : "Equipar"}</button>` : ""}
-                    </article>
-                `;
-            }).join("");
-            gridEl.innerHTML = slotsOcupados + renderizarSlotsVazios(slotsMinimos - filtrados.length);
-
-            gridEl.querySelectorAll(".slot-jogo").forEach((slot) => {
-                const item = filtrados.find((entrada) => Number(entrada.id) === Number(slot.dataset.id));
-                slot.addEventListener("focus", () => mostrarDetalhe(item));
-                slot.addEventListener("click", (evento) => {
-                    if (!evento.target.closest("[data-remover],[data-equipar]")) mostrarDetalhe(item);
-                });
+	            gridEl.innerHTML = filtrados.map(item => `
+                <button class="slot-jogo ${item.equipado ? "equipado" : ""}" data-id="${escaparHtml(item.id)}"
+                    title="${escaparHtml(item.nome)} · ${raridadeDe(item)}" style="--raridade:${corRaridade(item)}">
+                    ${iconeSprite(item)}<span class="slot-nome">${escaparHtml(item.nome)}</span>
+                    <b>×${escaparHtml(item.quantidade)}</b>
+                </button>`).join("") + renderizarSlotsVazios(slotsMinimos-filtrados.length);
+            gridEl.querySelectorAll(".slot-jogo").forEach((slot, i) => {
+                slot.onclick=()=>{
+                    mostrarDetalhe(filtrados[i]);
+                    if (matchMedia("(max-width:850px)").matches) inspecaoInventario.scrollIntoView({block:"nearest"});
+                };
+                slot.onfocus=()=>mostrarDetalhe(filtrados[i]);
             });
-
-	            gridEl.querySelectorAll("[data-remover]").forEach((botao) => {
-                botao.addEventListener("click", (evento) => {
-                    evento.stopPropagation();
-                    removerItem(Number(botao.dataset.remover));
-                });
-	            });
-            gridEl.querySelectorAll("[data-equipar]").forEach((botao) => {
-                botao.addEventListener("click", (evento) => {
-                    evento.stopPropagation();
-                    alternarEquipamento(Number(botao.dataset.equipar));
-                });
-            });
-	            if (window.VanillaTilt) {
-	                window.VanillaTilt.init(Array.from(gridEl.querySelectorAll(".slot-jogo")), { max: 7, speed: 320, glare: true, "max-glare": 0.18 });
-	            }
-	            if (window.tippy) {
-	                window.tippy(gridEl.querySelectorAll(".slot-jogo"), { theme: "rpg", placement: "top", delay: [120, 0] });
-	            }
-	        }
+            mostrarDetalhe(filtrados.find(item=>item.id===selecionado) || filtrados[0]);
+        }
 
         function renderizarHistorico() {
             const historico = obterBackupPersonagem().historico.filter((item) => item.tipo === "inventario").reverse();
@@ -1628,9 +523,11 @@
 	            inputQuantidade.value = "1";
 	            inputTipo.value = "alimentacao";
 	            inputRaridade.value = "Comum";
-	            renderizarInventario();
-            renderizarHistorico();
-            mostrarDetalhe(novoItem);
+	            renderizarHistorico();
+            selecionado=novoItem.id;
+            limparFiltros();
+            janela.close();
+            gridEl.querySelector('[aria-pressed=true]')?.scrollIntoView({block:"nearest"});
         }
 
         function removerItem(id) {
@@ -1638,7 +535,7 @@
 
             const inventario = obterInventario();
             const antes = JSON.parse(JSON.stringify(inventario));
-            const atualizado = inventario.filter((item) => Number(item.id) !== Number(id));
+            const atualizado = inventario.filter((item) => String(item.id) !== String(id));
             salvarInventario(atualizado);
             registrarHistorico(antes, atualizado);
             renderizarInventario();
@@ -1656,24 +553,21 @@
                 return;
             }
 
-            statusPersonagem.textContent = `${personagem.classe || "Classe"} / ${personagem.profissao || "Especialidade"}`;
+            document.getElementById("nome-heroi").textContent=personagem.nome;
+            statusPersonagem.textContent=[personagem.classe,personagem.profissao].filter(Boolean).join(" · ") || personagem.organizacao || "Tripulante";
+            if(personagem.imagemPersonagem) document.getElementById("modelo").src=personagem.imagemPersonagem;
         }
 
-        document.getElementById("alternar-adicionar").addEventListener("click", () => {
-            painelAdicionar.classList.toggle("ativo");
-            if (painelAdicionar.classList.contains("ativo")) inputNome.focus();
-        });
+        function abrirPainel(alvo,titulo){
+            [painelAdicionar,historicoInventario,categoriasEl].forEach(el=>el.hidden=el!==alvo);
+            document.getElementById("titulo-janela").textContent=titulo;
+            janela.showModal();
+        }
+        document.getElementById("alternar-adicionar").onclick=()=>{abrirPainel(painelAdicionar,"Adicionar item");inputNome.focus()};
+        document.getElementById("alternar-historico").onclick=()=>{renderizarHistorico();abrirPainel(historicoInventario,"Histórico")};
+        document.getElementById("alternar-categorias").onclick=()=>abrirPainel(categoriasEl,"Categorias");
+        document.getElementById("fechar-janela").onclick=()=>janela.close();
 
-        document.getElementById("alternar-historico").addEventListener("click", () => {
-            historicoInventario.classList.toggle("ativo");
-            renderizarHistorico();
-        });
-
-        alternarCategorias.addEventListener("click", () => {
-            categoriasRecolhidas = !categoriasRecolhidas;
-            categoriasRecolhiveis.classList.toggle("recolhido", categoriasRecolhidas);
-            alternarCategorias.setAttribute("aria-expanded", categoriasRecolhidas ? "false" : "true");
-        });
 
         document.getElementById("limpar-formulario").addEventListener("click", () => {
             formAdicionar.reset();
@@ -1699,7 +593,7 @@
 	        });
 
         document.querySelectorAll(".inventario-abas [data-categoria]").forEach((botao) => {
-            botao.addEventListener("click", () => selecionarCategoria(botao.dataset.categoria));
+            botao.addEventListener("click", () => { selecionarCategoria(botao.dataset.categoria); janela.close(); });
         });
 
         formAdicionar.addEventListener("submit", adicionarItem);

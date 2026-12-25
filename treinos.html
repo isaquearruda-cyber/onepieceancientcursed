@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Treinos - One Piece RPG</title>
-    <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+
     <style>
         body.pagina-formulario { position: relative; min-height: 100vh; padding: 0; overflow-x: hidden; background: #040c0d; color: #fff7df; }
         .treinos-app { position: relative; z-index: 2; width: min(1180px, calc(100% - 28px)); margin: 0 auto; padding: clamp(18px, 4vw, 42px) 0; display: grid; gap: 18px; }
@@ -38,10 +38,11 @@
         .rpg-exp-barra i { display: block; height: 100%; background: linear-gradient(90deg, #36e0ff, #ffe28a); box-shadow: 0 0 16px rgba(54,224,255,.55); }
         @media (max-width: 860px) { .treinos-grid, .treinos-status, .treinos-topo { grid-template-columns: 1fr; } }
     </style>
+    <link rel="stylesheet" href="viagem.css?v=1">
+    <script src="viagem.js?v=1" defer></script>
 </head>
-<body class="pagina-formulario">
+<body id="jornada" data-tela="treinos" class="pagina-formulario">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg"></audio>
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true"><source src="fundo-login.mp4" type="video/mp4"></video>
 
     <main class="treinos-app">
         <header class="treinos-topo">
@@ -84,16 +85,16 @@
 
     <script src="supabase-config.js"></script>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=viagem1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
         const treinos = [
-            ["Condicionamento", "E", "Folego, base fisica e resistencia para sustentar combates longos."],
-            ["Tecnica do Estilo", "D", "Repeticao guiada do estilo de luta atual para abrir caminho na arvore."],
-            ["Haki e Vontade", "C", "Controle mental, presenca e foco para narrativas de alto risco."],
+            ["Condicionamento", "E", "Fôlego, base física e resistência para sustentar combates longos."],
+            ["Técnica do Estilo", "D", "Repetição guiada do estilo de luta atual para abrir caminho na árvore."],
+            ["Haki e Vontade", "C", "Controle mental, presença e foco para narrativas de alto risco."],
             ["Duelo Controlado", "B", "Combate assistido contra rival para testar leitura e resposta."],
-            ["Simulacao Extrema", "A", "Treino pesado com risco narrativo e recompensa alta."]
+            ["Simulação Extrema", "A", "Treino pesado com risco narrativo e recompensa alta."]
         ];
         let treinoSelecionado = null;
         let printBase64 = "";
@@ -116,7 +117,7 @@
                 const recompensa = RpgSistemas.recompensasAtividade("treino", rank, "treino");
                 return `
                     <article class="treino-card">
-                        <img src="assets/img/sistemas/sistema-0.webp" alt="">
+                        <i class="saque" data-tipo="${["equipamentos","armamentos","especiais","livro","nauticos"][indice]}"></i>
                         <span class="treino-meta">Rank ${rank}</span>
                         <h2>${nome}</h2>
                         <p>${texto}</p>
