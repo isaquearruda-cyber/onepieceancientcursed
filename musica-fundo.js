@@ -516,9 +516,12 @@
 		document.getElementById("battle-berris").textContent = formatar(progresso.berris);
 		document.getElementById("battle-xp-texto").textContent = formatar(estado.expAtual) + " / " + formatar(estado.proximo);
 		document.getElementById("battle-xp-barra").style.width = Math.max(0, Math.min(100, estado.percentual || 0)) + "%";
-		if (avatar && personagem && personagem.imagem && avatar.dataset.src !== personagem.imagem) {
+		if (avatar && personagem && !personagem.imagemPersonagem && personagem.imagem && avatar.dataset.src !== personagem.imagem) {
 			avatar.dataset.src = personagem.imagem;
-			avatar.innerHTML = '<img src="' + personagem.imagem + '" alt="">';
+			var retrato = new Image();
+			retrato.alt = "";
+			retrato.src = personagem.imagem;
+			avatar.replaceChildren(retrato);
 		}
 	}
 
@@ -900,6 +903,14 @@
 
 	function transicionarPagina(destino) {
 		if (!destino) return;
+		var porto = document.getElementById("cais");
+		if (porto) {
+			document.querySelector("dialog[open]")?.close();
+			if (porto.classList.contains("partindo")) return;
+			porto.classList.add("partindo");
+			setTimeout(function () { window.location.href = destino; }, document.body.classList.contains("sem-movimento") ? 0 : 310);
+			return;
+		}
 		if (window.NProgress) window.NProgress.start();
 		var overlay = document.createElement("div");
 		overlay.className = "rpg-transicao";
@@ -1289,6 +1300,11 @@
 	}
 
 	function instalarMenuSistema() {
+		var sistema = document.getElementById("mais-sistema");
+		if (sistema) {
+			sistema.addEventListener("click", abrirMenuSistema);
+			return;
+		}
 		if (document.getElementById("rpg-sistema-botao")) return;
 		var botao = document.createElement("button");
 		botao.id = "rpg-sistema-botao";
@@ -1749,6 +1765,8 @@
 		overlay.querySelector(".login-beta-fechar").onclick = function () { overlay.remove(); };
 		overlay.querySelector("[data-beta-resgatar]").onclick = function () {
 			enviarPremioBetaParaCorreio(premio);
+			document.getElementById("bau-beta")?.classList.toggle("pendente", !!premioBetaDisponivel());
+			document.getElementById("correio")?.classList.add("pendente");
 			overlay.remove();
 		};
 	}
@@ -1806,37 +1824,50 @@
 	}
 
 	function iniciar() {
+		var porto = document.getElementById("cais");
 		instalarPwa();
 		corrigirDownloadNoMenu();
 		instalarCss();
-		carregarBibliotecasPremium();
-		carregarBibliotecasCdn();
-		instalarAmbientePremium();
-		instalarCamadaJogoPro();
-		instalarLoadingInicial();
+		// O porto usa sua própria interface e animação local.
+		if (!porto) {
+			carregarBibliotecasPremium();
+			carregarBibliotecasCdn();
+			instalarAmbientePremium();
+			instalarCamadaJogoPro();
+			instalarLoadingInicial();
+		}
 		instalarSonsUi();
 		carregarRpgSistemas();
 		injetarAtalhos();
 		substituirFichaLobby();
-		instalarPortalMundoLobby();
+		if (!porto) instalarPortalMundoLobby();
 		instalarSeloVersaoNova();
 		instalarObjetivosLobby();
 		atualizarIcones();
 		habilitarScroll();
 		decorarBiblioteca();
 		instalarFeedback();
-		instalarStatusSalvamento();
+		if (!porto) instalarStatusSalvamento();
 		instalarHudGlobal();
 		instalarMenuSistema();
-		instalarPageRail();
+		if (!porto) instalarPageRail();
 		instalarHotkeys();
 		setTimeout(sincronizarPersonagemAtivoComSupabase, 900);
 		atualizarHudBattle();
 		setTimeout(recompensaDiariaGame, 650);
-		setTimeout(abrirLoginDiarioBeta, 450);
+		var bau = document.getElementById("bau-beta");
+		if (bau && obterPersonagem()) {
+			bau.classList.toggle("pendente", !!premioBetaDisponivel());
+			bau.addEventListener("click", function () {
+				if (premioBetaDisponivel()) abrirLoginDiarioBeta();
+				else transicionarPagina(rotasMenu.beta);
+			});
+		} else if (!porto) {
+			setTimeout(abrirLoginDiarioBeta, 450);
+		}
 		setTimeout(instalarPasseLobby, 820);
 		setTimeout(instalarPatchNotes, 1100);
-		setTimeout(instalarPortalMundoLobby, 500);
+		if (!porto) setTimeout(instalarPortalMundoLobby, 500);
 		setTimeout(instalarSeloVersaoNova, 350);
 		iniciarAudio();
 		setTimeout(instalarObjetivosLobby, 900);

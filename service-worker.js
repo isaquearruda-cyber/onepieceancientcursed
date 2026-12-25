@@ -1,4 +1,4 @@
-const CACHE_NAME = "one-piece-rpg-app-v49";
+const CACHE_NAME = "one-piece-rpg-app-v50";
 const CACHE_PREFIX = "one-piece-rpg-app-";
 
 const APP_SHELL = [
@@ -6,7 +6,15 @@ const APP_SHELL = [
   "./index.html",
   "./download.html",
   "./lobby.html",
-  "./lobby.css",
+  "./lobby.css?v=porto1",
+  "./lobby.js?v=porto1",
+  "./musica-fundo.js?v=porto1",
+  "./assets/fonts/barlow-condensed/bold.woff2",
+  "./assets/fonts/barlow-condensed/extrabold-italic.woff2",
+  "./assets/img/porto/enseada.webp",
+  "./assets/img/porto/capitao.webp",
+  "./assets/img/porto/icones.webp",
+  "./assets/img/porto/tempestade.webp",
   "./assets/mares/mar-paraiso.webp",
   "./mundo.html",
   "./aventura.html",
@@ -35,6 +43,7 @@ const APP_SHELL = [
   "./mar-novo.html",
   "./mar-red.html",
   "./estilo.css",
+  "./estilo.css?v=20260619-game28",
   "./musica-fundo.js?v=20260626-sync1",
   "./rpg-sistemas.js?v=20260626-sync1",
   "./banco-personagens.js?v=20260626-sync1",

@@ -6,660 +6,6 @@
     <title>Lobby - One Piece RPG</title>
     <link rel="stylesheet" href="estilo.css?v=20260619-game28">
     <style>
-        html,
-        body {
-            background: #040c0d;
-        }
-
-        body.pagina-formulario {
-            min-height: 100vh;
-            padding: 0;
-            background: linear-gradient(135deg, rgba(7, 18, 14, 0.95), rgba(13, 40, 43, 0.85));
-            overflow-x: hidden;
-        }
-
-	        .container-lobby {
-	            height: 100svh;
-	            display: grid;
-	            grid-template-columns: minmax(270px, 0.9fr) minmax(320px, 1.2fr) minmax(280px, 0.95fr);
-	            gap: 20px;
-	            align-items: stretch;
-	            padding: clamp(18px, 3vw, 42px);
-	            padding-bottom: 92px;
-	            position: relative;
-	            z-index: 2;
-	            overflow-y: auto;
-	            overflow-x: hidden;
-	            scrollbar-color: rgba(255, 226, 138, 0.72) rgba(0, 0, 0, 0.32);
-	        }
-
-        .painel-lobby {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            min-width: 0;
-        }
-
-        .painel-personagem,
-        .painel-comandos,
-        .personagem-palco {
-            border: 1px solid rgba(247, 200, 75, 0.26);
-            border-radius: 8px;
-            background:
-                linear-gradient(180deg, rgba(7, 20, 22, 0.88), rgba(3, 8, 10, 0.9)),
-                radial-gradient(circle at 50% 0%, rgba(247, 200, 75, 0.12), transparent 38%);
-            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 247, 223, 0.06);
-        }
-
-        .painel-personagem,
-        .painel-comandos {
-            padding: 18px;
-        }
-
-        .cabecalho-lobby {
-            text-align: left;
-        }
-
-        .cabecalho-lobby h1 {
-            font-size: clamp(2rem, 4vw, 3.3rem);
-            line-height: 1.1;
-            margin-bottom: 8px;
-            color: #fff7df;
-            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
-        }
-
-        .cabecalho-lobby .subtitulo-lobby {
-            font-size: 1.1rem;
-            color: #d9e8d4;
-            letter-spacing: 0.05em;
-            margin-bottom: 16px;
-        }
-
-        .status-personagem {
-            display: grid;
-            gap: 10px;
-            padding: 14px;
-            border: 1px solid rgba(247, 200, 75, 0.34);
-            background: rgba(4, 12, 13, 0.55);
-            border-radius: 8px;
-            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.28);
-        }
-
-        .status-personagem.oculto-lobby {
-            display: none !important;
-        }
-
-        .painel-proxima-acao {
-            display: grid;
-            gap: 12px;
-            padding: 14px;
-            border: 1px solid rgba(54, 224, 255, 0.24);
-            border-radius: 8px;
-            background:
-                radial-gradient(circle at 18% 18%, rgba(54, 224, 255, 0.16), transparent 34%),
-                rgba(4, 12, 13, 0.58);
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.28);
-        }
-
-        .painel-proxima-acao h2 {
-            margin: 0;
-            color: #fff7df;
-            font-size: 1.35rem;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .painel-proxima-acao p {
-            margin: 0;
-            color: #d9e8d4;
-            line-height: 1.45;
-        }
-
-        .chips-rota {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .chip-rota {
-            padding: 7px 9px;
-            border: 1px solid rgba(255, 226, 138, 0.24);
-            border-radius: 999px;
-            background: rgba(255, 247, 223, 0.05);
-            color: #ffe28a;
-            font-size: 0.78rem;
-            font-weight: 900;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-        }
-
-        .acoes-rapidas-lobby {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .botao-acao-rapida {
-            min-height: 54px;
-            border: 1px solid rgba(255, 226, 138, 0.5);
-            border-radius: 8px;
-            color: #fff7df;
-            background: linear-gradient(90deg, rgba(255, 247, 223, 0.07), rgba(54, 224, 255, 0.08));
-            font-weight: 900;
-            text-transform: uppercase;
-            cursor: pointer;
-        }
-
-        .rpg-exp-lobby {
-            display: grid;
-            gap: 6px;
-            margin: 12px 0;
-            padding: 10px;
-            border: 1px solid rgba(247, 200, 75, 0.34);
-            border-radius: 8px;
-            background: rgba(4, 12, 13, 0.58);
-        }
-
-        .rpg-exp-lobby:empty {
-            display: none;
-        }
-
-        .rpg-exp-chip {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            color: #fff7df;
-            font-weight: 900;
-            text-transform: uppercase;
-        }
-
-        .rpg-exp-chip span {
-            color: #ffe28a;
-        }
-
-        .rpg-exp-barra {
-            height: 10px;
-            border: 1px solid rgba(255, 247, 223, 0.14);
-            border-radius: 999px;
-            background: rgba(0, 0, 0, 0.55);
-            overflow: hidden;
-        }
-
-        .rpg-exp-barra i {
-            display: block;
-            height: 100%;
-            border-radius: inherit;
-            background: linear-gradient(90deg, #36e0ff, #ffe28a);
-            box-shadow: 0 0 16px rgba(54, 224, 255, 0.55);
-        }
-
-        .rpg-exp-lobby small {
-            color: #d9e8d4;
-            font-weight: 800;
-        }
-
-        .info-linha {
-            display: grid;
-            grid-template-columns: minmax(96px, 120px) 1fr;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .info-label {
-            font-weight: 700;
-            color: #ffe28a;
-            font-size: 0.9rem;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-        }
-
-        .info-valor {
-            color: #fff7df;
-            font-size: 0.95rem;
-            padding: 8px 10px;
-            background: rgba(4, 12, 13, 0.5);
-            border-left: 3px solid #f7c84b;
-            border-radius: 2px;
-            min-width: 0;
-            overflow-wrap: anywhere;
-        }
-
-        .acoes-lobby {
-            display: grid;
-            gap: 12px;
-            margin-top: 0;
-        }
-
-        .grupo-comandos {
-            display: grid;
-            gap: 12px;
-        }
-
-        .painel-titulo {
-            margin: 0;
-            color: #ffe28a;
-            font-size: 0.95rem;
-            font-weight: 900;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-
-        .personagem-palco {
-            position: relative;
-            display: grid;
-            place-items: center;
-            overflow: hidden;
-            min-height: 620px;
-            padding: 22px;
-        }
-
-        .personagem-palco::before {
-            content: "";
-            position: absolute;
-            inset: 16px;
-            border: 1px solid rgba(255, 247, 223, 0.08);
-            border-radius: 8px;
-            pointer-events: none;
-        }
-
-        .personagem-palco::after {
-            content: "";
-            position: absolute;
-            inset: auto 10% 8% 10%;
-            height: 26%;
-            background: radial-gradient(ellipse at center, rgba(247, 200, 75, 0.26), transparent 66%);
-            filter: blur(4px);
-            opacity: 0.85;
-            pointer-events: none;
-        }
-
-        .palco-moldura {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            place-items: center;
-            width: min(100%, 430px);
-            min-height: 560px;
-        }
-
-        .palco-identidade {
-            position: absolute;
-            top: 48px;
-            left: 50%;
-            z-index: 2;
-            display: grid;
-            gap: 4px;
-            width: min(82%, 340px);
-            padding: 11px 16px;
-            border: 1px solid rgba(247, 200, 75, 0.5);
-            border-radius: 8px;
-            background: rgba(4, 12, 13, 0.72);
-            color: #fff7df;
-            text-align: center;
-            transform: translateX(-50%);
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
-        }
-
-        .palco-identidade span {
-            color: #ffe28a;
-            font-size: 0.72rem;
-            font-weight: 900;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-        }
-
-        .palco-identidade strong {
-            font-size: clamp(1.35rem, 3vw, 2.15rem);
-            line-height: 1.05;
-            text-transform: uppercase;
-            overflow-wrap: anywhere;
-            text-shadow: 0 3px 14px rgba(0, 0, 0, 0.74);
-        }
-
-	        .palco-placeholder {
-	            position: relative;
-	            z-index: 3;
-	            display: grid;
-	            place-items: center;
-            align-content: center;
-            gap: 10px;
-            width: min(86%, 320px);
-            aspect-ratio: 3 / 4;
-            border: 2px solid rgba(247, 200, 75, 0.48);
-            border-radius: 8px;
-            background:
-                linear-gradient(180deg, rgba(255, 247, 223, 0.08), rgba(4, 12, 13, 0.32)),
-                repeating-linear-gradient(0deg, rgba(255, 247, 223, 0.035), rgba(255, 247, 223, 0.035) 1px, transparent 1px, transparent 9px);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44), inset 0 0 30px rgba(0, 0, 0, 0.32);
-            color: #fff7df;
-            text-align: center;
-	            overflow: hidden;
-	        }
-
-        .imagem-personagem {
-            display: none;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            object-position: center bottom;
-            filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.58));
-        }
-
-	        .palco-placeholder.tem-imagem {
-	            width: min(94%, 360px);
-	            position: relative;
-	            z-index: 1;
-	            border-color: rgba(255, 226, 138, 0.7);
-	            background: radial-gradient(circle at 50% 78%, rgba(247, 200, 75, 0.22), transparent 46%);
-	        }
-
-        .palco-placeholder.tem-imagem span,
-        .palco-placeholder.tem-imagem strong {
-            display: none;
-        }
-
-        .palco-placeholder.tem-imagem .imagem-personagem {
-            display: block;
-        }
-
-        .palco-placeholder span {
-            color: #ffe28a;
-            font-size: 0.86rem;
-            font-weight: 900;
-            letter-spacing: 0.16em;
-        }
-
-        .palco-placeholder strong {
-            max-width: 82%;
-            font-size: clamp(1.5rem, 4vw, 2.4rem);
-            line-height: 1.05;
-            text-transform: uppercase;
-            overflow-wrap: anywhere;
-            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
-        }
-
-	        .palco-sombra {
-	            position: absolute;
-	            bottom: 8%;
-	            z-index: 1;
-	            width: 58%;
-	            height: 40px;
-            border-radius: 999px;
-            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72), transparent 68%);
-        }
-
-        .input-imagem-personagem {
-            position: fixed;
-            inline-size: 1px;
-            block-size: 1px;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .botao-registros {
-            display: grid;
-            grid-template-columns: 52px 1fr;
-            align-items: center;
-            gap: 12px;
-            min-height: 58px;
-            padding: 8px 14px;
-            border: 2px solid rgba(247, 200, 75, 0.58);
-            border-radius: 8px;
-            background: rgba(255, 247, 223, 0.06);
-            color: #fff7df;
-            font-weight: 900;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
-        }
-
-        .botao-registros img {
-            width: 48px;
-            height: 48px;
-            object-fit: cover;
-            border-radius: 6px;
-            background: #fff;
-        }
-
-        .botao-registros:hover {
-            border-color: #ffe28a;
-            background: rgba(247, 200, 75, 0.15);
-            box-shadow: 0 0 18px rgba(247, 200, 75, 0.28);
-            transform: translateY(-2px);
-        }
-
-        .orientacao-celular {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 3000;
-            place-items: center;
-            padding: 24px;
-            background:
-                linear-gradient(180deg, rgba(3, 8, 10, 0.96), rgba(7, 20, 22, 0.98)),
-                radial-gradient(circle at 50% 30%, rgba(247, 200, 75, 0.16), transparent 36%);
-            color: #fff7df;
-            text-align: center;
-        }
-
-        .orientacao-card {
-            display: grid;
-            gap: 12px;
-            width: calc(100vw - 48px);
-            max-width: 340px;
-            padding: 22px;
-            border: 1px solid rgba(247, 200, 75, 0.42);
-            border-radius: 8px;
-            background: rgba(4, 12, 13, 0.76);
-            box-shadow: 0 20px 54px rgba(0, 0, 0, 0.42);
-        }
-
-        .orientacao-icone {
-            font-size: 3rem;
-        }
-
-        .orientacao-card strong {
-            color: #ffe28a;
-            font-size: 1.25rem;
-        }
-
-        .orientacao-card span {
-            color: #d9e8d4;
-            line-height: 1.4;
-        }
-
-        .botao-orientacao {
-            min-height: 42px;
-            border: 1px solid rgba(247, 200, 75, 0.72);
-            border-radius: 8px;
-            background: linear-gradient(90deg, #f7c84b, #ffe28a);
-            color: #1e211c;
-            font-weight: 900;
-            cursor: pointer;
-        }
-
-        .painel-acessos {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 12px;
-        }
-
-        .botao-acesso-rapido {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 16px;
-            border: 2px solid rgba(247, 200, 75, 0.4);
-            background: rgba(4, 12, 13, 0.6);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: 700;
-            color: #fff7df;
-            font-size: 0.95rem;
-        }
-
-        .botao-acesso-rapido:hover {
-            background: rgba(247, 200, 75, 0.15);
-            border-color: #f7c84b;
-            box-shadow: 0 0 16px rgba(247, 200, 75, 0.3);
-            transform: translateY(-2px);
-        }
-
-        .icone-acesso {
-            font-size: 2rem;
-        }
-
-	        .menu-lobby-recolhivel {
-	            display: grid;
-	            gap: 10px;
-	        }
-
-	        .menu-lobby-recolhivel.recolhido .grade-menu-lobby {
-	            display: none !important;
-	        }
-
-        .botao-menu-lobby {
-            display: grid;
-            grid-template-columns: 52px 1fr auto;
-            align-items: center;
-            gap: 12px;
-            min-height: 58px;
-            padding: 8px 14px;
-            border: 2px solid rgba(255, 68, 68, 0.68);
-            border-radius: 8px;
-            background: rgba(100, 0, 0, 0.25);
-            color: #fff7df;
-            font-weight: 900;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
-        }
-
-        .botao-menu-lobby:hover,
-        .menu-lobby-recolhivel.aberto .botao-menu-lobby {
-            border-color: #ff5b5b;
-            background: rgba(180, 0, 0, 0.24);
-            box-shadow: 0 0 20px rgba(255, 28, 28, 0.34);
-            transform: translateY(-2px);
-        }
-
-        .botao-menu-lobby img,
-        .atalho-menu-lobby img {
-            width: 58px;
-            height: 58px;
-            object-fit: cover;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.08);
-            box-shadow: 0 0 16px rgba(247, 200, 75, 0.2), inset 0 0 10px rgba(255, 247, 223, 0.12);
-            transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .menu-seta {
-            color: #ffb7b7;
-            font-size: 1.25rem;
-            transition: transform 0.22s ease;
-        }
-
-        .menu-lobby-recolhivel.aberto .menu-seta {
-            transform: rotate(180deg);
-        }
-
-	        .grade-menu-lobby {
-	            display: none;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            padding: 10px;
-            border: 1px solid rgba(247, 200, 75, 0.2);
-            border-radius: 8px;
-            background: rgba(4, 12, 13, 0.58);
-            width: 100%;
-            max-width: 100%;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-
-	        .menu-lobby-recolhivel.aberto .grade-menu-lobby {
-	            display: grid;
-	        }
-
-	        .lobby-scroll-dock {
-	            position: fixed;
-	            right: 72px;
-	            bottom: 16px;
-	            z-index: 4450;
-	            display: grid;
-	            grid-template-columns: 36px 36px;
-	            gap: 6px;
-	            padding: 6px;
-	            border: 1px solid rgba(255, 226, 138, 0.24);
-	            border-radius: 8px;
-	            background: rgba(3, 8, 10, 0.78);
-	            box-shadow: 0 16px 42px rgba(0, 0, 0, 0.42);
-	            backdrop-filter: blur(8px);
-	        }
-
-	        .lobby-scroll-dock button {
-	            width: 36px;
-	            height: 36px;
-	            border: 1px solid rgba(255, 226, 138, 0.28);
-	            border-radius: 8px;
-	            background: rgba(255, 247, 223, 0.06);
-	            color: #ffe28a;
-	            font-weight: 1000;
-	            cursor: pointer;
-	        }
-
-	        .lobby-scroll-dock button:hover {
-	            border-color: #ffe28a;
-	            background: rgba(247, 200, 75, 0.16);
-	        }
-
-        .atalho-menu-lobby {
-            display: grid;
-            place-items: center;
-            gap: 8px;
-            min-height: 112px;
-            min-width: 0;
-            padding: 12px 8px;
-            border: 1px solid rgba(247, 200, 75, 0.38);
-            border-radius: 8px;
-            background: rgba(255, 247, 223, 0.04);
-            color: #fff7df;
-            font-weight: 900;
-            text-decoration: none;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-        }
-
-        .atalho-menu-lobby:hover {
-            border-color: #ffe28a;
-            background: rgba(247, 200, 75, 0.12);
-            box-shadow: 0 0 16px rgba(247, 200, 75, 0.22);
-            transform: translateY(-2px);
-        }
-
-        .atalho-menu-lobby:hover img,
-        .botao-menu-lobby:hover img,
-        .menu-lobby-recolhivel.aberto .botao-menu-lobby img {
-            filter: saturate(1.2) contrast(1.08);
-            transform: scale(1.08);
-            box-shadow: 0 0 22px rgba(255, 226, 138, 0.38), inset 0 0 12px rgba(255, 247, 223, 0.18);
-        }
-
-        .atalho-menu-lobby span {
-            font-size: 0.82rem;
-            line-height: 1.15;
-            text-transform: uppercase;
-            overflow-wrap: anywhere;
-        }
-
         /* ==================== MODAL ====================*/
         .modal-overlay {
             display: none;
@@ -1990,1456 +1336,9 @@
             line-height: 1.4;
         }
 
-        .status-online {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9rem;
-            color: #90ff00;
-            font-weight: 700;
-        }
-
-        .ponto-online {
-            width: 12px;
-            height: 12px;
-            background: #90ff00;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #90ff00;
-            animation: piscar 1.5s infinite;
-        }
-
-        @keyframes piscar {
-            0%, 49% { opacity: 1; }
-            50%, 100% { opacity: 0.5; }
-        }
-
-        @media (max-width: 1024px) {
-            .container-lobby {
-                grid-template-columns: 1fr;
-                max-width: 760px;
-                margin: 0 auto;
-            }
-
-            .cabecalho-lobby {
-                text-align: center;
-            }
-
-            .personagem-palco {
-                min-height: 500px;
-                order: -1;
-            }
-
-            .palco-moldura {
-                min-height: 450px;
-            }
-
-        }
-
-        @media (max-width: 760px) {
-            .container-lobby {
-                gap: 20px;
-                padding: 16px;
-                width: 100%;
-                max-width: 100%;
-                box-sizing: border-box;
-            }
-
-            .painel-personagem,
-            .painel-comandos,
-            .personagem-palco {
-                padding: 14px;
-            }
-
-            .info-linha {
-                grid-template-columns: 1fr;
-            }
-
-            .cabecalho-lobby h1 {
-                font-size: 2rem;
-            }
-
-            .personagem-palco {
-                min-height: 390px;
-            }
-
-            .palco-moldura {
-                min-height: 340px;
-            }
-
-            .palco-placeholder {
-                width: min(92%, 260px);
-            }
-
-            .menu-lobby-recolhivel,
-            .grade-menu-lobby {
-                width: 100%;
-                max-width: 100%;
-            }
-
-            .grade-menu-lobby {
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-
-            .atalho-menu-lobby {
-                min-height: 86px;
-                grid-template-columns: 54px 1fr;
-                justify-items: start;
-                text-align: left;
-                padding: 10px;
-            }
-
-            .atalho-menu-lobby img,
-            .botao-menu-lobby img {
-                width: 48px;
-                height: 48px;
-            }
-        }
-
-        @media (max-width: 900px) and (orientation: landscape) {
-            .container-lobby {
-                grid-template-columns: 1fr;
-                max-width: 680px;
-                gap: 12px;
-                padding: 12px;
-            }
-
-            .painel-personagem {
-                order: 1;
-            }
-
-            .painel-comandos {
-                order: 2;
-            }
-
-            .personagem-palco {
-                order: 3;
-            }
-
-            .painel-personagem,
-            .painel-comandos {
-                padding: 12px;
-            }
-
-            .cabecalho-lobby h1 {
-                font-size: 1.8rem;
-                margin-bottom: 4px;
-            }
-
-            .cabecalho-lobby .subtitulo-lobby {
-                font-size: 0.86rem;
-                margin-bottom: 8px;
-            }
-
-            .status-personagem {
-                gap: 7px;
-                padding: 10px;
-            }
-
-            .info-linha {
-                grid-template-columns: 86px 1fr;
-                gap: 8px;
-            }
-
-            .info-label {
-                font-size: 0.72rem;
-            }
-
-            .info-valor {
-                padding: 6px 8px;
-                font-size: 0.78rem;
-            }
-
-            .personagem-palco {
-                min-height: 360px;
-            }
-
-            .palco-moldura {
-                min-height: 300px;
-            }
-
-            .palco-identidade {
-                top: 24px;
-                padding: 8px 12px;
-            }
-
-            .palco-placeholder {
-                width: min(78%, 230px);
-            }
-
-            .botao-lobby {
-                min-height: 58px;
-                font-size: 0.86rem;
-            }
-
-            .botao-menu-lobby {
-                min-height: 58px;
-            }
-
-            .painel-titulo {
-                font-size: 0.82rem;
-            }
-
-            .acoes-lobby,
-            .grupo-comandos,
-            .menu-lobby-recolhivel {
-                gap: 9px;
-            }
-
-            .botao-acesso-rapido {
-                min-height: 74px;
-                padding: 10px;
-                font-size: 0.78rem;
-            }
-
-            .icone-acesso {
-                font-size: 1.55rem;
-            }
-        }
-
-        @media (max-width: 1180px) and (hover: none), (max-width: 1180px) and (pointer: coarse) {
-            body.pagina-formulario {
-                overflow-y: auto;
-            }
-
-            .container-lobby {
-                grid-template-columns: 1fr !important;
-                width: min(100%, 680px);
-                max-width: 680px;
-                margin: 0 auto;
-                padding: 12px;
-                gap: 12px;
-            }
-
-            .painel-personagem {
-                order: 1;
-            }
-
-            .painel-comandos {
-                order: 2;
-            }
-
-            .personagem-palco {
-                order: 3;
-                min-height: 340px;
-            }
-
-            .cabecalho-lobby {
-                text-align: center;
-            }
-
-            .cabecalho-lobby h1 {
-                font-size: clamp(1.75rem, 7vw, 2.3rem);
-            }
-
-            .battle-hud-lobby {
-                grid-template-columns: 1fr minmax(92px, 0.38fr) !important;
-                gap: 8px !important;
-            }
-
-            .painel-proxima-acao {
-                padding: 12px;
-            }
-
-            .painel-proxima-acao h2 {
-                font-size: 1.12rem;
-            }
-
-            .acoes-rapidas-lobby {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .botao-lobby,
-            .botao-menu-lobby {
-                grid-template-columns: 58px 1fr auto;
-                min-height: 64px;
-                padding: 8px 12px;
-            }
-
-            .botao-lobby img,
-            .botao-menu-lobby img,
-            .atalho-menu-lobby img {
-                width: 52px;
-                height: 52px;
-            }
-
-            .grade-menu-lobby {
-                grid-template-columns: 1fr !important;
-            }
-
-            .atalho-menu-lobby {
-                min-height: 74px;
-                grid-template-columns: 56px 1fr;
-                justify-items: start;
-                text-align: left;
-            }
-        }
-
-        @media (max-width: 760px) and (orientation: portrait) {
-            .orientacao-celular {
-                display: none !important;
-            }
-        }
-
-        @media (max-width: 960px) and (orientation: landscape) {
-            html,
-            body,
-            body.pagina-formulario {
-                width: 100%;
-                min-height: 100svh;
-                overflow: hidden !important;
-                background: #030809;
-            }
-
-            .video-fundo {
-                display: block !important;
-                filter: brightness(0.34) saturate(1.12);
-            }
-
-            .orientacao-celular {
-                display: none !important;
-            }
-
-            .container-lobby {
-                width: 100%;
-                height: 100svh;
-                height: 100vh;
-                min-height: 100vh;
-                max-width: none !important;
-                display: grid !important;
-                grid-template-columns: minmax(156px, 0.72fr) minmax(260px, 1.55fr) minmax(178px, 0.82fr) !important;
-                grid-template-rows: 1fr;
-                gap: 7px !important;
-                padding: 6px !important;
-                margin: 0 !important;
-                align-items: stretch;
-                overflow: hidden;
-            }
-
-            .painel-lobby,
-            .personagem-palco {
-                min-height: 0 !important;
-            }
-
-            .painel-personagem,
-            .painel-comandos,
-            .personagem-palco {
-                padding: 8px !important;
-                border-color: rgba(144, 255, 0, 0.2);
-                background: linear-gradient(180deg, rgba(2, 8, 10, 0.66), rgba(2, 5, 7, 0.58));
-                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), inset 0 0 24px rgba(54, 224, 255, 0.04);
-                backdrop-filter: blur(3px);
-            }
-
-            .painel-personagem {
-                order: 1 !important;
-                display: grid;
-                grid-template-rows: auto auto;
-                align-content: start;
-                gap: 8px !important;
-                overflow: hidden;
-            }
-
-            .personagem-palco {
-                order: 2 !important;
-                padding: 4px 10px 8px !important;
-                display: grid;
-                place-items: center;
-                overflow: hidden;
-            }
-
-            .painel-comandos {
-                order: 3 !important;
-                display: grid;
-                grid-template-rows: 1fr auto auto;
-                gap: 8px !important;
-                overflow-y: auto;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .cabecalho-lobby {
-                text-align: left !important;
-                display: grid;
-                gap: 6px;
-            }
-
-            .cabecalho-lobby h1,
-            .cabecalho-lobby .subtitulo-lobby,
-            .status-online {
-                display: none !important;
-            }
-
-            .battle-hud-lobby {
-                margin: 0 !important;
-                grid-template-columns: 1fr !important;
-                grid-template-areas: "perfil" "berris" "xp" !important;
-                gap: 6px !important;
-            }
-
-            .battle-perfil,
-            .battle-berris,
-            .battle-xp {
-                min-height: 0 !important;
-                padding: 6px 7px !important;
-                border-radius: 7px !important;
-            }
-
-            .battle-perfil {
-                grid-template-columns: 34px 1fr !important;
-            }
-
-            .battle-avatar {
-                width: 32px !important;
-                height: 32px !important;
-            }
-
-            .battle-nome {
-                font-size: 0.82rem !important;
-            }
-
-            .battle-nivel,
-            .battle-xp-topo {
-                font-size: 0.62rem !important;
-            }
-
-            .battle-berris strong {
-                font-size: 0.9rem !important;
-            }
-
-            .battle-xp-barra {
-                height: 6px !important;
-            }
-
-            .painel-proxima-acao {
-                align-self: start;
-                gap: 6px !important;
-                padding: 9px !important;
-                overflow: hidden;
-            }
-
-            .painel-proxima-acao .info-label,
-            .painel-proxima-acao h2 {
-                display: none !important;
-            }
-
-            .painel-proxima-acao p,
-            .chips-rota {
-                display: none;
-            }
-
-            .acoes-rapidas-lobby {
-                grid-template-columns: 1fr 1fr;
-                gap: 6px;
-            }
-
-            .botao-acao-rapida {
-                min-height: 34px;
-                border-radius: 6px;
-                font-size: 0.62rem;
-            }
-
-            .palco-identidade {
-                top: 8px !important;
-                width: min(68%, 260px);
-                padding: 7px 10px !important;
-                background: rgba(2, 8, 10, 0.56);
-            }
-
-            .palco-identidade span {
-                font-size: 0.55rem;
-            }
-
-            .palco-identidade strong {
-                font-size: clamp(1rem, 3vw, 1.55rem);
-            }
-
-            .palco-moldura {
-                width: 100%;
-                min-height: 0 !important;
-                height: 100%;
-                padding-top: 38px;
-            }
-
-            .palco-placeholder {
-                width: min(56%, 238px) !important;
-                max-height: calc(100svh - 74px);
-                aspect-ratio: 3 / 4;
-                background: radial-gradient(circle at 50% 78%, rgba(247, 200, 75, 0.18), transparent 46%);
-            }
-
-            .palco-placeholder.tem-imagem {
-                width: min(64%, 270px) !important;
-            }
-
-            .painel-titulo {
-                font-size: 0.72rem !important;
-                letter-spacing: 0.14em;
-            }
-
-            .acoes-lobby,
-            .grupo-comandos,
-            .menu-lobby-recolhivel {
-                gap: 6px !important;
-            }
-
-            .botao-lobby,
-            .botao-menu-lobby,
-            .botao-registros {
-                grid-template-columns: 38px 1fr auto !important;
-                min-height: 46px !important;
-                padding: 5px 8px !important;
-                gap: 8px !important;
-                border-radius: 7px !important;
-                font-size: 0.72rem !important;
-            }
-
-            .botao-registros {
-                grid-template-columns: 38px 1fr !important;
-            }
-
-            .botao-lobby img,
-            .botao-menu-lobby img,
-            .botao-registros img {
-                width: 36px !important;
-                height: 36px !important;
-                border-radius: 6px !important;
-            }
-
-            .menu-seta {
-                font-size: 0.95rem;
-            }
-
-            .grade-menu-lobby {
-                grid-template-columns: 1fr !important;
-                gap: 5px !important;
-                padding: 6px !important;
-                max-height: 44svh;
-                overflow-y: auto !important;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .atalho-menu-lobby {
-                min-height: 40px !important;
-                grid-template-columns: 34px 1fr !important;
-                justify-items: start !important;
-                text-align: left !important;
-                gap: 7px !important;
-                padding: 5px 7px !important;
-                border-radius: 7px !important;
-            }
-
-            .atalho-menu-lobby img {
-                width: 32px !important;
-                height: 32px !important;
-                border-radius: 6px !important;
-            }
-
-            .atalho-menu-lobby span {
-                font-size: 0.62rem !important;
-                line-height: 1.05 !important;
-            }
-
-            .botao-voltar-inicio {
-                min-height: 34px !important;
-                font-size: 0.62rem !important;
-                padding: 4px 7px !important;
-            }
-        }
-
-        @media (max-width: 760px) and (orientation: portrait) {
-            body.pagina-formulario {
-                overflow-y: auto !important;
-            }
-
-            .container-lobby {
-                grid-template-columns: 1fr !important;
-                gap: 10px !important;
-                padding: 10px !important;
-            }
-
-            .personagem-palco {
-                order: 2 !important;
-                min-height: 360px !important;
-            }
-
-            .painel-personagem {
-                order: 1 !important;
-            }
-
-            .painel-comandos {
-                order: 3 !important;
-            }
-
-            .cabecalho-lobby h1 {
-                font-size: 1.7rem !important;
-            }
-
-            .botao-lobby,
-            .botao-menu-lobby,
-            .botao-registros {
-                min-height: 54px !important;
-            }
-        }
-
-        /* Lobby estilo HUD de jogo */
-        body.pagina-formulario {
-            min-height: 100svh;
-            background:
-                linear-gradient(90deg, rgba(2, 7, 9, 0.92) 0%, rgba(2, 7, 9, 0.38) 34%, rgba(2, 7, 9, 0.5) 68%, rgba(2, 7, 9, 0.94) 100%),
-                radial-gradient(circle at 50% 58%, rgba(247, 200, 75, 0.18), transparent 34%),
-                #030809;
-            overflow: hidden;
-        }
-
-        .video-fundo {
-            filter: brightness(0.5) saturate(1.18) contrast(1.06);
-        }
-
-        .container-lobby {
-            width: 100%;
-            min-height: 100svh;
-            grid-template-columns: minmax(230px, 0.78fr) minmax(360px, 1.52fr) minmax(280px, 0.9fr);
-            grid-template-rows: minmax(0, 1fr);
-            gap: clamp(8px, 1.2vw, 16px);
-            padding: clamp(10px, 1.5vw, 18px);
-            align-items: stretch;
-        }
-
-        .painel-lobby,
-        .personagem-palco {
-            min-height: 0;
-        }
-
-        .painel-personagem,
-        .painel-comandos,
-        .personagem-palco {
-            border-color: rgba(137, 228, 255, 0.32);
-            background:
-                linear-gradient(180deg, rgba(4, 16, 20, 0.82), rgba(2, 6, 8, 0.72)),
-                linear-gradient(90deg, rgba(255, 226, 138, 0.1), transparent 42%, rgba(54, 224, 255, 0.08));
-            box-shadow:
-                0 18px 38px rgba(0, 0, 0, 0.42),
-                inset 0 0 28px rgba(54, 224, 255, 0.07),
-                inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(4px);
-        }
-
-        .painel-personagem,
-        .painel-comandos {
-            padding: clamp(10px, 1.25vw, 15px);
-        }
-
-        .painel-personagem {
-            display: grid;
-            grid-template-rows: auto minmax(0, 1fr);
-            gap: 10px;
-            align-content: start;
-        }
-
-        .cabecalho-lobby {
-            display: grid;
-            gap: 8px;
-            min-width: 0;
-        }
-
-        .cabecalho-lobby h1 {
-            margin: 0;
-            color: #fff2a8;
-            font-family: "Segoe UI Black", "Arial Black", Impact, sans-serif;
-            font-size: clamp(1.55rem, 2.5vw, 2.45rem);
-            line-height: 0.95;
-            letter-spacing: 0;
-            text-transform: uppercase;
-            -webkit-text-stroke: 1px rgba(37, 11, 6, 0.75);
-        }
-
-        .cabecalho-lobby .subtitulo-lobby {
-            margin: 0;
-            color: #d9f7ff;
-            font-family: Arial, sans-serif;
-            font-size: clamp(0.78rem, 1vw, 0.92rem);
-            line-height: 1.2;
-            letter-spacing: 0.03em;
-        }
-
-        .status-online {
-            width: max-content;
-            max-width: 100%;
-            padding: 6px 9px;
-            border: 1px solid rgba(144, 255, 0, 0.34);
-            border-radius: 4px;
-            background: rgba(8, 20, 10, 0.62);
-            font-family: Arial, sans-serif;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-        }
-
-        .rpg-exp-lobby {
-            margin: 0;
-            padding: 8px;
-            border-color: rgba(54, 224, 255, 0.28);
-            background: rgba(1, 7, 9, 0.56);
-        }
-
-        .painel-proxima-acao {
-            align-content: start;
-            gap: 10px;
-            min-height: 0;
-            padding: 12px;
-            border-color: rgba(247, 200, 75, 0.34);
-            background:
-                linear-gradient(180deg, rgba(10, 28, 31, 0.7), rgba(3, 8, 10, 0.62)),
-                radial-gradient(circle at 18% 12%, rgba(255, 226, 138, 0.14), transparent 35%);
-        }
-
-        .painel-proxima-acao h2 {
-            font-family: "Segoe UI Black", "Arial Black", Impact, sans-serif;
-            font-size: clamp(1.05rem, 1.55vw, 1.32rem);
-            letter-spacing: 0;
-        }
-
-        .painel-proxima-acao p {
-            font-family: Arial, sans-serif;
-            font-size: 0.88rem;
-        }
-
-        .chip-rota {
-            border-radius: 4px;
-            font-family: Arial, sans-serif;
-            font-size: 0.66rem;
-        }
-
-        .acoes-rapidas-lobby {
-            margin-top: 2px;
-            gap: 8px;
-        }
-
-        .botao-acao-rapida {
-            min-height: 42px;
-            border-color: rgba(137, 228, 255, 0.42);
-            border-radius: 4px;
-            background: linear-gradient(180deg, rgba(16, 45, 54, 0.82), rgba(4, 12, 14, 0.82));
-            color: #e8fbff;
-            font-family: Arial, sans-serif;
-            font-size: 0.74rem;
-            letter-spacing: 0.04em;
-        }
-
-	        .personagem-palco {
-	            min-height: 0;
-	            padding: clamp(8px, 1.2vw, 16px);
-            background:
-                linear-gradient(180deg, rgba(2, 8, 11, 0.34), rgba(2, 6, 8, 0.74)),
-	                radial-gradient(ellipse at 50% 72%, rgba(247, 200, 75, 0.24), transparent 46%),
-	                linear-gradient(90deg, rgba(54, 224, 255, 0.1), transparent 22%, transparent 78%, rgba(255, 68, 68, 0.08));
-	        }
-
-        .personagem-palco::before {
-            inset: 10px;
-            border-color: rgba(137, 228, 255, 0.18);
-            background:
-                linear-gradient(90deg, transparent 49%, rgba(137, 228, 255, 0.11) 50%, transparent 51%),
-                linear-gradient(0deg, transparent 49%, rgba(137, 228, 255, 0.07) 50%, transparent 51%);
-        }
-
-        .personagem-palco::after {
-            inset: auto 12% 6% 12%;
-            height: 22%;
-            background: radial-gradient(ellipse at center, rgba(255, 219, 91, 0.4), rgba(54, 224, 255, 0.14) 42%, transparent 70%);
-        }
-
-        .palco-moldura {
-            width: 100%;
-            min-height: 0;
-            height: 100%;
-        }
-
-        .palco-identidade {
-            top: 14px;
-            width: min(76%, 360px);
-            padding: 8px 13px;
-            border-color: rgba(137, 228, 255, 0.36);
-            border-radius: 4px;
-            background: linear-gradient(90deg, rgba(2, 8, 10, 0.28), rgba(2, 8, 10, 0.74), rgba(2, 8, 10, 0.28));
-        }
-
-        .palco-identidade span {
-            font-family: Arial, sans-serif;
-            font-size: 0.62rem;
-            color: #89e4ff;
-        }
-
-        .palco-identidade strong {
-            font-family: "Segoe UI Black", "Arial Black", Impact, sans-serif;
-            font-size: clamp(1.2rem, 2.45vw, 2rem);
-            letter-spacing: 0;
-        }
-
-        .palco-placeholder {
-            width: min(68%, 330px);
-            max-height: calc(100svh - 120px);
-            border: 0;
-            background: radial-gradient(circle at 50% 78%, rgba(255, 226, 138, 0.22), transparent 44%);
-            box-shadow: none;
-        }
-
-        .palco-placeholder.tem-imagem {
-            width: min(74%, 380px);
-            max-height: calc(100svh - 104px);
-            background: radial-gradient(circle at 50% 78%, rgba(255, 226, 138, 0.24), transparent 45%);
-        }
-
-        .imagem-personagem {
-            filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 18px rgba(255, 226, 138, 0.16));
-        }
-
-        .painel-comandos {
-            display: grid;
-            grid-template-rows: minmax(0, 1fr) auto auto;
-            gap: 10px;
-            overflow: hidden;
-        }
-
-        .acoes-lobby {
-            min-height: 0;
-            gap: 9px;
-            overflow: hidden;
-        }
-
-        .painel-titulo {
-            color: #89e4ff;
-            font-family: Arial, sans-serif;
-            font-size: 0.72rem;
-            letter-spacing: 0.16em;
-        }
-
-        .grupo-comandos,
-        .menu-lobby-recolhivel {
-            gap: 8px;
-            min-height: 0;
-        }
-
-        .botao-lobby,
-        .botao-menu-lobby,
-        .botao-registros,
-        .atalho-menu-lobby {
-            font-family: Arial, sans-serif;
-            border-radius: 4px;
-        }
-
-        .botao-entrar-jogo {
-            min-height: 62px;
-            grid-template-columns: 54px 1fr;
-            border-color: rgba(255, 226, 75, 0.9);
-            background: linear-gradient(180deg, #ffe375 0%, #ffb22e 48%, #b94a0e 100%);
-            color: #241106;
-            text-shadow: 0 1px 0 rgba(255, 248, 202, 0.65);
-            box-shadow: 0 7px 0 rgba(92, 32, 6, 0.85), 0 0 26px rgba(255, 177, 46, 0.34);
-        }
-
-        .botao-entrar-jogo:hover {
-            background: linear-gradient(180deg, #fff3a8 0%, #ffc13f 50%, #c94f10 100%);
-            box-shadow: 0 8px 0 rgba(92, 32, 6, 0.85), 0 0 32px rgba(255, 211, 83, 0.5);
-        }
-
-        .botao-menu-lobby {
-            min-height: 50px;
-            grid-template-columns: 44px 1fr auto;
-            padding: 6px 10px;
-            border-color: rgba(137, 228, 255, 0.36);
-            background: linear-gradient(180deg, rgba(14, 43, 54, 0.78), rgba(4, 12, 15, 0.84));
-            color: #e8fbff;
-        }
-
-        .botao-menu-lobby:hover,
-        .menu-lobby-recolhivel.aberto .botao-menu-lobby {
-            border-color: rgba(255, 226, 138, 0.72);
-            background: linear-gradient(180deg, rgba(43, 56, 32, 0.82), rgba(4, 12, 15, 0.88));
-            box-shadow: 0 0 18px rgba(255, 226, 138, 0.22);
-        }
-
-        .botao-menu-lobby img,
-        .atalho-menu-lobby img {
-            width: 42px;
-            height: 42px;
-            border-radius: 4px;
-        }
-
-        .menu-seta {
-            display: none;
-        }
-
-        .grade-menu-lobby,
-        .menu-lobby-recolhivel.aberto .grade-menu-lobby {
-            display: grid;
-        }
-
-        .grade-menu-lobby {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 7px;
-            min-height: 0;
-            padding: 7px;
-            border-color: rgba(137, 228, 255, 0.18);
-            border-radius: 4px;
-            background: rgba(1, 7, 9, 0.46);
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        #grade-menu-lobby {
-            max-height: min(42vh, 360px);
-        }
-
-        #grade-menu-ajustes {
-            grid-template-columns: 1fr;
-            max-height: 190px;
-        }
-
-        .atalho-menu-lobby {
-            min-height: 68px;
-            grid-template-columns: 38px 1fr;
-            justify-items: start;
-            gap: 8px;
-            padding: 7px;
-            border-color: rgba(255, 226, 138, 0.24);
-            background: linear-gradient(90deg, rgba(255, 247, 223, 0.075), rgba(54, 224, 255, 0.055));
-            text-align: left;
-        }
-
-        .atalho-menu-lobby:hover {
-            background: linear-gradient(90deg, rgba(255, 226, 138, 0.16), rgba(54, 224, 255, 0.1));
-        }
-
-        .atalho-menu-lobby img {
-            width: 36px;
-            height: 36px;
-        }
-
-        .atalho-menu-lobby span {
-            color: #fff7df;
-            font-size: clamp(0.62rem, 0.76vw, 0.75rem);
-            line-height: 1.05;
-        }
-
-        .botao-registros {
-            min-height: 48px;
-            grid-template-columns: 40px 1fr;
-            padding: 6px 10px;
-            border-color: rgba(137, 228, 255, 0.34);
-            background: linear-gradient(180deg, rgba(12, 37, 45, 0.76), rgba(3, 9, 12, 0.8));
-            font-size: 0.78rem;
-        }
-
-        .botao-registros img {
-            width: 36px;
-            height: 36px;
-            border-radius: 4px;
-        }
-
-        .botao-voltar-inicio {
-            min-height: 38px;
-            border-color: rgba(255, 91, 91, 0.42);
-            background: rgba(72, 10, 12, 0.48);
-            font-size: 0.74rem;
-        }
-
-        @media (min-width: 1181px) {
-            .painel-comandos {
-                max-height: calc(100svh - 20px);
-            }
-        }
-
-        @media (max-width: 1180px) {
-            body.pagina-formulario {
-                overflow-y: auto;
-            }
-
-            .container-lobby {
-                min-height: 100svh;
-                grid-template-columns: minmax(220px, 0.82fr) minmax(310px, 1.45fr) minmax(235px, 0.9fr) !important;
-                width: 100%;
-                max-width: none;
-                margin: 0;
-                padding: 8px;
-                gap: 8px;
-            }
-
-            .cabecalho-lobby h1 {
-                font-size: clamp(1.25rem, 2vw, 1.7rem);
-            }
-
-            .painel-proxima-acao p,
-            .chips-rota {
-                display: none;
-            }
-
-            .botao-acao-rapida {
-                min-height: 36px;
-                font-size: 0.66rem;
-            }
-
-            #grade-menu-lobby {
-                max-height: 40vh;
-            }
-        }
-
-        @media (max-width: 920px) and (orientation: landscape) {
-            html,
-            body,
-            body.pagina-formulario {
-                width: 100%;
-                min-height: 100svh;
-                overflow: hidden !important;
-            }
-
-            .container-lobby {
-                height: 100svh;
-                min-height: 100svh;
-                grid-template-columns: minmax(155px, 0.72fr) minmax(238px, 1.5fr) minmax(168px, 0.86fr) !important;
-                gap: 5px !important;
-                padding: 5px !important;
-            }
-
-            .painel-personagem,
-            .painel-comandos,
-            .personagem-palco {
-                padding: 6px !important;
-                border-width: 1px;
-            }
-
-            .cabecalho-lobby h1,
-            .cabecalho-lobby .subtitulo-lobby,
-            .status-online,
-            .painel-titulo,
-            .painel-proxima-acao .info-label,
-            .painel-proxima-acao h2,
-            .painel-proxima-acao p,
-            .chips-rota {
-                display: none !important;
-            }
-
-            .rpg-exp-lobby {
-                padding: 6px;
-            }
-
-            .rpg-exp-chip,
-            .rpg-exp-lobby small {
-                font-size: 0.62rem;
-            }
-
-            .painel-proxima-acao {
-                padding: 7px !important;
-            }
-
-            .acoes-rapidas-lobby {
-                grid-template-columns: 1fr;
-                gap: 5px;
-            }
-
-            .botao-acao-rapida {
-                min-height: 30px;
-                font-size: 0.58rem;
-                padding: 0 4px;
-            }
-
-            .palco-identidade {
-                top: 6px !important;
-                padding: 5px 8px !important;
-            }
-
-            .palco-identidade span {
-                display: none;
-            }
-
-            .palco-identidade strong {
-                font-size: clamp(0.9rem, 2.4vw, 1.25rem);
-            }
-
-            .palco-placeholder,
-            .palco-placeholder.tem-imagem {
-                width: min(61%, 230px) !important;
-                max-height: calc(100svh - 56px);
-            }
-
-            .botao-entrar-jogo {
-                min-height: 42px !important;
-                grid-template-columns: 34px 1fr !important;
-                padding: 5px 8px !important;
-                font-size: 0.66rem !important;
-                box-shadow: 0 4px 0 rgba(92, 32, 6, 0.85), 0 0 18px rgba(255, 177, 46, 0.28);
-            }
-
-            .botao-entrar-jogo img,
-            .botao-menu-lobby img,
-            .botao-registros img,
-            .atalho-menu-lobby img {
-                width: 30px !important;
-                height: 30px !important;
-            }
-
-            .botao-menu-lobby,
-            .botao-registros {
-                min-height: 38px !important;
-                grid-template-columns: 32px 1fr !important;
-                padding: 4px 6px !important;
-                gap: 6px !important;
-                font-size: 0.6rem !important;
-            }
-
-            .grade-menu-lobby {
-                gap: 4px !important;
-                padding: 4px !important;
-            }
-
-            #grade-menu-lobby {
-                max-height: calc(100svh - 192px);
-            }
-
-            #grade-menu-ajustes {
-                max-height: 118px;
-            }
-
-            .atalho-menu-lobby {
-                min-height: 34px !important;
-                grid-template-columns: 30px 1fr !important;
-                padding: 3px 5px !important;
-                gap: 5px !important;
-            }
-
-            .atalho-menu-lobby span {
-                font-size: 0.54rem !important;
-            }
-
-            .botao-voltar-inicio {
-                min-height: 30px !important;
-                font-size: 0.56rem !important;
-            }
-        }
-
-        @media (max-width: 760px) and (orientation: portrait) {
-            body.pagina-formulario {
-                overflow-y: auto !important;
-            }
-
-            .container-lobby {
-                grid-template-columns: 1fr !important;
-                grid-template-rows: auto auto auto;
-                width: min(100%, 520px);
-                min-height: auto;
-                margin: 0 auto;
-                padding: 10px !important;
-                gap: 10px !important;
-            }
-
-            .painel-personagem {
-                order: 1 !important;
-            }
-
-            .personagem-palco {
-                order: 2 !important;
-                min-height: min(58svh, 430px) !important;
-            }
-
-            .painel-comandos {
-                order: 3 !important;
-                overflow: visible;
-            }
-
-            .cabecalho-lobby {
-                text-align: left !important;
-            }
-
-            .cabecalho-lobby h1 {
-                font-size: clamp(1.55rem, 8vw, 2rem) !important;
-            }
-
-            .painel-proxima-acao p,
-            .chips-rota {
-                display: none;
-            }
-
-            .acoes-rapidas-lobby,
-            .grade-menu-lobby {
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            }
-
-            #grade-menu-lobby,
-            #grade-menu-ajustes {
-                max-height: none;
-            }
-
-            #grade-menu-ajustes {
-                grid-template-columns: 1fr !important;
-            }
-
-            .atalho-menu-lobby {
-                min-height: 62px !important;
-                grid-template-columns: 34px 1fr !important;
-            }
-
-            .atalho-menu-lobby span {
-                font-size: 0.62rem !important;
-            }
-
-            .palco-placeholder,
-            .palco-placeholder.tem-imagem {
-                width: min(72%, 300px) !important;
-                max-height: 370px;
-            }
-
-            .botao-entrar-jogo {
-                min-height: 58px !important;
-            }
-        }
-
-        @media (max-width: 430px) and (orientation: portrait) {
-            .container-lobby {
-                padding: 8px !important;
-            }
-
-            .painel-personagem,
-            .painel-comandos,
-            .personagem-palco {
-                padding: 8px !important;
-            }
-
-            .acoes-rapidas-lobby,
-            .grade-menu-lobby {
-                gap: 6px !important;
-            }
-
-            .atalho-menu-lobby {
-                min-height: 58px !important;
-                padding: 6px !important;
-            }
-
-            .atalho-menu-lobby img {
-                width: 30px !important;
-                height: 30px !important;
-            }
-        }
-
-        /* Ajustes finais de encaixe do HUD */
-	        @media (min-width: 921px) {
-            html,
-            body,
-            body.pagina-formulario {
-                height: 100%;
-                overflow: hidden !important;
-            }
-
-            .container-lobby {
-                height: 100svh;
-                min-height: 100svh;
-                box-sizing: border-box;
-                grid-template-columns: minmax(250px, 0.8fr) minmax(360px, 1.35fr) minmax(340px, 0.95fr);
-            }
-
-            .painel-personagem {
-                overflow: hidden;
-            }
-
-            .painel-proxima-acao {
-                overflow: hidden;
-            }
-
-            .painel-proxima-acao p,
-            .painel-proxima-acao .chips-rota {
-                display: none !important;
-            }
-
-            .painel-proxima-acao h2 {
-                font-size: clamp(1rem, 1.35vw, 1.18rem);
-            }
-
-            .botao-acao-rapida {
-                min-height: 38px;
-            }
-
-            .personagem-palco {
-                min-height: 0;
-            }
-
-	            .painel-comandos {
-	                max-height: calc(100svh - 20px);
-	            }
-
-	            .acoes-lobby {
-	                align-content: start;
-	                grid-auto-rows: max-content;
-	            }
-
-	            .menu-lobby-recolhivel {
-	                align-self: start;
-	            }
-
-	            .menu-lobby-recolhivel.recolhido .botao-menu-lobby {
-	                min-height: 46px !important;
-	                height: 46px;
-	                grid-template-columns: 34px 1fr 18px !important;
-	                padding: 6px 10px !important;
-	                gap: 8px !important;
-	                border-color: rgba(137, 228, 255, 0.34);
-	                background: linear-gradient(90deg, rgba(9, 27, 34, 0.86), rgba(3, 9, 12, 0.84));
-	                box-shadow: none;
-	                transform: none;
-	            }
-
-	            .menu-lobby-recolhivel.recolhido .botao-menu-lobby img {
-	                width: 32px !important;
-	                height: 32px !important;
-	            }
-
-	            .menu-lobby-recolhivel.recolhido .botao-menu-lobby span:not(.menu-seta) {
-	                font-size: 0.72rem;
-	                justify-self: start;
-	            }
-
-	            .menu-lobby-recolhivel.recolhido .menu-seta {
-	                display: block;
-	                font-size: 0.8rem;
-	                transform: rotate(0deg);
-	                opacity: 0.78;
-	            }
-
-	            #grade-menu-ajustes {
-	                grid-template-columns: repeat(3, minmax(0, 1fr));
-                max-height: none;
-            }
-
-            #grade-menu-lobby {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                max-height: none;
-            }
-
-            .atalho-menu-lobby {
-                min-height: 58px;
-                grid-template-columns: 32px 1fr;
-                gap: 6px;
-                padding: 6px;
-            }
-
-            .atalho-menu-lobby img {
-                width: 30px;
-                height: 30px;
-            }
-
-            .atalho-menu-lobby span {
-                font-size: 0.58rem;
-            }
-        }
-
-        @media (max-width: 760px) and (orientation: portrait) {
-            html,
-            body {
-                width: 100%;
-                overflow-x: hidden !important;
-            }
-
-            .container-lobby,
-            .container-lobby * {
-                max-width: 100%;
-                min-width: 0 !important;
-            }
-
-            .container-lobby {
-                box-sizing: border-box;
-                inline-size: min(100%, 370px) !important;
-                width: min(100%, 370px) !important;
-                max-width: 370px !important;
-                margin-inline: auto !important;
-                overflow: hidden;
-                transform: scale(0.92);
-                transform-origin: top center;
-            }
-
-            .painel-personagem,
-            .painel-comandos,
-            .personagem-palco {
-                width: 100%;
-                min-width: 0;
-            }
-
-            .cabecalho-lobby {
-                overflow: hidden;
-            }
-
-            .cabecalho-lobby h1 {
-                max-width: 100%;
-                font-size: clamp(1.35rem, 7vw, 1.75rem) !important;
-                line-height: 1;
-                overflow-wrap: anywhere;
-                text-align: center;
-            }
-
-            .cabecalho-lobby .subtitulo-lobby {
-                text-align: center;
-            }
-
-            .cabecalho-lobby > :nth-child(3) {
-                display: none !important;
-            }
-
-            .battle-hud-lobby {
-                display: grid !important;
-                grid-template-columns: 1fr !important;
-                grid-template-areas: "perfil" "berris" "xp" !important;
-                width: 100% !important;
-            }
-
-            .battle-hud-lobby > * {
-                grid-column: auto !important;
-            }
-
-            .rpg-exp-lobby,
-            .rpg-exp-lobby > div {
-                grid-template-columns: 1fr !important;
-                width: 100% !important;
-                overflow: hidden !important;
-            }
-
-            .rpg-exp-lobby {
-                display: none !important;
-            }
-
-            .rpg-exp-lobby > div:first-child > :nth-child(2) {
-                display: none !important;
-            }
-
-            .battle-perfil,
-            .battle-berris,
-            .battle-xp {
-                min-width: 0 !important;
-                width: 100% !important;
-            }
-
-            .painel-proxima-acao {
-                overflow: hidden;
-            }
-
-            .painel-proxima-acao .chips-rota {
-                display: none !important;
-            }
-
-            .acoes-rapidas-lobby,
-            .grade-menu-lobby {
-                grid-template-columns: 1fr !important;
-            }
-
-            .botao-acao-rapida {
-                width: 100% !important;
-            }
-
-            .chip-rota {
-                white-space: normal;
-            }
-
-            .palco-identidade {
-                width: min(86%, 320px);
-            }
-        }
     </style>
-    <link rel="stylesheet" href="lobby.css">
+    <link rel="preload" href="assets/img/porto/enseada.webp" as="image">
+    <link rel="stylesheet" href="lobby.css?v=porto1">
 </head>
 <body class="pagina-formulario" id="porto">
     <audio id="musica-fundo" loop preload="auto">
@@ -3447,203 +1346,129 @@
     </audio>
 
 
-    <div class="orientacao-celular" aria-hidden="true">
-        <div class="orientacao-card">
-            <div class="orientacao-icone">↻</div>
-            <strong>Vire o celular</strong>
-            <span>O lobby fica melhor na horizontal, como tela de jogo.</span>
-            <button class="botao-orientacao" id="botao-orientacao" type="button">Ativar horizontal</button>
+    <main id="cais" class="container-lobby" aria-label="Porto de aventura">
+        <div class="paisagem" aria-hidden="true">
+            <div class="baia">
+                <div class="raios"></div>
+                <canvas id="brisa"></canvas>
+            </div>
         </div>
-    </div>
+        <div id="palco-personagem">
+            <img class="capitao" src="assets/img/porto/capitao.webp" alt="" fetchpriority="high">
+            <img id="imagem-personagem" alt="Retrato do personagem">
+            <div class="assinatura"><b id="nome-retrato"></b><span id="faccao-retrato"></span></div>
+        </div>
+        <div class="vinheta" aria-hidden="true"></div>
 
-    <main class="container-lobby">
-        <section class="painel-lobby painel-personagem">
-            <div class="cabecalho-lobby">
-                <h1>Diário de bordo</h1>
-                <p class="subtitulo-lobby" id="mensagem-organizacao-lobby">Sua jornada como pirata está prestes a começar</p>
-                <div class="rpg-exp-lobby" id="exp-lobby"></div>
-                <div class="status-online">
-                    <div class="ponto-online"></div>
-                    Pronto para a aventura
-                </div>
-            </div>
-
-            <div class="painel-proxima-acao" id="painel-proxima-acao">
-                <span class="info-label">Central de aventura</span>
-                <h2>Atalhos</h2>
-                <p>Abra o mapa dos mares, revise sua ficha completa no perfil ou pegue uma missão para ganhar EXP e berris.</p>
-                <div class="chips-rota">
-                    <span class="chip-rota">4 Blues livres</span>
-                    <span class="chip-rota">Rotas bloqueadas por campanha</span>
-                    <span class="chip-rota">Viagem salva</span>
-                </div>
-                <div class="acoes-rapidas-lobby">
-                    <button class="botao-acao-rapida" type="button" data-menu-acao="aventura">Mapa</button>
-                    <button class="botao-acao-rapida" type="button" data-menu-acao="perfil">Perfil</button>
-                    <button class="botao-acao-rapida" type="button" data-menu-acao="missoes">Missões</button>
-                    <button class="botao-acao-rapida" type="button" data-menu-acao="biblioteca">Biblioteca</button>
-                </div>
-            </div>
-
-            <div class="status-personagem oculto-lobby" id="status-personagem" aria-hidden="true">
-                <div class="info-linha">
-                    <span class="info-label">Nome</span>
-                    <span class="info-valor" id="nome-pers">---</span>
-                </div>
-                <div class="info-linha">
-                    <span class="info-label">Família</span>
-                    <span class="info-valor" id="familia-pers">---</span>
-                </div>
-                <div class="info-linha">
-                    <span class="info-label">Raça</span>
-                    <span class="info-valor" id="raca-pers">---</span>
-                </div>
-                <div class="info-linha">
-                    <span class="info-label">Estilo de Luta</span>
-                    <span class="info-valor" id="estilo-pers">---</span>
-                </div>
-                <div class="info-linha">
-                    <span class="info-label">Profissão</span>
-                    <span class="info-valor" id="profissao-pers">---</span>
-                </div>
-                <div class="info-linha">
-                    <span class="info-label">Classe</span>
-                    <span class="info-valor" id="classe-pers">---</span>
-                </div>
-                <div class="info-linha">
-                    <span class="info-label">Organização</span>
-                    <span class="info-valor" id="organizacao-pers">---</span>
-                </div>
-                <div class="info-linha">
-                    <span class="info-label">Aparência</span>
-                    <span class="info-valor" id="aparencia-pers">---</span>
-                </div>
-            </div>
-        </section>
-
-	        <section class="personagem-palco" aria-label="Prévia do personagem">
-	            <div class="palco-identidade">
-	                <span>Personagem</span>
-	                <strong id="nome-palco">Em breve</strong>
-	            </div>
-	            <div class="palco-moldura">
-	                <div class="palco-sombra"></div>
-	                <div class="palco-placeholder" id="palco-personagem">
-                    <img class="imagem-personagem" id="imagem-personagem" alt="Imagem do personagem">
-                    <button type="button" id="editar-retrato">+ Adicionar retrato</button>
-                    
-                </div>
-            </div>
-        </section>
-
-        <section class="painel-lobby painel-comandos">
-            <div class="acoes-lobby">
-                <h2 class="painel-titulo">Navegação</h2>
-                <div class="grupo-comandos">
-                    <button class="botao-lobby botao-entrar-jogo" id="botao-iniciar" type="button" data-menu-acao="aventura">
-                        <img src="assets/img/botao-entrar-aventura.jpeg" alt="">
-                        <span>Entrar na Aventura</span>
-                    </button>
-                </div>
-
-	                <div class="menu-lobby-recolhivel recolhido" id="menu-ajustes-recolhivel">
-                    <button class="botao-menu-lobby" id="botao-menu-ajustes" type="button" aria-expanded="false">
-                        <img src="assets/img/menu-game/ajustes.webp" alt="">
-                        <span>Ajustes</span>
-                        <span class="menu-seta">▾</span>
-                    </button>
-
-                    <div class="grade-menu-lobby" id="grade-menu-ajustes">
-                        <button class="atalho-menu-lobby" id="botao-atualiza-org-lobby" type="button">
-                            <img src="assets/img/menu-game/organizacao.webp" alt="">
-                            <span>Atualizar Organização</span>
-                        </button>
-                        <button class="atalho-menu-lobby" id="botao-aparencia-lobby" type="button">
-                            <img src="assets/img/menu-game/aparencia.webp" alt="">
-                            <span>Atualizar Aparência</span>
-                        </button>
-                        <button class="atalho-menu-lobby" id="botao-imagem-personagem" type="button">
-                            <img src="assets/img/menu-imagem-personagem.jpeg" alt="">
-                            <span>Enviar Aparência</span>
-                        </button>
-                    </div>
-                </div>
-                <input class="input-imagem-personagem" id="input-imagem-personagem" type="file" accept="image/*">
-
-	                <div class="menu-lobby-recolhivel recolhido" id="menu-lobby-recolhivel">
-                    <button class="botao-menu-lobby" id="botao-menu-lobby" type="button" aria-expanded="false">
-                        <img src="assets/img/menu-lobby.jpeg" alt="">
-                        <span>Menu</span>
-                        <span class="menu-seta">▾</span>
-                    </button>
-
-                    <div class="grade-menu-lobby" id="grade-menu-lobby">
-                        <a class="atalho-menu-lobby" id="botao-atributos" href="atributos.html">
-                            <img src="assets/img/menu-game/atributos.webp" alt="">
-                            <span>Atributos</span>
-                        </a>
-                        <a class="atalho-menu-lobby" id="botao-inventario" href="inventario.html">
-                            <img src="assets/img/menu-game/inventario.webp" alt="">
-                            <span>Inventário</span>
-                        </a>
-                        <button class="atalho-menu-lobby" data-menu-acao="lojas" type="button">
-                            <img src="assets/img/menu-game/lojas.webp" alt="">
-                            <span>Lojas</span>
-                        </button>
-                        <button class="atalho-menu-lobby" data-menu-acao="eventos" type="button">
-                            <img src="assets/img/menu-game/eventos.webp" alt="">
-                            <span>Eventos</span>
-                        </button>
-                        <button class="atalho-menu-lobby" data-menu-acao="missoes" type="button">
-                            <img src="assets/img/menu-game/missoes.webp" alt="">
-                            <span>Missões de Organização</span>
-                        </button>
-                        <button class="atalho-menu-lobby" data-menu-acao="treinos" type="button">
-                            <img src="assets/img/menu-game/treinos.webp" alt="">
-                            <span>Treinos</span>
-                        </button>
-                        <button class="atalho-menu-lobby" data-menu-acao="habilidades" type="button">
-                            <img src="assets/img/menu-game/habilidades.webp" alt="">
-                            <span>Árvore de Habilidades</span>
-                        </button>
-                        <button class="atalho-menu-lobby" data-menu-acao="biblioteca" type="button">
-                            <img src="assets/img/menu-game/inventario.webp" alt="">
-                            <span>Biblioteca de Itens</span>
-                        </button>
-                        <button class="atalho-menu-lobby" data-menu-acao="amigos" type="button">
-                            <img src="assets/img/menu-game/amigos.webp" alt="">
-                            <span>Adicionar Amigos</span>
-                        </button>
-                        <button class="atalho-menu-lobby" data-menu-acao="grupo" id="botao-grupo-social" type="button">
-                            <img src="assets/img/menu-game/organizacao.webp" alt="">
-                            <span>Bando</span>
-                        </button>
-                        <button class="atalho-menu-lobby" data-menu-acao="viagem" type="button">
-                            <img src="assets/img/menu-game/viagem.webp" alt="">
-                            <span>Viagem</span>
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-
-            <button class="botao-registros" id="botao-registros" type="button">
-                <img src="assets/img/botao-registros.jpeg" alt="">
-                <span>Registros</span>
+        <header class="barra-porto" id="battle-hud-lobby">
+            <button class="identidade" data-menu-acao="perfil" title="Abrir perfil">
+                <span class="retrato"><span id="battle-avatar"></span><b id="battle-nivel">Nv. 1</b></span>
+                <span class="patente">
+                    <strong id="battle-nome">Perfil</strong>
+                    <span class="barra-exp"><i id="battle-xp-barra"></i></span>
+                    <span class="pontos">EXP <span id="battle-xp-texto"></span></span>
+                </span>
             </button>
+            <nav class="servicos" aria-label="Conta e comunicação">
+                <button class="saldo" data-menu-acao="lojas" title="Berris • Abrir loja">
+                    <i aria-hidden="true">B</i><span id="battle-berris">0</span><b aria-hidden="true">+</b>
+                </button>
+                <button class="medalhao amigos" data-menu-acao="amigos" aria-label="Amigos" title="Amigos">
+                    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M1 21v-2a8 6 0 0 1 16 0v2zM15 5a3.5 3.5 0 1 1 0 6 6 6 0 0 0 0-6M16 13q7 0 7 6v1h-4q0-5-3-7"/></svg>
+                </button>
+                <button class="medalhao" id="correio" data-menu-acao="correio" aria-label="Correio" title="Correio">
+                    <svg viewBox="0 0 24 24"><path d="M2 5h20L12 13zM1 7l11 9L23 7v11q0 2-2 2H3q-2 0-2-2z"/></svg>
+                </button>
+                <button class="medalhao" data-janela="preferencias" title="Configurações" aria-label="Configurações">
+                    <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1h4l.8 3 2 .9 2.7-1.4 2.4 3-1.8 2.6.6 2.1 2.3 1.5-.8 3.7-3 .3-1.4 1.7.2 3-3.6 1.6-2-2h-1.9l-2.1 2L5 21.4l.3-3-1.4-1.7-2.6-.3-.8-3.7L3 11.2l.6-2.1-1.7-2.6 2.5-3 2.7 1.4 2-.9ZM12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8"/></svg>
+                </button>
+                <button class="medalhao" data-janela="rotas" aria-label="Menu" title="Menu">
+                    <svg viewBox="0 0 24 24"><path d="M2 4h20v3H2zm0 6.5h20v3H2zM2 17h20v3H2z"/></svg>
+                </button>
+            </nav>
+        </header>
 
-            <div class="grupo-comandos">
-                <button class="botao-lobby botao-voltar-inicio" id="botao-sair-lobby" type="button">← Voltar ao Início</button>
-            </div>
-	        </section>
-	    </main>
+        <nav class="bandeiras" aria-label="Progresso">
+            <button data-menu-acao="missoes"><i class="arte pergaminho"></i>Missões</button>
+            <button id="bau-beta"><i class="arte bau"></i>Prêmios</button>
+            <button data-janela="diario"><i class="arte mapa"></i>Passe</button>
+        </nav>
+        <button class="trocar medalhao" data-janela="visual" aria-label="Personalizar personagem" title="Personalizar personagem">
+            <svg viewBox="0 0 24 24"><path d="M8 2q4 7 8 0l7 4-2.5 5-3.5-1.5V22H7V9.5L3.5 11 1 6z"/></svg>
+        </button>
+        <button class="destaque" data-menu-acao="eventos">
+            <span>Evento</span><strong>Tempestade<br>nos Blues</strong>
+            <svg viewBox="0 0 20 26"><path d="M2 0h7l10 13L9 26H2l10-13z"/></svg>
+        </button>
+        <a class="cartografia" href="aventura.html">
+            <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 23S3 14 3 10a9 9 0 0 1 18 0c0 4-9 13-9 13m0-17a4 4 0 1 0 0 8 4 4 0 1 0 0-8"/></svg>
+            Mapa dos mares <b>›</b>
+        </a>
+        <footer class="conves">
+            <nav aria-label="Ações do personagem">
+                <button id="botao-inventario"><i class="arte mochila"></i>Inventário</button>
+                <button data-menu-acao="batalha"><i class="arte espadas"></i>Batalha</button>
+                <button data-menu-acao="habilidades"><i class="arte livro"></i>Habilidades</button>
+                <button data-menu-acao="grupo" id="botao-grupo-social"><i class="arte leme"></i><span>Bando</span></button>
+                <button data-menu-acao="lojas"><i class="arte feira"></i>Loja</button>
+            </nav>
+            <button id="botao-iniciar" data-menu-acao="aventura">
+                <i class="arte bussola"></i><span>Aventura</span>
+                <svg viewBox="0 0 40 36"><path opacity=".55" d="M0 0h10l12 18-12 18H0l12-18z"/><path d="M17 0h10l12 18-12 18H17l12-18z"/></svg>
+            </button>
+        </footer>
+        <a class="entrar-porto" href="index.html">Entrar no jogo</a>
+    </main>
 
-	    <div class="lobby-scroll-dock" aria-label="Rolagem do lobby">
-	        <button id="lobby-scroll-up" type="button" title="Subir">↑</button>
-	        <button id="lobby-scroll-down" type="button" title="Descer">↓</button>
-	    </div>
+    <dialog id="rotas" aria-label="Menu">
+        <header>Menu<button data-fechar aria-label="Fechar">×</button></header>
+        <div class="atalhos">
+            <button data-menu-acao="perfil">Perfil</button>
+            <button id="botao-atributos">Atributos</button>
+            <button data-menu-acao="treinos">Treinos</button>
+            <button data-menu-acao="amigos">Amigos</button>
+            <button data-menu-acao="biblioteca">Biblioteca de itens</button>
+            <button data-menu-acao="conquistas">Conquistas</button>
+            <button data-menu-acao="notificacoes">Notificações</button>
+            <button data-menu-acao="eventos">Eventos</button>
+            <button data-menu-acao="beta">Prêmios beta</button>
+            <button id="botao-registros">Registros</button>
+            <button data-janela="visual">Personagem</button>
+            <button data-janela="preferencias">Configurações</button>
+        </div>
+        <button id="botao-sair-lobby">Voltar ao início</button>
+    </dialog>
+    <dialog id="visual" aria-label="Personagem">
+        <header>Personagem<button data-fechar aria-label="Fechar">×</button></header>
+        <div class="ficha">
+            <strong id="nome-palco"></strong>
+            <p id="mensagem-organizacao-lobby"></p>
+            <p>Aparência atual <b id="aparencia-pers"></b></p>
+        </div>
+        <div class="atalhos">
+            <button id="botao-imagem-personagem"><span>Enviar retrato</span></button>
+            <button id="botao-aparencia-lobby">Editar aparência</button>
+            <button id="botao-atualiza-org-lobby">Organização</button>
+            <button data-menu-acao="perfil">Ver perfil</button>
+        </div>
+        <label id="alternar-retrato" hidden>Mostrar meu retrato no porto <input type="checkbox" id="usar-retrato" checked></label>
+    </dialog>
+    <input id="input-imagem-personagem" type="file" accept="image/*" hidden>
+    <dialog id="diario" aria-label="Diário de bordo">
+        <header>Diário de bordo<button data-fechar aria-label="Fechar">×</button></header>
+        <div id="painel-proxima-acao"></div>
+    </dialog>
+    <dialog id="preferencias" aria-label="Configurações">
+        <header>Configurações<button data-fechar aria-label="Fechar">×</button></header>
+        <label>Música <input type="range" id="volume-musica" min="0" max="100"></label>
+        <label>Efeitos sonoros <input type="range" id="sons-porto" min="0" max="100"></label>
+        <label>Movimento no porto <input type="checkbox" id="movimento"></label>
+        <div class="atalhos">
+            <button id="tela-cheia">Tela cheia</button>
+            <button id="mais-sistema">Sistema</button>
+        </div>
+    </dialog>
 
-	    <!-- ==================== MODAIS ====================-->
     <div class="modal-overlay" id="modal-registros">
         <div class="modal-conteudo">
             <div class="modal-cabecalho">
@@ -3855,7 +1680,7 @@
 
     <script src="supabase-config.js"></script>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=porto1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         function carregarPersonagemLobby() {
@@ -3875,12 +1700,6 @@
         }
 
         // Elementos de texto
-        const nomePers = document.getElementById("nome-pers");
-        const familiaPers = document.getElementById("familia-pers");
-        const racaPers = document.getElementById("raca-pers");
-        const estiloPers = document.getElementById("estilo-pers");
-        const profissaoPers = document.getElementById("profissao-pers");
-        const classePers = document.getElementById("classe-pers");
         const aparenciaPers = document.getElementById("aparencia-pers");
         const dataCriacao = document.getElementById("data-criacao");
         const descricaoClasseLobby = document.getElementById("descricao-classe-lobby");
@@ -3889,7 +1708,6 @@
         const palcoPersonagem = document.getElementById("palco-personagem");
         const imagemPersonagem = document.getElementById("imagem-personagem");
         const mensagemOrganizacaoLobby = document.getElementById("mensagem-organizacao-lobby");
-        const expLobby = document.getElementById("exp-lobby");
         const botaoGrupoSocial = document.getElementById("botao-grupo-social");
 
         // Botões
@@ -3901,12 +1719,6 @@
         const botaoImagemPersonagem = document.getElementById("botao-imagem-personagem");
         const inputImagemPersonagem = document.getElementById("input-imagem-personagem");
         const botaoRegistros = document.getElementById("botao-registros");
-        const botaoOrientacao = document.getElementById("botao-orientacao");
-        const menuLobbyRecolhivel = document.getElementById("menu-lobby-recolhivel");
-        const botaoMenuLobby = document.getElementById("botao-menu-lobby");
-        const menuAjustesRecolhivel = document.getElementById("menu-ajustes-recolhivel");
-        const botaoMenuAjustes = document.getElementById("botao-menu-ajustes");
-
         // Modais
         const modalInventario = document.getElementById("modal-inventario");
         const modalAtributos = document.getElementById("modal-atributos");
@@ -3972,6 +1784,7 @@
         }
 
         function atualizarMensagemOrganizacao(organizacao) {
+            document.getElementById("faccao-retrato").textContent = organizacao === "---" ? "" : organizacao;
             mensagemOrganizacaoLobby.textContent = mensagensPorOrganizacao[organizacao] || "Sua jornada nesse mar está prestes a começar.";
         }
 
@@ -4422,6 +2235,7 @@
 
         function atualizarAparenciaLobby() {
             aparenciaPers.textContent = textoAparencia();
+            document.querySelector(".trocar").classList.toggle("pendente", !personagem?.aparencia);
 
             if (!personagem?.aparencia) {
                 statusAparencia.textContent = "Registre a aparência inicial do personagem.";
@@ -4489,17 +2303,30 @@
             fecharModal("modal-aparencia-lobby");
         }
 
+        const usarRetrato = document.getElementById("usar-retrato");
+        const chaveRetrato = "porto_retrato_" + personagem?.nome;
+        usarRetrato.checked = localStorage.getItem(chaveRetrato) !== "nao";
+        usarRetrato.addEventListener("change", () => {
+            localStorage.setItem(chaveRetrato, usarRetrato.checked ? "sim" : "nao");
+            atualizarImagemPersonagem();
+        });
+
         function atualizarImagemPersonagem() {
             const imagem = personagem?.imagemPersonagem || "";
-            if (!imagem) {
-                imagemPersonagem.removeAttribute("src");
-                palcoPersonagem.classList.remove("tem-imagem");
-                return;
+            document.getElementById("alternar-retrato").hidden = !imagem;
+            if (imagem) {
+                imagemPersonagem.src = imagem;
+                const avatar = new Image();
+                avatar.src = imagem;
+                avatar.alt = "";
+                document.getElementById("battle-avatar").replaceChildren(avatar);
             }
-
-            imagemPersonagem.src = imagem;
-            palcoPersonagem.classList.add("tem-imagem");
+            palcoPersonagem.classList.toggle("tem-imagem", !!imagem && usarRetrato.checked);
         }
+        imagemPersonagem.addEventListener("error", () => {
+            palcoPersonagem.classList.remove("tem-imagem");
+            document.getElementById("battle-avatar").replaceChildren();
+        });
 
         function redimensionarImagemParaPersonagem(arquivo) {
             return new Promise((resolve, reject) => {
@@ -4542,52 +2369,21 @@
                 personagem.imagemPersonagemAtualizadaEm = new Date().toISOString();
                 await BancoPersonagens.salvarPersonagem(personagem);
                 localStorage.setItem("ultimoPersonagem", JSON.stringify(personagem));
+                usarRetrato.checked = true;
+                localStorage.setItem(chaveRetrato, "sim");
                 atualizarImagemPersonagem();
             } catch (erro) {
                 alert(erro.message || "Não foi possível salvar a imagem.");
             } finally {
                 botaoImagemPersonagem.disabled = false;
-                botaoImagemPersonagem.querySelector("span").textContent = "Enviar Aparência";
+                botaoImagemPersonagem.querySelector("span").textContent = "Enviar retrato";
                 inputImagemPersonagem.value = "";
             }
         }
 
-	        function alternarMenuRecolhivel(menu, botao) {
-	            const abriu = !menu.classList.contains("aberto");
-	            menu.classList.toggle("aberto", abriu);
-	            menu.classList.toggle("recolhido", !abriu);
-	            botao.setAttribute("aria-expanded", String(abriu));
-	        }
-
-	        function rolarLobby(direcao) {
-	            const alvo = document.querySelector(".container-lobby");
-	            if (!alvo) return;
-	            alvo.scrollBy({ top: direcao * Math.max(260, window.innerHeight * 0.58), behavior: "smooth" });
-	        }
-
-        function precisaModoHorizontal() {
-            return window.matchMedia("(max-width: 900px)").matches && window.matchMedia("(orientation: portrait)").matches;
-        }
-
-        async function ativarModoHorizontal(pedirTelaCheia = false) {
-            if (!precisaModoHorizontal() || !screen.orientation?.lock) return;
-
-            try {
-                if (pedirTelaCheia && !document.fullscreenElement && document.documentElement.requestFullscreen) {
-                    await document.documentElement.requestFullscreen();
-                }
-                await screen.orientation.lock("landscape");
-            } catch (erro) {
-                console.info("O navegador bloqueou a troca automática para horizontal.", erro);
-            }
-        }
-
-        ativarModoHorizontal(false);
-        window.addEventListener("pointerdown", () => ativarModoHorizontal(true), { once: true });
-
         // ==================== INICIALIZAÇÃO ====================
         if (!personagem) {
-            nomePers.textContent = "Nenhum personagem encontrado";
+            document.body.classList.add("visitante");
             nomePalco.textContent = "Sem personagem";
             atualizarMensagemOrganizacao("---");
             botaoIniciar.disabled = true;
@@ -4596,18 +2392,10 @@
             botaoAparenciaLobby.disabled = true;
             botaoImagemPersonagem.disabled = true;
         } else {
-            nomePers.textContent = personagem.nome || "---";
             nomePalco.textContent = personagem.nome || "Personagem";
-            familiaPers.textContent = personagem.familia || "---";
-            racaPers.textContent = personagem.raca || "---";
-            estiloPers.textContent = personagem.estiloLuta || "---";
-            profissaoPers.textContent = personagem.profissao || "---";
-            classePers.textContent = personagem.classe || "---";
-            // Organização (pode vir de "organizacao")
+            document.getElementById("nome-retrato").textContent = nomePalco.textContent;
             const org = obterOrganizacaoPersonagem(personagem);
-            document.getElementById("organizacao-pers").textContent = org;
             atualizarMensagemOrganizacao(org);
-            RpgSistemas.aplicarBarraExp(expLobby, personagem);
             if (botaoGrupoSocial) {
                 const textoGrupo = botaoGrupoSocial.querySelector("span");
                 const orgNormalizada = RpgSistemas.normalizar(org);
@@ -4622,92 +2410,17 @@
             descricaoProfissaoLobby.textContent = personagem.descricaoProfissao || "Aguardando dados...";
             atualizarAparenciaLobby();
             atualizarImagemPersonagem();
-            if (!personagem.aparencia) {
-                setTimeout(abrirModalAparencia, 400);
-            }
         }
-
-        botaoIniciar.addEventListener("click", () => {
-            window.location.href = "aventura.html";
-        });
-
-        botaoInventario.addEventListener("click", () => {
-            window.location.href = "inventario.html";
-        });
-
-        botaoAtributos.addEventListener("click", () => {
-            window.location.href = "atributos.html";
-        });
 
         botaoAparenciaLobby.addEventListener("click", abrirModalAparencia);
         botaoSalvarAparencia.addEventListener("click", salvarAparenciaLobby);
         botaoCancelarAparencia.addEventListener("click", () => fecharModal("modal-aparencia-lobby"));
-        const editarRetrato = document.getElementById("editar-retrato");
-        editarRetrato.disabled = !personagem;
-        editarRetrato.addEventListener("click", () => botaoImagemPersonagem.click());
         botaoImagemPersonagem.addEventListener("click", () => inputImagemPersonagem.click());
         inputImagemPersonagem.addEventListener("change", () => {
             const arquivo = inputImagemPersonagem.files?.[0];
             if (arquivo) salvarImagemPersonagem(arquivo);
         });
-	        botaoRegistros.addEventListener("click", () => abrirModal("modal-registros"));
-	        botaoOrientacao.addEventListener("click", () => ativarModoHorizontal(true));
-	        document.getElementById("lobby-scroll-up").addEventListener("click", () => rolarLobby(-1));
-	        document.getElementById("lobby-scroll-down").addEventListener("click", () => rolarLobby(1));
-
-        botaoMenuAjustes.addEventListener("click", () => alternarMenuRecolhivel(menuAjustesRecolhivel, botaoMenuAjustes));
-        botaoMenuLobby.addEventListener("click", () => alternarMenuRecolhivel(menuLobbyRecolhivel, botaoMenuLobby));
-
-        document.querySelectorAll("[data-menu-acao]").forEach((botao) => {
-            botao.addEventListener("click", () => {
-                if (botao.dataset.menuAcao === "missoes") {
-                    if (!personagem) {
-                        alert("Nenhum personagem ativo.");
-                        return;
-                    }
-                    const org = encodeURIComponent(obterOrganizacaoPersonagem(personagem));
-                    window.location.href = `missoes.html?org=${org}`;
-                    return;
-                }
-
-                if (botao.dataset.menuAcao === "treinos") {
-                    window.location.href = "treinos.html";
-                    return;
-                }
-
-                if (botao.dataset.menuAcao === "habilidades") {
-                    window.location.href = "habilidades.html";
-                    return;
-                }
-
-                if (botao.dataset.menuAcao === "biblioteca") {
-                    window.location.href = "biblioteca-itens.html";
-                    return;
-                }
-
-                if (botao.dataset.menuAcao === "amigos") {
-                    window.location.href = "amigos.html";
-                    return;
-                }
-
-                if (botao.dataset.menuAcao === "grupo") {
-                    window.location.href = "amigos.html#grupo";
-                    return;
-                }
-
-                if (botao.dataset.menuAcao === "eventos") {
-                    window.location.href = "eventos.html";
-                    return;
-                }
-
-                const nomes = {
-                    lojas: "Lojas",
-                    viagem: "Viagem"
-                };
-                alert(`${nomes[botao.dataset.menuAcao]} em breve.`);
-            });
-        });
-
+        botaoRegistros.addEventListener("click", () => abrirModal("modal-registros"));
         botaoSairLobby.addEventListener("click", () => {
             window.location.href = "index.html";
         });
@@ -4794,9 +2507,9 @@
             fecharModal('modal-atualiza-org-lobby');
             window.dispatchEvent(new StorageEvent('storage', { key: 'personagensCriados', newValue: localStorage.getItem('personagensCriados') }));
             // atualizar exibição imediata
-            document.getElementById('organizacao-pers').textContent = p.organizacao || '---';
             atualizarMensagemOrganizacao(p.organizacao || '---');
         });
     </script>
+    <script src="lobby.js?v=porto1"></script>
 </body>
 </html>
