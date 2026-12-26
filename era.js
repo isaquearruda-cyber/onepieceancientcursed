@@ -4,7 +4,7 @@ window.Era = (() => {
     const p = ler("ultimoPersonagem", {});
     const nome = p.nome || "";
     const chave = "era_" + nome;
-    const mov = !matchMedia("(prefers-reduced-motion:reduce)").matches && localStorage.porto_movimento !== "nao";
+    const mov = !matchMedia("(prefers-reduced-motion:reduce)").matches && localStorage.porto_movimento !== "nao" && localStorage.onda_leve!=="1";
     const org = String(p.organizacao || p.organização || "Piratas");
     const bandeira = /marinha|governo/i.test(org) ? "azul" : /revolu/i.test(org) ? "verde" : /caçador|cacador/i.test(org) ? "roxa" : "vermelha";
     const diario = () => ler(chave, {feitos:[], dominios:{}, notoriedade:0});
@@ -21,7 +21,7 @@ window.Era = (() => {
     const raridades = ["Comum","Incomum","Raro","Épico","Lendário"];
     const atributos = {arma:["Ataque",4],roupa:["Defesa",6],acessorio:["Vitalidade",5],reliquia:["Energia",5],naval:["Velocidade",7]};
     function poder(item,slot) {
-        return item && atributos[slot] ? Math.max(1,raridades.indexOf(item.raridade)+1)*atributos[slot][1]+(item.encanto||0)*3+(item.oficio&&p.profissao===item.oficio?8:0) : 0;
+        return item && item.durabilidade!==0 && atributos[slot] ? Math.max(1,raridades.indexOf(item.raridade)+1)*atributos[slot][1]+(item.encanto||0)*3+(item.oficio&&p.profissao===item.oficio?8:0) : 0;
     }
     function bonus(slot) {return poder(inventario().find(i=>i.equipado===slot),slot);}
     function recompensa() {
@@ -86,7 +86,7 @@ window.Era = (() => {
         const anterior=moldes.get(alvo);
         anterior?.disconnect();
         alvo.querySelector(".traje")?.remove();
-        if(!base?.src.endsWith("/porto/capitao.webp")||!itens.length)return;
+        if(base?.hidden||!base?.src.endsWith("/porto/capitao.webp")||!itens.length)return;
         const roupa=document.createElement("span");
         roupa.className="traje";
         roupa.setAttribute("aria-hidden","true");
@@ -122,9 +122,10 @@ window.Era = (() => {
         const itens=inventario().filter(i=>Object.hasOwn(atributos,i.equipado)).slice(0,5);
         vestir(alvo,itens);
         for(const i of itens){
-            const icone=document.createElement("i");
-            icone.className="saque";
-            icone.dataset.tipo=i.tipo;
+            const modelo=document.createElement("template");
+            if(window.Bordo)modelo.innerHTML=Bordo.icone(i);
+            const icone=modelo.content.firstElementChild||document.createElement("i");
+            if(!icone.className){icone.className="saque";icone.dataset.tipo=i.tipo}
             icone.title=i.nome;
             icone.setAttribute("aria-label",i.nome);
             icone.style.setProperty("--brilho",["#deecff","#7bff9d","#53c9ff","#c290ff","#ffde64"][raridades.indexOf(i.raridade)]||"#ffd");

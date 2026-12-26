@@ -39,7 +39,10 @@
    $('casco').classList.toggle('avaria',v?.casco<=20);
    const comida=Era.inventario().filter(i=>B.cura(i)&&(sala===3?i.tipo==='alimentacao':i.tipo!=='alimentacao'));
    const oponente=inimigo(v);
-   if(v?.inicio&&oponente!==undefined)$('casco').dataset.combate=sala===2&&oponente>0?'ativo':'livre';
+   const alerta=!!(v?.inicio&&!chegou&&oponente>0);
+   $('casco').dataset.combate=alerta?'ativo':'livre';
+   const bateria=$('casco').querySelector('[data-sala="2"]');
+   bateria.textContent=alerta?'⚠ Corsário':'Canhões';
    const uso=[
     `<p>${nomes[s.nivel]} · ${E(Era.nome)} · Personalize a vela e a bandeira para a próxima saída.</p><input type="color" id="cor" value="${E(s.cor)}">${['✦','⚓','☀','☾'].map(x=>acao('marca'+x,x)).join('')}`,
     `<p>${v?'Vigie o horizonte. A artilharia e a oficina compartilham o mesmo casco.':'Toque nas placas para circular pelo navio. Prepare comida, cuide dos ferimentos ou melhore o casco na oficina.'}</p><b>Casco · ${v?.casco??100}%</b> · ${v?.inicio?'Vigia a postos':'Ancorado'}`,
@@ -58,7 +61,7 @@
    const ms=Math.max(0,Date.parse(v.fim)-tempo(v)),t=Math.ceil(ms/1000);
    $('relogio').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(a=>String(a).padStart(2,'0')).join(':');
    $('esteira').style.setProperty('--via',Math.min(100,Math.max(0,100-ms/(v.horas*36000)))+'%');
-   if(!v.rede&&sala===2&&ultima!==JSON.stringify({...v,relogio:null,chegou:fim(v),oponente:inimigo(v)}))atualizar();
+   if(!v.rede&&ultima!==JSON.stringify({...v,relogio:null,chegou:fim(v),oponente:inimigo(v)}))atualizar();
    if(!ms&&!document.querySelector('[data-faz=desembarcar]'))atualizar();
  }
  async function trabalho(f){

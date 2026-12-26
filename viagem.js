@@ -8,7 +8,7 @@
         ["eventos","Eventos","especiais"],["conquistas","Conquistas","tesouros"],["beta-recompensas","Prêmios","recursos"],
         ["bando","Bando","nauticos"],["amigos","Amigos","tecnologicos"],["correio","Correio","documentos"],
         ["notificacoes","Notificações","navegacao"],
-        ["navio","Meu navio","navio"],["aventuras","Explorar","navegacao"],["conselho","Multiplayer","nauticos"],["cidade","Cidade","nauticos"],["gazeta","Jornal mundial","livro"]
+        ["governo","Política e PvP","documentos"],["navio","Meu navio","navio"],["aventuras","Explorar","navegacao"],["conselho","Multiplayer","nauticos"],["cidade","Cidade","nauticos"],["gazeta","Jornal mundial","livro"]
     ];
     const regional = tela.startsWith("mar-");
     const [,titulo,icone] = paginas.find(([id]) => id === tela) || ["",document.querySelector("h1").textContent,"navegacao"];

@@ -11,29 +11,31 @@
 		<link rel="icon" href="favicon.ico" sizes="any">
 		<link rel="apple-touch-icon" href="assets/img/app-logo-192.png">
 		<link rel="stylesheet" href="estilo.css?v=20260705-unlock1">
-	</head>
-	<body>
+	<link rel="stylesheet" href="inicio.css?v=1">
+    <script src="assets/vendor/three.min.js" defer></script>
+    <script src="modelo.js?v=1" defer></script>
+    <script src="inicio.js?v=1" defer></script>
+</head>
+	<body id="abertura">
 		<audio id="musica-fundo" loop preload="auto">
-			<source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg">
+			<source src="assets/audio/mares/east.mp3" type="audio/mpeg">
 		</audio>
 
 		<main class="tela-login">
-			<video class="video-fundo" autoplay muted loop playsinline aria-hidden="true">
-				<source src="fundo-login.mp4" type="video/mp4">
-			</video>
+			<div class="ceu-entrada" aria-hidden="true"></div>
 
 				<section class="marca-jogo" aria-label="Identidade do jogo">
-					<div class="selo-rpg">RPG de WhatsApp</div>
+					<div class="selo-rpg">RPG ONLINE &nbsp; ✦ &nbsp; GRAND LINE</div>
 					<h1>
 						<span class="titulo-principal">One Piece</span>
 						<strong>Cursed Ancient Century</strong>
 					</h1>
-					<p class="subtitulo">Escreva sua propria historia nesses mares.</p>
+					<p class="subtitulo">Toda lenda começa com uma escolha.</p>
 				</section>
 
 			<section class="painel-login" aria-label="Login do jogador">
 				<form class="formulario-login">
-					<div class="campos-login" id="campos-login" aria-hidden="true" inert>
+					<div class="campos-login" id="campos-login" aria-hidden="true" inert><h2>Entrar no porto</h2>
 					<button class="botao-secundario botao-sair" id="botao-sair-entrar" type="button">Voltar</button>
 					<div class="campo-bloco">
 						<label for="usuario">Gmail</label>
@@ -54,7 +56,8 @@
 					<div class="painel-criacao" id="painel-criacao" aria-hidden="true">
 					<button class="botao-secundario botao-sair" id="botao-sair-nova-aventura" type="button">Voltar</button>
 
-						<div class="grade-criacao">
+						<h2>Crie seu personagem</h2><div id="criador"></div>
+                        <div class="grade-criacao">
 							<div class="campo-bloco">
 								<label for="nome-personagem">Nome do personagem</label>
 								<input id="nome-personagem" name="nome-personagem" type="text" placeholder="Nome do personagem">
@@ -279,7 +282,10 @@
 						<span class="icone-voltar">←</span>
 						Voltar
 					</button>
-					<div class="separador-menu"></div>
+					<h2>Ajustes do jogo</h2>
+                    <div class="ajustes-mar"><label><input type="checkbox" id="efeitos-inicio"> Efeitos e movimento</label>
+                    <label><input type="checkbox" id="leve"> Gráficos leves</label>
+                    <button id="cheia" type="button">Tela cheia</button></div>
 					<button class="opcao" id="botao-desenvolvedores" type="button" data-i18n="menu.developers">Desenvolvedores</button>
 					<button class="opcao" id="botao-reset-personagem" type="button" data-i18n="menu.resetCharacter">Reset Personagem</button>
 					<button class="opcao" id="botao-recuperar-senha" type="button" data-i18n="menu.recoverPassword">Recuperação de Senha</button>
@@ -503,7 +509,7 @@
 
 		<script src="supabase-config.js"></script>
 		<script src="banco-personagens.js?v=20260626-sync1"></script>
-		<script src="musica-fundo.js?v=20260626-sync1"></script>
+		<script src="musica-fundo.js?v=onda1"></script>
 		<script>
 			const botaoEntrar = document.getElementById("botao-entrar");
 			const botaoNovaAventura = document.getElementById("botao-nova-aventura");
@@ -738,6 +744,7 @@
 			}
 
 				async function entrarNoLobby() {
+                    if(!JSON.parse(localStorage.getItem("onePieceRpgTermosAceitos")||"null")?.aceito){abrirTermosSeNecessario();return}
 					const gmail = campoUsuario.value.trim().toLowerCase();
 					const senha = campoSenhaLogin.value;
 
@@ -1067,7 +1074,11 @@
 				modalTermos.setAttribute("aria-hidden", "true");
 			});
 
-				setTimeout(abrirTermosSeNecessario, 1200);
+				for(const id of ["botao-nova-aventura","botao-entrar"]){
+                   document.getElementById(id).addEventListener("click",()=>{
+                      abrirTermosSeNecessario();
+                   });
+                }
 
 			function appEstaInstalado() {
 				return window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone === true;
@@ -1261,6 +1272,7 @@
 			}
 
 			botaoCadastro.addEventListener("click", async () => {
+                    if(!JSON.parse(localStorage.getItem("onePieceRpgTermosAceitos")||"null")?.aceito){abrirTermosSeNecessario();return}
 				const sorteioAtual = obterFamiliaSorteada();
 				if (!sorteioAtual || !sorteioAtual.familia || campoFamilia.value === "Sortear") {
 					alert("Sorteie a família antes de cadastrar o personagem.");
@@ -1269,7 +1281,8 @@
 				}
 
 				const personagem = {
-					nome: document.getElementById("nome-personagem").value.trim(),
+                    modelo: window.Estaleiro?.aparencia(),
+                    nome: document.getElementById("nome-personagem").value.trim(),
 					gmail: document.getElementById("gmail-personagem").value.trim().toLowerCase(),
 					organizacao: document.getElementById("organizacao").value,
 					familia: document.getElementById("familia").value,

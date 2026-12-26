@@ -2,6 +2,10 @@
 window.Duelo=(()=>{
     const busca=new URLSearchParams(location.search);
     const chefes={
+        espectro:{nome:"Capitão Sem-Lua",golpe:"Abordagem espectral",hp:810,forca:72,furia:147,desc:"Comandante do navio fantasma"},
+        dinossauro:{nome:"Tirano da cratera",golpe:"Rugido jurássico",hp:630,forca:61,furia:141,desc:"Predador de Little Garden"},
+        tigre:{nome:"Tigre de presas douradas",golpe:"Salto selvagem",hp:348,forca:41,furia:107,desc:"Fera da floresta"},
+        guardiao:{nome:"Guardião de ametista",golpe:"Avalanche de cristal",hp:790,forca:61,furia:172,desc:"Sentinela das ruínas"},
         rei:{nome:"Rei dos Mares",golpe:"Mandíbula do abismo",hp:960,forca:88,furia:180,desc:"Soberano do Calm Belt"},
         tritao:{nome:"Homem-peixe do recife",golpe:"Onda cortante",hp:380,forca:45,furia:124,desc:"Karatê das marés"},
         wotan:{nome:"Wotan da fossa",golpe:"Punho de gigante",hp:680,forca:66,furia:145,desc:"Gigante das profundezas"},
@@ -41,8 +45,9 @@ window.Duelo=(()=>{
         if(id===-1){
            const s=Bordo.estado(),i=s.fruta==="Maré"?0:s.fruta==="Cristal"?1:2;
            if(i===0)j.playerHp=Math.min(j.playerMaxHp,j.playerHp+40);
-           if(i===1)j.defendendo=true;
-           return {nome:["Pulso oceânico","Muralha de cristal","Erupção solar"][i],poder:[1.75,1.6,2.28][i]+Math.min(10,s.maestria||0)*.05+(s.desperta?.55:0)};
+           if(i===1||s.ramo===2)j.defendendo=true;
+           if(s.ramo===1)j.playerHp=Math.min(j.playerMaxHp,j.playerHp+30);
+           return {nome:["Pulso oceânico","Muralha de cristal","Erupção solar"][i],poder:([1.75,1.6,2.28][i]+Math.min(10,s.maestria||0)*.05+(s.desperta?.55:0))*(s.ramo===0?1.2:1)};
         }
         const bonus=id>0 ? .08+((id-1)%50)*.003 : 0;
         if(grupo===0) j.playerHp=Math.min(j.playerMaxHp,j.playerHp+26);
@@ -120,6 +125,14 @@ window.Duelo=(()=>{
           procurados:[...new Set([...(s.procurados||[]),slug].filter(Boolean))]});
         if(chefe&&obra&&String(obra.id)===busca.get("obra")){
            try{await Frota.enviar('resgatar',{id:obra.id});log('Prêmio da frota recebido!')}catch(e){log(e.message)}
+        }
+        if(slug==="espectro"||slug==="guardiao"){
+            if(Bordo.ganhar({nome:slug==="espectro"?"Baú do Atol de Vidro":"Baú de Jade",tipo:"tesouros",raridade:"Épico"}))log("Baú épico enviado à mochila.");
+        }
+        if(slug==="tigre"||slug==="dinossauro"){
+            const recursos=s.recursos||{};
+            Bordo.mudar({recursos:{...recursos,Carne:(recursos.Carne||0)+3}});
+            log("Três porções de carne para a cozinha.");
         }
         const contrato=Era.ciclo();
         if(Number(busca.get("contrato"))===contrato&&s.contrato!==contrato&&["tritao","wotan","sereiano","rei"][contrato%4]===slug){

@@ -297,11 +297,11 @@
         }
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=rumo1" defer></script>
+    <script src="viagem.js?v=onda1" defer></script>
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=2"></script>
+    <script src="era.js?v=onda1"></script>
     <link rel="stylesheet" href="rumo.css?v=1">
-    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=onda1"></script><link rel="stylesheet" href="onda.css?v=1"><script src="onda.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="biblioteca-itens">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
@@ -329,7 +329,7 @@
         <p class="fonte-biblioteca">Fontes de classificação: <a href="https://onepiece.fandom.com/pt/wiki/Meito" target="_blank" rel="noopener">One Piece Wiki - Meito</a> e <a href="https://onepiece.fandom.com/pt/wiki/Categoria:Navios" target="_blank" rel="noopener">One Piece Wiki - Navios</a>.</p>
     </main>
 
-    <script src="musica-fundo.js?v=era1"></script>
+    <script src="musica-fundo.js?v=onda1"></script>
     <script>
         const itensMeito = [
             { nome: "Yoru", raridade: "Supremo Grau", categoria: "Espada Negra", usuario: "Dracule Mihawk", descricao: "Lamina negra gigantesca, tratada como uma das armas mais fortes do mundo. Ideal para builds de corte absoluto e domínio técnico." },
@@ -457,7 +457,7 @@
             grid.innerHTML = filtrados.map((item) => `
                 <article class="item-card" data-raridade="${escaparHtml(item.raridade)}">
                     <div class="item-cabeca">
-                        <span class="item-imagem"><i class="saque" data-tipo="${/navio|barco/i.test(item.categoria) ? 'navio' : 'armamentos'}"></i></span>
+                        <span class="item-imagem">${Bordo.icone(item)}</span>
                         <div>
                             <span class="item-raridade">${escaparHtml(item.raridade)}</span>
                             <h2>${escaparHtml(item.nome)}</h2>

@@ -13,12 +13,12 @@
         .battle-empty-card a { display: inline-grid; place-items: center; min-height: 42px; margin-top: 12px; padding: 0 14px; border: 1px solid rgba(255,226,138,.52); border-radius: 8px; color: #07100d; background: linear-gradient(90deg,#ffe28a,#f7c84b); font-weight: 1000; text-transform: uppercase; text-decoration: none; }
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=rumo1" defer></script>
+    <script src="viagem.js?v=onda1" defer></script>
     <link rel="stylesheet" href="acao.css?v=1">
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=2"></script>
+    <script src="era.js?v=onda1"></script>
     <link rel="stylesheet" href="rumo.css?v=1">
-    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=onda1"></script><link rel="stylesheet" href="onda.css?v=1"><script src="onda.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="batalha">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
@@ -73,12 +73,12 @@
         </section>
     </main>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=era1"></script>
+    <script src="musica-fundo.js?v=onda1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     
     <script src="mares-dados.js?v=rumo1"></script>
     
-    <script src="duelo.js?v=rumo1"></script>
+    <script src="duelo.js?v=onda1"></script>
     <script>
         function ler(chave, padrao) { try { return JSON.parse(localStorage.getItem(chave) || "null") || padrao; } catch { return padrao; } }
         const personagem = ler("ultimoPersonagem", null);
@@ -158,6 +158,10 @@
         function salvar(chave, valor) { localStorage.setItem(chave, JSON.stringify(valor)); }
         function normalizar(texto) { return sistemas.normalizar ? sistemas.normalizar(texto) : String(texto || "").toLowerCase(); }
         function impacto(lado, tipo, valor) {
+            if(Era.mov){
+               const alvo=document.getElementById(lado+'-card');
+               alvo?.animate([{filter:'brightness(1.7)',translate:'8px 0'},{translate:'-4px 1px'},{translate:'0 0'}],{duration:250});
+            }
             Duelo.fx(lado,tipo);
             const retrato = document.querySelector("#" + lado + "-card .fighter-portrait");
             const fx = document.createElement("span");
@@ -251,10 +255,11 @@
         function turnoInimigo() {
             if (state.venceu || state.enemyHp <= 0) return;
             try {
-                const bruto = Math.round(Duelo.ataque(state) * (inimigoBase.forca + state.enemyEne * .08) * (.86 + Math.random() * .26));
+                const bruto = Math.round((1+(Bordo.estado().feridas||0)*.04)*Duelo.ataque(state) * (inimigoBase.forca + state.enemyEne * .08) * (.86 + Math.random() * .26));
                 const mitigado = Math.round(bruto * (100 / (100 + resistencia)));
                 const dano = Math.round(mitigado*(state.defendendo?.42:1)*(1-Bordo.estado().haki[1]*.05)*(Bordo.estado().estilo===2?.86:1));
                 state.playerHp = Math.max(0, state.playerHp - dano);
+                if(!state.playerHp)Bordo.mudar({feridas:Math.min(5,(Bordo.estado().feridas||0)+1)});
                 state.enemyEne = Math.max(0, state.enemyEne - 8);
                 state.defendendo = false;
                 efeitos.enemyAttack(dano);
@@ -367,6 +372,7 @@
                         state.enemyHp = hpInimigoAntes;
                         item.quantidade = Math.max(0, Number(item.quantidade || 1) - 1);
                         salvar(`inventario_${personagem.nome}`, inv.filter((entrada) => Number(entrada.quantidade || 0) > 0));
+                        if(item.tipo==="alimentacao")Bordo.mudar({comida:Math.min(100,(Bordo.estado().comida??100)+35)});
                         efeitos.item(cura);
                         log(`${item.nome} usado: +${cura} HP.`);
                         break;
@@ -420,6 +426,7 @@
                 periodo: missaoAtual?.periodo || "diarias"
             });
             const inv = ler(`inventario_${personagem.nome}`, []);
+            for(const item of inv)if(item.equipado)item.durabilidade=Math.max(0,(item.durabilidade??100)-2);
             const itemDrop = {
                 id: Date.now(),
                 nome: rankAtual === "A" ? "Troféu de Comandante" : rankAtual === "B" ? "Insígnia de Vitória" : "Fragmento de Recompensa",

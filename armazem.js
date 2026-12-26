@@ -7,8 +7,7 @@
       const cura=tipo==='alimentacao'?[35,50,65,85,110,145,180,220,255,310][i]:tipo==='medicinais'?[65,110,165,235,300,420][i]:undefined;
       const oficio=tipo==='ferramentas'?oficios[i]:undefined;
       const grau=oficio?1:Math.min(4,i%5);
-      const arte=({alimentacao:i,medicinais:10+Math.min(4,i),armamentos:15+Math.floor(i/5),vestimentas:20,equipamentos:21,navegacao:22,ferramentas:23,tecnologicos:23})[tipo];
-      const item={nome,tipo,cura,oficio,arte,raridade:Era.raridades[grau],preco:cura?cura*3:preco*[1,2,4,8,15][grau],origem:'Armazém'};
+      const item={nome,tipo,cura,oficio,raridade:Era.raridades[grau],preco:cura?cura*3:preco*[1,2,4,8,15][grau],origem:'Armazém'};
       const slot=({armamentos:'arma',vestimentas:'roupa',navegacao:'naval'})[tipo]||'acessorio';
       item.descricao=cura?'Recupera '+cura+' HP.':(oficio?oficio+' · ':'')+'+'+Era.poder(item,slot)+' '+Era.atributos[slot][0]+(oficio?' · Bônus de ofício +8 já somado quando aplicável.':'');
       todos.push(item);

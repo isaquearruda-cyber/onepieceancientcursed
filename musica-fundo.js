@@ -135,7 +135,7 @@
 		};
 
 		if ("serviceWorker" in navigator && location.protocol !== "file:") {
-			navigator.serviceWorker.register("service-worker.js?v=20260705-unlock1", { updateViaCache: "none" }).then(function (registro) {
+			navigator.serviceWorker.register("service-worker.js?v=onda1", { updateViaCache: "none" }).then(function (registro) {
 				registro.update();
 				if (registro.waiting) registro.waiting.postMessage({ type: "SKIP_WAITING" });
 				registro.addEventListener("updatefound", function () {
@@ -1845,6 +1845,9 @@
 		var jornada = document.body.id === "jornada";
 		instalarPwa();
 		corrigirDownloadNoMenu();
+        if(["abertura","registro"].includes(document.body.id)){
+            iniciarAudio();instalarSonsUi();corrigirDownloadNoMenu();return;
+        }
 		instalarCss();
 		// O porto usa sua própria interface e animação local.
 		if (!porto && !jornada) {

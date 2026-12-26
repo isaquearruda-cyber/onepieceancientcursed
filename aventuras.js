@@ -14,7 +14,7 @@
  const norm=s=>s.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const chave=(tipo)=>ref+'-'+tipo;
  let local=Number(new URLSearchParams(location.search).get('local')||0);
- if(!lugares[local])local=0;
+ if(!Number.isInteger(local)||!lugares[local])local=0;
  $('terra').textContent=ilha.nome;$('bioma').textContent=ilha.mar+' · '+ilha.tipo;
  const posto=['Recruta','Sargento','Tenente','Capitão','Comodoro','Vice-almirante','Almirante'];
  function desenhar(){
@@ -23,11 +23,14 @@
    const cenas=selva?['Uma erupção expôs veios de ferro.','Uma manada atravessa a trilha.','Pegadas enormes convergem na garganta.','As armas dos gigantes fizeram o chão tremer.']:zou?['Uma inscrição brilha entre as raízes.','Um mink aponta o caminho por entre as folhas.','O passo do elefante sacode a corda.','Os guardiões abrem os portões do ducado.']:['Veios de minério brilham atrás da cascata.','Uma trilha desaparece entre as árvores.','Uma chave balança perto da cela.','A bandeira de um invasor surge nas ameias.'];
    const invasao=(Era.ciclo()+ilha.ordem)%4===local;
    const enigma=s.mapa!==undefined?enigmas[s.mapa]:null;
+   $('trilha').dataset.local=local;
    $('trilha').innerHTML=`<div class="paisagem"><small>${foi?'Local investigado':'Área inexplorada'}</small><h2>${lugares[local]}</h2><p>${E(segredo?.descricao||cenas[local])}</p></div>
     <div><nav>${lugares.map((l,i)=>btn('ir'+i,l)).join('')}</nav>
     ${preso?'<p>Você foi capturado por um chefe. A cela abre em '+Math.ceil((s.prisao-Date.now())/1000)+' s. Escolha a fechadura correta.</p>'+[1,2,3].map(i=>btn('fuga'+i,'Chave '+i)).join(''):
     `<p>HP ${B.vital().hp}/${B.vital().max} · ${s.dominadas.length} locais explorados</p>${btn('buscar',foi?'Procurar vestígios':'Investigar · +1 lingote')}${batalha(invasao?1:local,(invasao?'Invasão · ':'Caçar · ')+titulos[invasao?1:local])}
-    ${s.achado?btn('pegar','✦ Recolher fruta · '+E(s.achado)):''}
+    ${local===1?`<a href="batalha.html?chefe=${selva?'dinossauro':'tigre'}&origem=cidade&rank=B">Enfrentar ${selva?'o tirano da cratera':'o tigre de presas douradas'} ›</a>`:''}
+    ${local===0&&foi?'<a href="batalha.html?chefe=guardiao&origem=cidade&rank=A">Descer às ruínas · Guardião de ametista ›</a>':''}
+    ${s.achado?btn('pegar' ,'✦ Recolher fruta · '+E(s.achado)):''}
     ${enigma?`<p>Mapa do tesouro · ${enigma[0]}</p><input id="palpite" placeholder="Resposta">${btn('resolver','Decifrar')}`:''}
     ${s.secreta?btn("secreta","Explorar o Atol de Vidro"):''}`}</div>`;
    const quadro=zou?0:selva?1:ref.startsWith('red-')?2:ref.startsWith('calm-')?3:null;
@@ -41,6 +44,7 @@
    <p>Combine dois ataques e uma habilidade para liberar seu golpe supremo.</p>
    ${['Armamento · ataque','Observação · defesa','Rei · supremo'].map((t,i)=>btn('haki'+i,t+' '+s.haki[i]+'/5')).join('')}`;
    $('biblioteca').innerHTML=`<small>Enciclopédia · Akuma no Mi</small><h2>${E(s.fruta||'Sem poder')}</h2><p>${frutas.map(f=>s.frutas.includes(f)?f:'???').join(' · ')} · Maestria ${s.maestria||0}/10</p>
+   ${s.fruta&&s.maestria>=1?['Impacto · +20%','Cura · +30 HP','Escudo · defesa'].map((t,i)=>btn('poder'+i,(i===s.ramo?'✓ ':'')+t)).join(''):s.fruta?'Vença com uma fruta para escolher um ramo.':''}
    ${s.fruta?btn('despertar',s.desperta?'Poder desperto':'Despertar com 10 vitórias'):'<p>Investigue a ilha e coma uma fruta no inventário.</p>'}
    <a href="inventario.html">Inventário ›</a>
    <h3>Forja · ${s.materia} lingotes</h3><p>Encante um item equipado com 2 lingotes.</p>
@@ -74,6 +78,7 @@
        if(!B.ganhar({nome:'Baú do Atol de Vidro',tipo:'tesouros',raridade:'Épico'}))return msg("Mochila cheia");
        B.mudar({secreta:false});location.href='aventuras.html?extra=0';return;
     }else if(op==='adereco')B.mudar({adereco:((s.adereco||0)+1)%3});
+    else if(op.startsWith('poder')&&s.maestria>=1)B.mudar({ramo:n});
     else if(op.startsWith('estilo'))B.mudar({estilo:n});
     else if(op.startsWith('haki')||op==='raca'){
        if(pontos<1)return msg("Conquiste mais um ponto.");

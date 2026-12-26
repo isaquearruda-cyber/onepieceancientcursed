@@ -26,7 +26,7 @@
     function lote(i){
         const [nome,tipo]=Frota.mercadorias[i.tipo];
         const eu=i.dono===dados.eu.id;
-        return `<article class="lote"><i class="saque" data-tipo="${tipo}"></i><span>${nome}<small>${eu?"Sua carga":"Capitão nº "+i.dono} · Épico</small></span>
+        return `<article class="lote">${Bordo.icone({nome,tipo})}<span>${nome}<small>${eu?"Sua carga":"Capitão nº "+i.dono} · Épico</small></span>
             ${i.preco?`<b>${i.preco} dobrões</b><button data-comando="${eu?"cancelar":"comprar"}" data-id="${i.id}">${eu?"Cancelar":"Comprar"}</button>`:
             `<button data-comando="retirar" data-id="${i.id}">Mochila</button><form data-venda="${i.id}"><input type="number" min="1" max="10000" value="40" aria-label="Preço em dobrões" required><button type="submit">Vender</button></form>`}</article>`;
     }

@@ -56,6 +56,12 @@
             return;
         }
         const mercado=local==="loja", forte=local==="forte";
+        document.dispatchEvent(new CustomEvent('ilha:interior',{detail:mercado?2:forte?1:0}));
+        campo.classList.add('dentro');ir(50,83);const voltar=document.createElement('button');voltar.className='voltar-praca';voltar.textContent='‹ Praça';voltar.onclick=e=>{
+           e.stopPropagation();campo.classList.remove('interior','dentro');document.dispatchEvent(new Event('ilha:praca'));voltar.remove();ir(50,64);
+           $("lugar").textContent=ilha.nome;$("dialogo").textContent="Escolha o próximo local.";
+        };
+        campo.querySelector('.voltar-praca')?.remove();campo.append(voltar);
         const rumo=ilha.locais[ordem%ilha.locais.length]||ilha.nome;
         const cidade=Era.diario();
         if(!cidade.visitas?.includes(ref+local)){
@@ -89,6 +95,6 @@
         e.preventDefault();
         const nx=Math.max(28,Math.min(72,x+dir[0])),ny=Math.max(42,Math.min(75,y+dir[1]));
         const lugar=Object.keys(pos).find(k=>Math.hypot(nx-pos[k][0],ny-pos[k][1])<4.5);
-        ir(nx,ny,lugar);
+        ir(nx,ny,campo.classList.contains('dentro')?null:lugar);
     });
 })();

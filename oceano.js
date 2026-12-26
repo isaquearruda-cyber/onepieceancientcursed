@@ -51,12 +51,14 @@ window.Oceano=(()=>{
                     const navio=cena.add.image(0,0,"itens",18).setDisplaySize(75,75).setTint(0x9dffff);
                     const etiqueta=cena.add.text(0,-48,p.nome+" #"+p.id,{fontFamily:"Barlow",fontSize:"17px",color:"#dbffff",backgroundColor:"#092540"}).setOrigin(.5);
                     const outro=cena.add.container(p.x,p.y,[navio,etiqueta]).setDepth(9);
+                    navio.setInteractive({useHandCursor:true});
+                    navio.on("pointerdown",()=>{if(confirm("Desafiar "+p.nome+" para uma abordagem?"))Era.navegar("governo.html?alvo="+p.id+"#arena")});
                     operadores.set(p.id,outro);
                 }
                 const alvo=operadores.get(p.id);
                 alvo.list[0].setFlipX(alvo.x<p.x);
                 cena.tweens.killTweensOf(alvo);
-                cena.tweens.add({targets:alvo,x:p.x,y:p.y,duration:Era.mov?2480:1});
+                cena.tweens.add({targets:alvo,x:p.x,y:p.y,duration:Era.mov?890:1});
             }
         }catch{
             $("radar").textContent="Frota offline";
@@ -84,7 +86,7 @@ window.Oceano=(()=>{
         $("desviar").onclick=()=>{dispensar();Era.som("onda")};
         if(!Frota.inscrito())$("radar").textContent="Entrar na frota";
         else if(localStorage.getItem("navegar_solo_"+Era.nome))$("radar").textContent="Navegar solo";
-        sinal();setInterval(sinal,3000);
+        sinal();setInterval(sinal,1100);
     }
     function dispensar(){
         monstro?.destroy();monstro=null;trecho=0;proximo=500+Math.random()*900;$("encontro").hidden=true;

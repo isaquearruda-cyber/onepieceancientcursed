@@ -35,11 +35,11 @@
         @media(max-width:700px){.oferta-dia{grid-template-columns:1fr}.oferta-dia .arte{width:100%}}
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=rumo1" defer></script>
+    <script src="viagem.js?v=onda1" defer></script>
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=2"></script>
+    <script src="era.js?v=onda1"></script>
     <link rel="stylesheet" href="rumo.css?v=1">
-    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=onda1"></script><link rel="stylesheet" href="onda.css?v=1"><script src="onda.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="loja">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
@@ -59,7 +59,7 @@
         <section class="oferta-dia painel" id="oferta-dia"></section>
         <section class="grid" id="grid"></section>
     </main>
-    <script src="musica-fundo.js?v=era1"></script>
+    <script src="musica-fundo.js?v=onda1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
@@ -114,7 +114,7 @@
             const destaque = estoqueDoDia()[0];
             document.getElementById("oferta-dia").style.setProperty("--cor", destaque.cor);
             document.getElementById("oferta-dia").innerHTML = `
-                <div class="arte"><i class="saque" data-tipo="${destaque.tipo}"></i></div>
+                <div class="arte">${Bordo.icone(destaque)}</div>
                 <div>
                     <small>Oferta diária</small>
                     <h2>${destaque.nome}</h2>
@@ -125,7 +125,7 @@
             `;
             document.getElementById("grid").innerHTML = estoqueDoDia().map((item, i) => i === 0 ? "" : `
                 <article class="item" style="--cor:${item.cor}">
-                    <div class="arte"><i class="saque" data-tipo="${item.tipo}"></i></div>
+                    <div class="arte">${Bordo.icone(item)}</div>
                     <div><small>${item.raridade}</small><h2>${item.nome}</h2><p>${item.desc}</p></div>
                     <div class="tags"><span>${item.tipo}</span>${i === 0 ? `<span class="selo-oferta">-25%</span>` : ""}<span>${precoDoItem(item, i).toLocaleString("pt-BR")} berris</span></div>
                     <button class="compra" data-i="${i}" ${feitas.includes(i) ? "disabled" : ""}>${feitas.includes(i) ? "Comprado" : "Comprar"}</button>
@@ -143,5 +143,5 @@
         setInterval(atualizarContador, 1000);
         renderizar();
     </script>
-<script src="armazem.js?v=1"></script></body>
+<script src="armazem.js?v=onda1"></script></body>
 </html>

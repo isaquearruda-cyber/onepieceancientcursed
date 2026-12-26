@@ -5,27 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro do Jogador - One Piece RPG</title>
     <link rel="stylesheet" href="estilo.css?v=20260619-game28">
+<link rel="stylesheet" href="inicio.css?v=1">
+    <script src="assets/vendor/three.min.js" defer></script>
+    <script src="modelo.js?v=1" defer></script>
+    <script src="inicio.js?v=1" defer></script>
 </head>
-<body class="pagina-formulario">
+<body id="registro" class="pagina-formulario">
     <audio id="musica-fundo" loop preload="auto">
-        <source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg">
+        <source src="assets/audio/mares/east.mp3" type="audio/mpeg">
     </audio>
 
-    <video class="video-fundo" autoplay muted loop playsinline aria-hidden="true">
-        <source src="fundo-login.mp4" type="video/mp4">
-    </video>
+    <div class="ceu-entrada" aria-hidden="true"></div>
 
     <main class="conteudo-pagina">
         <header class="topo-pagina">
             <div>
                 <p class="serie">Cadastro</p>
-                <h1>Jogador</h1>
+                <h1>Confirme sua ficha</h1>
             </div>
             <a class="botao-secundario" href="index.html">Voltar</a>
         </header>
 
         <section class="cartao-formulario" aria-label="Personagem criado">
-            <div class="resumo-personagem" id="resumo-personagem"></div>
+            <div id="confirmar-modelo"></div><div class="resumo-personagem" id="resumo-personagem"></div>
         </section>
 
         <section class="cartao-formulario" aria-label="Cadastro do jogador">
@@ -58,7 +60,7 @@
 
     <script src="supabase-config.js"></script>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=20260626-sync1"></script>
+    <script src="musica-fundo.js?v=onda1"></script>
     <script>
         const personagem = JSON.parse(sessionStorage.getItem("personagemPendente") || "null");
         const resumo = document.getElementById("resumo-personagem");

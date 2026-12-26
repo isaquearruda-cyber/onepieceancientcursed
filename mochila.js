@@ -29,7 +29,13 @@
         renderizarHistorico();
         const [tag,icone,titulo,descricao]=painel.querySelectorAll("small,i,h2,p");
         tag.textContent="Abrindo baú";
-        icone.dataset.tipo="tesouros";
+        icone.className="saque produto";
+        function ilustrar(i){
+            const elemento=document.createElement("template");
+            elemento.innerHTML=Bordo.icone(i);
+            icone.className=elemento.content.firstElementChild.className;icone.style.cssText=elemento.content.firstElementChild.style.cssText;
+        }
+        ilustrar(item);
         titulo.textContent=item.nome;
         descricao.textContent="";
         painel.className="fechado";
@@ -39,7 +45,7 @@
         setTimeout(()=>{
             tag.textContent=premio.raridade;
             titulo.textContent=nome;
-            icone.dataset.tipo=tipo;
+            ilustrar(premio);
             painel.style.setProperty("--raio",corRaridade(premio));
             painel.className="aberto"+(lendario?" lenda":"");
             descricao.textContent="+"+Era.poder(premio,slotEquipamentoDoItem(premio))+" "+Era.atributos[slotEquipamentoDoItem(premio)][0];

@@ -75,12 +75,12 @@
         }
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=rumo1" defer></script>
+    <script src="viagem.js?v=onda1" defer></script>
     <link rel="stylesheet" href="acao.css?v=1">
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=2"></script>
+    <script src="era.js?v=onda1"></script>
     <link rel="stylesheet" href="rumo.css?v=1">
-    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=onda1"></script><link rel="stylesheet" href="onda.css?v=1"><script src="onda.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="mundo" class="mundo-jogavel">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
@@ -143,11 +143,11 @@
         </section>
     </main>
     <script src="mares-dados.js?v=rumo1"></script>
-    <script src="musica-fundo.js?v=era1"></script>
+    <script src="musica-fundo.js?v=onda1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     
     
-    <script src="oceano.js?v=rumo1"></script>
+    <script src="oceano.js?v=onda1"></script><script src="mar-vivo.js?v=1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
         const sistemas = window.RpgSistemas || {
@@ -230,6 +230,10 @@
                     if(mar.id==="red"){x=2800;y=ilha.id==="mariejois"?790:1330}
                     if(ilha.id==="reverse-red"){x=110;y=1170}
                     if(ilha.id==="fishman-island"){x=2800;y=1720}
+                    if(ilha.id==="zou"){
+                        const hora=Math.floor(Date.now()/3600000)*Math.PI/6;
+                        x+=Math.cos(hora)*96;y+=Math.sin(hora)*75;
+                    }
                     if(ilha.id==="sabaody"){x=2360;y=1710}
                     ilhasGeradas.push({
                         id: mar.id + "-" + ilha.id,
@@ -395,7 +399,7 @@
         function create() {
             loadingEl.remove();
             this.physics.world.setBounds(0, 0, worldSize.w, worldSize.h);
-            const efeitos = !document.body.classList.contains("quieto");
+            const efeitos = Era.mov&&!document.body.classList.contains("quieto");
             this.textures.addImage("agua", artes.atlas);
             this.textures.addSpriteSheet("ilhas", artes.ilhas, {frameWidth:280, frameHeight:280});
             this.textures.addSpriteSheet("itens", artes.itens, {frameWidth:200, frameHeight:200});
@@ -568,6 +572,7 @@
                 guia.hidden = false;
                 guia.title = "Log Pose · Seguir a rota indicada";
                 guia.firstElementChild.className = "agulha";
+                guia.lastElementChild.textContent = destino.nome;
                 guia.onclick = () => {
                     Era.som("mapa");
                     moveTarget = porto;
@@ -592,6 +597,10 @@
                 if (efeitos) this.tweens.add({ targets: targetMarker, scale: { from: 1.35, to: .8 }, alpha: { from: 1, to: .55 }, duration: 220, yoyo: true });
             });
             Oceano.iniciar(this, player, artes.encontros);
+            MarVivo.iniciar(this,player,ilhas,worldSize,alvo=>{
+                moveTarget=alvo;targetMarker.setVisible(!!alvo);
+                if(alvo)targetMarker.setPosition(alvo.x,alvo.y);
+            },log);
             log("Clique ou toque no mar para navegar.");
             atualizarObjetivosHud();
         }
@@ -692,7 +701,7 @@
             Oceano.atualizar(this.time.now);
             const calmo=Oceano.calmo(player.y);
             const tempestade=document.getElementById("clima").textContent.includes("Tempestade");
-            const speed = ((keys.SHIFT.isDown ? 335 : 235)+vantagemNaval)*(calmo?.52:tempestade?.78:1);
+            const speed = MarVivo.velocidade()*((keys.SHIFT.isDown ? 335 : 235)+vantagemNaval)*(calmo?.52:tempestade?.78:1);
             if(Math.abs(player.x-2800)<88&&Math.abs(player.y-1330)>80&&Math.abs(player.y-1720)>80){
                 player.setX(player.x<2800?2710:2890);moveTarget=null;
                 log("Red Line · Use Red Port ou a passagem submarina na Ilha dos Homens-Peixe.");

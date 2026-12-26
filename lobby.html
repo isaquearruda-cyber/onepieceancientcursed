@@ -1340,9 +1340,13 @@
     <link rel="preload" href="assets/img/porto/enseada.webp" as="image">
     <link rel="stylesheet" href="lobby.css?v=porto1">
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=2"></script>
+    <script src="era.js?v=onda1"></script>
     <link rel="stylesheet" href="rumo.css?v=1">
-    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=onda1"></script><link rel="stylesheet" href="onda.css?v=1"><script src="onda.js?v=1"></script>
+<link rel="stylesheet" href="inicio.css?v=1">
+    <script src="assets/vendor/three.min.js" defer></script>
+    <script src="modelo.js?v=1" defer></script>
+    <script src="inicio.js?v=1" defer></script>
 </head>
 <body class="pagina-formulario" id="porto">
     <audio id="musica-fundo" loop preload="auto">
@@ -1357,7 +1361,7 @@
                 <canvas id="brisa"></canvas>
             </div>
         </div>
-        <div id="palco-personagem">
+        <div id="palco-personagem"><div id="modelo-porto"></div>
             <img class="capitao" src="assets/img/porto/capitao.webp" alt="" fetchpriority="high">
             <img id="imagem-personagem" alt="Retrato do personagem">
             <div class="assinatura"><b id="nome-retrato"></b><span id="faccao-retrato"></span></div>
@@ -1428,7 +1432,7 @@
     <dialog id="rotas" aria-label="Menu">
         <header>Menu<button data-fechar aria-label="Fechar">×</button></header>
         <div class="atalhos">
-            <button data-rota="navio.html">Meu navio</button>
+            <button data-rota="governo.html">Política e PvP</button><button data-rota="governo.html#nuvem">Nuvem</button><button id="mostrar-guia">Rever tutorial</button><button data-rota="navio.html">Meu navio</button>
             <button data-rota="conselho.html">Multiplayer</button>
             <button data-rota="aventuras.html">Explorar e evoluir</button>
             <button data-menu-acao="perfil">Perfil</button>
@@ -1451,6 +1455,9 @@
         </div>
         <button id="botao-sair-lobby">Voltar ao início</button>
     </dialog>
+    <dialog id="camarim"><header>Personalizar<button data-fechar aria-label="Fechar">×</button></header>
+      <div id="editor-porto"></div><button id="salvar-modelo">Salvar visual</button>
+    </dialog>
     <dialog id="visual" aria-label="Personagem">
         <header>Personagem<button data-fechar aria-label="Fechar">×</button></header>
         <div class="ficha">
@@ -1459,6 +1466,8 @@
             <p>Aparência atual <b id="aparencia-pers"></b></p>
         </div>
         <div class="atalhos">
+            <button id="abrir-editor">Personalizar 3D</button>
+            <button id="modo-pintura">Alternar 3D e ilustração</button>
             <button id="botao-imagem-personagem"><span>Enviar retrato</span></button>
             <button id="botao-aparencia-lobby">Editar aparência</button>
             <button id="botao-atualiza-org-lobby">Organização</button>
@@ -1693,7 +1702,7 @@
 
     
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=era1"></script>
+    <script src="musica-fundo.js?v=onda1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         function carregarPersonagemLobby() {
@@ -2141,7 +2150,7 @@
                 return `
                 <div class="slot-inventario ocupado">
                     <span class="item-quantidade">x${escaparHtml(item.quantidade)}</span>
-                    <div class="item-icon">${categoria.icone}</div>
+                    <div class="item-icon">${Bordo.icone(item)}</div>
                     <div class="slot-meta">
                         <strong class="item-nome">${escaparHtml(item.nome)}</strong>
                         <div class="item-descricao">${escaparHtml(item.descricao || "Sem descrição")}</div>
@@ -2450,7 +2459,7 @@
 
         // Listen para mudanças no localStorage
         window.addEventListener("storage", (evento) => {
-            if (evento.key === "ultimoPersonagem") {
+            if (evento.key === "ultimoPersonagem" && Era.ler("ultimoPersonagem",{}).nome!==Era.nome) {
                 window.location.reload();
             }
         });
@@ -2523,6 +2532,6 @@
             atualizarMensagemOrganizacao(p.organizacao || '---');
         });
     </script>
-    <script src="lobby.js?v=porto1"></script>
+    <script src="lobby.js?v=porto1"></script><script src="guia.js?v=1"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 #jornada .vestuario{padding:0;overflow:hidden}
 .modelo{position:relative;flex:1;min-height:235px;overflow:hidden;background:linear-gradient(#1535642b,#0017348a),url(assets/img/porto/enseada.webp) 56% center/cover}
 .modelo img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:top}
-.modelo div{position:absolute;bottom:0;text-align:center;width:100%;padding:50px 6px 10px;background:linear-gradient(transparent,#10233efa 75%)}
+.modelo>div.dados-modelo{pointer-events:none;position:absolute;bottom:0;text-align:center;width:100%;padding:50px 6px 10px;background:linear-gradient(transparent,#10233efa 75%)}
 #jornada .modelo h2{font-size:clamp(26px,2.5vw,46px)}
 #jornada .vestuario h3{font-size:19px;color:var(--ouro);text-transform:uppercase;margin:12px var(--espaco)}
 .equipamento-slots{display:grid;gap:5px;margin-inline:var(--espaco)}
@@ -96,3 +96,11 @@
  .equipamento-slot{padding:3px 8px}
  .item-arte{min-height:175px}
 }
+
+#provador{position:absolute;inset:0 0 54px;isolation:isolate}
+#provador canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;filter:drop-shadow(0 5px 6px #091a3988)}
+#provador .girar{position:absolute;top:8px;left:5px;display:grid;gap:6px}
+#jornada #provador .girar button{cursor:pointer;width:37px;height:37px;border-radius:50%;font:bold 17px Barlow,sans-serif;padding:2px;min-height:32px;background:#091b37c9;color:#fddb85}
+#jornada .modelo{min-height:300px}
+.modelo .girar button:hover{filter:brightness(1.5)}
+@media(max-width:820px){#jornada .modelo{min-height:282px}}

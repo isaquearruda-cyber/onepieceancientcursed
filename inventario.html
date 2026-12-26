@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventário - One Piece RPG</title>
 
-    <link rel="stylesheet" href="inventario.css?v=1">
+    <link rel="stylesheet" href="inventario.css?v=onda1">
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=rumo1" defer></script>
+    <script src="viagem.js?v=onda1" defer></script>
     <link rel="stylesheet" href="era.css?v=1">
-    <script src="era.js?v=2"></script>
+    <script src="era.js?v=onda1"></script>
     <link rel="stylesheet" href="rumo.css?v=1">
-    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=1"></script>
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=onda1"></script><link rel="stylesheet" href="onda.css?v=1"><script src="onda.js?v=1"></script>
+    <script defer src="assets/vendor/three.min.js"></script>
+    <script defer src="modelo.js?v=1"></script>
 </head>
 <body id="jornada" data-tela="inventario" class="pagina-inventario">
     <audio id="musica-fundo" loop preload="auto">
@@ -22,8 +24,8 @@
         <section class="inventario-shell">
             <aside class="vestuario painel">
                 <div class="modelo">
-                    <img alt="" id="modelo" src="assets/img/porto/capitao.webp">
-                    <div><h2 id="nome-heroi"></h2><small data-saude></small><p id="inventario-personagem-status"></p></div>
+                    <div id="provador"></div><img alt="" id="modelo" src="assets/img/porto/capitao.webp">
+                    <div class="dados-modelo"><h2 id="nome-heroi"></h2><small data-saude></small><p id="inventario-personagem-status"></p></div>
                 </div>
                 <h3>Equipamento <small>Arraste para equipar</small></h3>
                 <section class="equipamento-slots" id="equipamento-slots" aria-label="Equipamentos"></section>
@@ -114,7 +116,7 @@
         </dialog>
     </main>
 
-    <script src="musica-fundo.js?v=era1"></script>
+    <script src="musica-fundo.js?v=onda1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
@@ -236,7 +238,7 @@
 	        }
 
         function iconeSprite(dado) {
-            if(dado.fruta||Number.isInteger(dado.arte))return Bordo.icone(dado);
+            if(dado.nome&&(dado.tipo||dado.fruta))return Bordo.icone(dado);
             const tipo = obterCategoria(dado.tipo || dado.chave).chave;
             return `<i aria-hidden="true" class="saque" data-tipo="${tipo}"></i>`;
         }
@@ -358,7 +360,7 @@
                 itemStats.innerHTML = `
                     <div class="item-stat"><span>Categoria</span><b>${escaparHtml(categoria.nome)}</b></div>
                     <div class="item-stat"><span>Quantidade</span><b>x${escaparHtml(item.quantidade)}</b></div>
-                    <div class="item-stat"><span>Estado</span><b>${item.equipado ? "Equipado" : "Guardado"}</b></div>
+                    <div class="item-stat"><span>Estado</span><b>${item.equipado ? "Equipado" : "Guardado"} ${equipavel ? (Number(item.durabilidade??100)+"%"):""}</b></div>
                     <div class="item-stat"><span>Uso</span><b>${item.fruta||Bordo.cura(item)?"Consumível":equipavel?"Equipável":"Carga"}</b></div>
                 `;
 	            detalheItem.innerHTML = `
@@ -415,7 +417,20 @@
 	            `;
 	        }
 
+        let provador,visivel;
+        function atualizarVisual(itens) {
+            const vitrine=document.getElementById("provador");
+            const estado=JSON.stringify(itens.filter(i=>i.equipado));
+            if(!window.Estaleiro||visivel===estado)return;
+            visivel=estado;
+            if(!provador){
+                provador=Estaleiro.palco(vitrine,Estaleiro.aparencia(),{itens});
+                if(provador)document.getElementById("modelo").hidden=true;
+            }else provador.mudar(Estaleiro.aparencia(),itens);
+        }
+        addEventListener('DOMContentLoaded',()=>atualizarVisual(obterInventario()));
         function renderizarEquipamentos(inventario) {
+            atualizarVisual(inventario);
             const tipos = ["armamentos","vestimentas","equipamentos","especiais","nauticos"];
             equipamentoSlotsEl.innerHTML = slotsEquipamento.map((slot, i) => {
                 const item = inventario.find(entrada => entrada.equipado === slot.chave);
@@ -621,7 +636,7 @@
 	        window.addEventListener("rpg:cdn-ready", renderizarInventario);
 
 	    </script>
-    <script src="mochila.js?v=1"></script>
+    <script src="mochila.js?v=onda1"></script>
     <script>
         inicializarPersonagem();
         renderizarInventario();
