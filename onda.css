@@ -86,3 +86,11 @@
 #jornada #casco .trip:not(.proprio){translate:-4% -92%}
 @media(prefers-reduced-motion:reduce){#jornada .rede-sono,#jornada .interior::before,#jornada .paisagem.interior{animation:none!important}}
 #jornada.quieto .rede-sono{animation:none}
+#combatente{position:absolute;inset:0;isolation:isolate}
+#combatente.fig3d::after{content:"";position:absolute;inset:87% 7% 2%;z-index:-1;background:radial-gradient(ellipse,#0f152acc 5%,#43cced70 56%,#fff8be 58%,transparent 63%)}
+#combatente canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;filter:drop-shadow(0 6px 8px #041126a1)}
+#player-portrait:has(.fig3d) .traje{display:none}
+#jornada #cobertura{position:absolute;bottom:-10px;background:#041d35ed;border:1px solid #bd9761ab;color:#ffdc7d;border-radius:6px;padding:3px 9px;z-index:1;font:700 16px Barlow,sans-serif}
+@media(max-width:720px){#jornada #cobertura{font-size:13px;padding:3px;bottom:-5px}}
+#jornada.desperto #combatente canvas{filter:drop-shadow(0 0 15px #df83fc) drop-shadow(0 -8px 4px #8b92f0)}
+#jornada.venceu #combatente canvas{filter:drop-shadow(0 0 12px #fcb434)}

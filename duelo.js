@@ -61,7 +61,7 @@ window.Duelo=(()=>{
         Era.som(tipo==="especial"?"raio":tipo);
         if(!Era.mov)return;
         const retrato=document.querySelector("#"+alvo+"-card .fighter-portrait");
-        const id=Number(menu.value),familia=id?Math.floor((id-1)/50):5;
+        const id=Number(menu.value),familia=id===-1?4:id?Math.floor((id-1)/50):5;
         const tela=document.createElement("canvas");
         tela.width=520;tela.height=460;tela.className="golpes";retrato.append(tela);
         const ctx=tela.getContext("2d");
@@ -70,7 +70,7 @@ window.Duelo=(()=>{
         if(forte||!escudo) arena.animate([{translate:"0"},{translate:"-"+(forte?7:3)+"px 2px"},{translate:"4px -2px"},{translate:"-2px 1px"},{translate:"0"}],{duration:forte?285:160});
         const inicio=performance.now();
         function quadro(agora){
-            const t=(agora-inicio)/(forte?740:490);
+            const t=Math.max(0,agora-inicio)/(forte?740:490);
             if(t>=1){tela.remove();return}
             ctx.clearRect(0,0,520,460);
             ctx.save();ctx.translate(260,230);ctx.rotate(id*.17+(.75*t));ctx.globalAlpha=Math.min(1,(1-t)*2.4);
