@@ -110,13 +110,37 @@ window.Bordo=(()=>{
 })();
 
 // Boneco articulado com passos alternados. O retrato da ficha continua disponível no perfil.
-Bordo.avatar=()=>{
- const s={...Bordo.estado()},m=s.modelo||Era.p.modelo||{};s.roupa=s.roupa||m.roupa;s.cabelo=s.cabelo||m.cabelo;const cor=(s,def)=>/^#[a-f\d]{6}$/i.test(s)?s:def;
- return `<svg class="marujo ${s.desperta?'ascenso':''}" viewBox="0 0 80 108" aria-label="Avatar" style="--casaca:${cor(s.roupa,'#1d93a7')};--cabelo:${cor(s.cabelo,'#4e2926')};--aura:${s.desperta?'#ae73ff':s.vitorias>4?'#ffd852':'#39dbf2'}">
+Bordo.avatar=(raca=Era.p.raca||Era.p.raça)=>{
+ const s=Bordo.estado(),perfil=window.Linhagens?.ler(raca)||{escala:1},base=s.modelo||Era.p.modelo||{};
+ const m=window.Linhagens?.fixar({...base,cabelo:s.cabelo||base.cabelo},perfil)||base;
+ s.roupa=s.roupa||m.roupa;s.cabelo=m.cabelo;
+ const cor=(s,def)=>/^#[a-f\d]{6}$/i.test(s)?s:def;
+ const {id,escala}=perfil;
+ const extras={
+   serpente:'<circle cx="40" cy="63" r="6" fill="none" stroke="#ffd655"/><circle cx="46" cy="61" r="2" fill="#84ff97"/>',
+   ceu:'<path d="M26 11L16 -3M54 11L64 -3" stroke="#ffd655"/>',
+   shandia:'<path d="M17 36l8 5m28 0 9-6" stroke="#9e3d23"/>',
+   coral:'<path d="M26 12L14 -1M54 12L66 -1M20 7L20 -4M60 7L60 -4" stroke="#ff7756"/>',
+   pescoco:'<path d="M31 54v9h18v-9M31 58h18" fill="#ffca43" stroke="#a15d22"/>',
+   sombra:'<path d="M28 31v8m22-8v8" stroke="#6eecff"/>',
+   lunar:'<path d="M57 56Q75 47 67 33Q84 43 72 63Z" stroke="#fa662a" fill="#ffdb32"/>',
+   tontatta:'<path d="M39 38L33 44H44" fill="#e8a378"/>'
+ };
+ const pernas=id==='sereia'?'<path d="M24 75Q20 97 39 96Q45 107 58 96L50 91Q60 86 58 75Z" fill="#20b8b0"/>':
+    '<path class="passo" fill="#432739" d="M25 71h14v25H19v-8l5-2Z"/><path class="passo outro" fill="#432739" d="M41 71h14l1 15 5 2v8H41Z"/>';
+ const placa=['oni','ancestral','numan'].includes(id)?'<path d="M12 26L8 -6L28 15M52 15L72 -6L68 26" fill="#fbc568"/>':
+    id==='mink'?'<path d="M14 25L7 -6L34 15M46 15L73 -6L66 25" fill="var(--cabelo)"/>':
+    id==='olho'?'<ellipse cx="40" cy="23" rx="8" ry="6" fill="#fff"/><circle cx="40" cy="23" r="3"/>':
+    id==='cogumelo'?'<path d="M4 22C4 -17 76 -17 76 22Z" fill="#e7452f"/>':
+    ['peixe','wotan','sereia'].includes(id)?'<path d="M13 42L0 18L19 27M67 42L80 18L61 27" fill="#44d9e7"/>':
+    ['yet','yetao'].includes(id)?'<path d="M13 28Q9 51 27 62L20 41M67 28Q72 51 53 62L60 41" fill="#f7fcff"/>':
+    id==='metal'?'<rect x="45" y="26" width="18" height="15" fill="#f65050"/>':'';
+ const penas=['lunar','ceu','birka','shandia'].includes(id)?'<path d="M22 73Q0 70 -12 25L27 49 M58 73Q80 70 92 25L53 49" fill="'+(id==='lunar'?'#392a65':'#fff9da')+'"/>':'';
+ return `<svg class="marujo ${s.desperta?'ascenso':''}" viewBox="0 0 80 108" aria-label="Avatar" style="transform-origin:center bottom;scale:${Math.min(1.35,Math.max(.56,escala))};--casaca:${cor(s.roupa,'#1d93a7')};--cabelo:${cor(s.cabelo,'#4e2926')};--aura:${s.desperta?'#ae73ff':s.vitorias>4?'#ffd852':'#39dbf2'}">
  <ellipse cx="40" cy="100" rx="24" ry="5" fill="#00112380"/>
  <g stroke="#211939" stroke-width="3" stroke-linejoin="round">
- <path class="passo" fill="#432739" d="M25 71h14v25H19v-8l5-2Z"/>
- <path class="passo outro" fill="#432739" d="M41 71h14l1 15 5 2v8H41Z"/>
+ ${penas}${pernas}
+ ${id==='mink'||id==='tontatta'?'<path d="M58 74Q84 89 75 57" fill="none" stroke="var(--cabelo)" stroke-width="8"/>':''}
  <g class="peito"><path d="M24 52h32l5 26H18Z" fill="var(--casaca)"/>
  <path d="M34 54h12l-2 19h-8Z" fill="#fff6df"/>
  <path d="M21 69h38v7H21Z" fill="#b13d41"/><path d="M35 68h10v9H35Z" fill="gold"/>
@@ -125,7 +149,7 @@ Bordo.avatar=()=>{
  <path fill="var(--cabelo)" d="M14 38 7 23l10 1L13 9l13 2L39 2l10 6 14-2-2 8 11 5-7 19-8-13-22-6-13 13-1-7Z"/>
  <path d="M28 31v8m22-8v8m-15 6q5 5 11 0" fill="none" stroke-linecap="round"/>
  ${s.adereco===1?'<path d="M14 26q26-10 52 0l-1-8q-23-10-52 0Z" fill="#de3034"/>':s.adereco===2?'<path d="M16 24l46 13M43 32h15q1 15-15 9Z" fill="#262136"/>':''}
- </g></g></svg>`
+ ${placa}${extras[id]||''}</g></g></svg>`
 };
 Bordo.artes=new Map(Object.entries({
  "Kit de Reparo Naval": [4, 0],

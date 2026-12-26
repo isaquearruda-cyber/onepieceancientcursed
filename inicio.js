@@ -1,13 +1,33 @@
 (()=>{
  const $=id=>document.getElementById(id),reduzir=matchMedia("(prefers-reduced-motion: reduce)").matches;
  if($("abertura")){
-   const efeito=$("efeitos-inicio"),leve=$("leve");
-   efeito.checked=localStorage.porto_movimento!=="nao"&&!reduzir;leve.checked=localStorage.onda_leve==="1";
+   const efeito=$("efeitos-inicio"),leve=$("qualidade");
+   efeito.checked=localStorage.porto_movimento!=="nao"&&!reduzir;leve.value=localStorage.onda_grafico|| (localStorage.onda_leve==="1"?"0":"2");
+   const video=$("filme-porto"),audio=$("musica-fundo"),som=$("som-entrada"),pausa=$("pausar-filme");
+   let pausado=localStorage.pausarFilme==="sim"||reduzir&&!localStorage.pausarFilme;
+   function tocarVideo(){
+      if(pausado||document.hidden)video.pause();else video.play().catch(()=>{});
+      pausa.textContent=pausado?"Reproduzir vídeo":"Pausar vídeo";
+   }
+   pausa.onclick=()=>{pausado=!pausado;localStorage.pausarFilme=pausado?"sim":"nao";tocarVideo()};
+   video.onplaying=()=>video.classList.add("tocando");
+   video.onerror=()=>{video.classList.remove("tocando");pausa.hidden=true};
+   document.addEventListener("visibilitychange",tocarVideo);tocarVideo();
+   const rotuloSom=()=>{som.textContent=audio.paused||audio.muted||audio.volume===0?"Ativar som":"Silenciar"};
+   ["play","playing","pause","volumechange"].forEach(e=>audio.addEventListener(e,rotuloSom));
+   let jaTocava=false;
+   som.onpointerdown=()=>{jaTocava=!audio.paused&&!audio.muted&&audio.volume>0};
+   som.onclick=e=>{
+      const silenciar=e.detail?jaTocava:!audio.paused&&!audio.muted&&audio.volume>0;
+      if(silenciar)localStorage.ultimoSom=String(Math.round(audio.volume*100));
+      $("volume-musica").value=silenciar?0:Number(localStorage.ultimoSom)||50;
+      $("volume-musica").dispatchEvent(new Event("input",{bubbles:true}));rotuloSom();
+   };rotuloSom();
    function animar(){
-     document.body.classList.toggle("estatico",!efeito.checked||leve.checked);
+     document.body.classList.toggle("estatico",!efeito.checked||leve.value==="0");
    }
    efeito.onchange=()=>{localStorage.porto_movimento=efeito.checked?"sim":"nao";animar()};
-   leve.onchange=()=>{localStorage.onda_leve=leve.checked?"1":"0";animar()};animar();
+   leve.onchange=()=>{localStorage.onda_leve=leve.value==="0"?"1":"0";localStorage.onda_grafico=leve.value;dispatchEvent(new Event("qualidade"));animar()};animar();
    $("cheia").hidden=!document.fullscreenEnabled;
    $("cheia").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
    const creditos=document.createElement('dialog');
@@ -43,12 +63,16 @@
    $("modo-pintura").textContent=!ver?"Usar personagem 3D":cena?"Mostrar ilustração":"3D indisponível";
  }
  exibir();
+ function atualizarTripulacao(){
+   if(Frota.inscrito()&&Era.p.grupoSocial?.nome)Onda.extra('grupo',{raca:Linhagens.atual().nome,modelo:Estaleiro.aparencia()}).catch(()=>{});
+ }
+ atualizarTripulacao();
  $("modo-pintura").onclick=()=>{if(localStorage.getItem(pintura))localStorage.removeItem(pintura);else localStorage.setItem(pintura,"1");exibir();$("visual").close()};
  $("abrir-editor").onclick=()=>{
    $("visual").close();dialogo.showModal();
    const concluir=Estaleiro.editor($("editor-porto"),modelo=>{
       Bordo.mudar({modelo,cabelo:modelo.cabelo,roupa:modelo.roupa,adereco:modelo.acessorio===1?2:modelo.chapeu===1?1:0});
-      localStorage.removeItem(pintura);cena?.mudar(modelo);exibir();
+      localStorage.removeItem(pintura);cena?.mudar(modelo);exibir();atualizarTripulacao();
    });
    let salvar=false;
    $("salvar-modelo").onclick=()=>{salvar=true;dialogo.close()};

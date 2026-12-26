@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro do Jogador - One Piece RPG</title>
     <link rel="stylesheet" href="estilo.css?v=20260619-game28">
-<link rel="stylesheet" href="inicio.css?v=1">
+<link rel="stylesheet" href="inicio.css?v=saga1">
     <script src="assets/vendor/three.min.js" defer></script>
-    <script src="modelo.js?v=1" defer></script>
-    <script src="inicio.js?v=1" defer></script>
+    <script src="linhagens.js?v=saga1"></script>
+    <script src="modelo.js?v=saga1" defer></script>
+    <script src="inicio.js?v=saga1" defer></script>
 </head>
 <body id="registro" class="pagina-formulario">
     <audio id="musica-fundo" loop preload="auto">
@@ -60,7 +61,7 @@
 
     <script src="supabase-config.js"></script>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=onda1"></script>
+    <script src="musica-fundo.js?v=saga1"></script>
     <script>
         const personagem = JSON.parse(sessionStorage.getItem("personagemPendente") || "null");
         const resumo = document.getElementById("resumo-personagem");

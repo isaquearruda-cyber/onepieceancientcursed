@@ -1342,12 +1342,13 @@
     <link rel="stylesheet" href="era.css?v=1">
     <script src="era.js?v=onda1"></script>
     <link rel="stylesheet" href="rumo.css?v=1">
-    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=onda1"></script><link rel="stylesheet" href="onda.css?v=1"><script src="onda.js?v=1"></script>
-<link rel="stylesheet" href="inicio.css?v=1">
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=saga1"></script><link rel="stylesheet" href="onda.css?v=saga1"><script src="onda.js?v=saga1"></script><script src="contratos.js?v=saga1"></script>
+<link rel="stylesheet" href="inicio.css?v=saga1">
     <script src="assets/vendor/three.min.js" defer></script>
-    <script src="modelo.js?v=1" defer></script>
-    <script src="inicio.js?v=1" defer></script>
-</head>
+    <script src="linhagens.js?v=saga1"></script>
+    <script src="modelo.js?v=saga1" defer></script>
+    <script src="inicio.js?v=saga1" defer></script>
+<link rel="stylesheet" href="palco-vivo.css?v=saga1"><script defer src="palco-vivo.js?v=saga1"></script></head>
 <body class="pagina-formulario" id="porto">
     <audio id="musica-fundo" loop preload="auto">
         <source src="assets/audio/mares/east.mp3" type="audio/mpeg">
@@ -1466,7 +1467,7 @@
             <p>Aparência atual <b id="aparencia-pers"></b></p>
         </div>
         <div class="atalhos">
-            <button id="abrir-editor">Personalizar 3D</button>
+            <button data-palco="bando">Tripulação 3D</button><button id="abrir-editor">Personalizar 3D</button>
             <button id="modo-pintura">Alternar 3D e ilustração</button>
             <button id="botao-imagem-personagem"><span>Enviar retrato</span></button>
             <button id="botao-aparencia-lobby">Editar aparência</button>
@@ -1702,7 +1703,7 @@
 
     
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=onda1"></script>
+    <script src="musica-fundo.js?v=saga1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     <script>
         function carregarPersonagemLobby() {

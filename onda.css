@@ -94,3 +94,56 @@
 @media(max-width:720px){#jornada #cobertura{font-size:13px;padding:3px;bottom:-5px}}
 #jornada.desperto #combatente canvas{filter:drop-shadow(0 0 15px #df83fc) drop-shadow(0 -8px 4px #8b92f0)}
 #jornada.venceu #combatente canvas{filter:drop-shadow(0 0 12px #fcb434)}
+#jornada .item-card .item-imagem{grid-column:1/-1;width:100%;height:145px;cursor:zoom-in;background:radial-gradient(ellipse,#345874,#061327);padding:5px;overflow:hidden}
+#jornada .item-imagem .produto{width:128px}
+#jornada .item-card .item-cabeca{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#jornada .item-imagem img{height:133px;width:100%;object-fit:contain}
+#jornada #ficha-colecao{margin:auto;max-height:90dvh;width:min(620px,94vw);padding:22px;background:#0d223c;border:1px solid #ebc26b;color:white;border-radius:14px}
+#ficha-colecao::backdrop{background:#031025d9;backdrop-filter:blur(6px)}
+#ficha-colecao button{float:right}
+#ficha-colecao div{text-align:center;padding:12px}
+#ficha-colecao .produto{width:min(280px,65vw)}
+#ficha-colecao img{width:100%;max-height:51vh;object-fit:contain}
+#ficha-colecao a,#ficha-colecao small{color:#ffdf89}
+#fotos{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+#jornada #fotos [aria-pressed=true]{background:#ffc350;color:#1e232a;text-shadow:none}
+#jornada #quadro-saga{display:grid;gap:15px;grid-template-columns:100%;max-width:1440px}
+#quadro-saga .painel{background:linear-gradient(120deg,#071732ef,#0e3952da)}
+#quadro-saga h1,#quadro-saga h2{color:#ffdb84}
+#quadro-saga nav{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0}
+#quadro-saga #grade-missoes{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))}
+#quadro-saga #grade-missoes.saga{grid-template-columns:1.45fr 1fr}
+#quadro-saga :is(.tarefa,.sagas,.decisao){background:linear-gradient(150deg,#07172e,#112946f7);border:1px solid #f8d28d7d;border-radius:14px;overflow:hidden}
+#quadro-saga :is(.tarefa>div,.sagas,.decisao){padding:clamp(15px,1.5vw,24px)}
+#quadro-saga .tarefa header{padding:18px 20px 4px;background-size:cover;background-position:center;min-height:142px;display:flex;flex-direction:column;justify-content:space-between}
+#quadro-saga .saga header{min-height:190px}
+#quadro-saga .tarefa header small{background:#07172ede;padding:5px 10px;border-radius:4px;align-self:flex-start}
+#quadro-saga p{line-height:1.35;margin:6px 0 10px;font-size:18px}
+#quadro-saga ol{list-style:none;padding:0}
+#quadro-saga li,#quadro-saga .sagas div{border-bottom:1px solid #94aec836;padding:10px;font:700 20px Barlow,sans-serif}
+#quadro-saga .feita,#quadro-saga .moedas,#quadro-saga .pista{color:#94eed9}
+#quadro-saga .ativa,#quadro-saga .vez{color:#ffdd84;background:#99733644;border-left:3px solid #f8c971}
+#quadro-saga .paga{opacity:.75}
+#quadro-saga .acompanhada{border-color:#ffc148}
+#contrato-hud{position:fixed;bottom:16px;left:16px;z-index:38;max-width:min(310px,86vw);background:#041931f2;border-radius:8px;border:1px solid #e7bb70b5;color:#ffdda1;font:700 17px Barlow,sans-serif;box-shadow:0 4px 10px #04112fa1}
+#contrato-hud summary{cursor:pointer;padding:9px 12px}
+#contrato-hud[open]{padding:6px 15px 16px}
+#contrato-hud p{color:white;margin:8px 0;line-height:1.25}
+#contrato-hud a{color:#a7eceb;padding-right:8px}
+#jornada[data-tela=mundo] #contrato-hud{bottom:17px;left:15px}
+@media(max-width:800px){#quadro-saga #grade-missoes.saga{grid-template-columns:100%}#jornada #quadro-saga nav button{padding:7px 9px;font-size:15px}#contrato-hud{bottom:5px;left:5px;font-size:15px}#jornada[data-tela=mundo] #contrato-hud{top:auto;bottom:156px;left:7px}}
+
+#governo .linha-mar>div{max-width:100%}#governo input[type=number]{width:85px}#governo #atual select,#governo #atual input{max-width:100%;border-radius:6px;color:white;background:#102941;padding:10px}
+.cartazes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px}.cartazes article{background:radial-gradient(#ffe7b8,#c48e54);color:#46220f;text-align:center;padding:20px;outline:double 4px #725134;outline-offset:-9px;font:700 21px Georgia}.cartazes article :is(h2,small){color:#592611!important;text-shadow:none;overflow-wrap:anywhere}
+body #qualidade{background:#0d223a;color:white;padding:8px;border:1px solid #b68e52;border-radius:4px}
+@media(max-width:600px){#governo .linha-mar{flex-wrap:wrap}#governo .linha-mar>div{display:flex;gap:4px;flex-wrap:wrap}}
+.frutos-solo{display:flex;gap:8px;flex-wrap:wrap}.frutos-solo>div{display:grid;justify-items:center;gap:4px;font:600 13px Barlow,sans-serif;color:#ffdf92;padding:6px}.frutos-solo i{background:radial-gradient(ellipse at 34% 28%,#ffffff54,transparent 26%),repeating-radial-gradient(closest-side,#0004,transparent 6px),var(--fruto);height:43px;width:38px;border-radius:var(--aspecto) 47% 64% 54%;position:relative;box-shadow:inset -6px -5px 6px #0006,0 0 11px #83d8ff42;border:1px solid #aadefb73}.frutos-solo i:before{content:"";position:absolute;width:13px;height:11px;top:-10px;left:17px;border-radius:65% 40% 40% 0;border:4px solid #76a255;border-bottom:none}
+#jornada[data-poder] #combatente{filter:drop-shadow(0 0 15px var(--aura))}#jornada[data-poder=Paramecia] .battle-arena{box-shadow:inset 0 -22px 66px color-mix(in srgb,var(--aura) 46%,transparent)}
+#jornada[data-poder=Logia] #combatente{opacity:.75}#jornada[data-poder=Zoan] #combatente{transform:scale(1.06)}
+#praca :is(.neve-ilha,.cinzas-ilha){position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+#praca .neve-ilha i,#praca .cinzas-ilha i{position:absolute;top:0;width:5px;height:5px;background:#fff;border-radius:99px;box-shadow:0 0 8px white;animation:nevar-mar linear infinite}
+#praca .cinzas-ilha i{animation-direction:reverse;background:#ffbd48;box-shadow:0 0 9px 2px #f53019}
+@keyframes nevar-mar{0%{top:-4%;opacity:.05}32%{opacity:.96}100%{top:100%;margin-left:-74px;opacity:.06}}
+#jornada #praca .brilho-ilha{position:absolute;z-index:6;background:none!important;border:0;min-width:38px;padding:0;color:#fffcd7;box-shadow:none;font-size:22px;text-shadow:0 0 8px #ffa31e}
+#praca.dentro :is(.brilho-ilha,.neve-ilha,.cinzas-ilha){display:none}
+#casco[data-risco=fogo]{box-shadow:inset 0 -40px 65px #fc5118}#casco[data-risco=agua]{box-shadow:inset 0 -60px 85px #32d2ff}#jornada .aviso-casco{color:#ffcb81;font-weight:bold}

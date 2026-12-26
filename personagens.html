@@ -81,7 +81,7 @@
 
     <script src="supabase-config.js"></script>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=onda1"></script>
+    <script src="musica-fundo.js?v=saga1"></script>
     <script>
         // Hashes SHA-256 das senhas administrativas. Em site estatico isso
         // nao substitui permissao de servidor, mas evita senha em texto puro.
@@ -475,7 +475,7 @@
                     <p><strong>Familia:</strong> ${escaparHtml(personagem.familia)}</p>
                     <p><strong>Escolha manual de família:</strong> ${personagem.familiaEscolhidaPeloDev ? "Usada" : "Disponível"}</p>
                     <p><strong>Raca:</strong> ${escaparHtml(personagem.raca)}</p>
-                    <p><strong>Troca de raça:</strong> ${personagem.atualizacaoFicha?.racaAlterada ? "Usada" : "Disponível"}</p>
+                    <p>Traços raciais permanentes</p>
                     <p><strong>Estilo de luta:</strong> ${escaparHtml(personagem.estiloLuta)}</p>
                     <p><strong>Troca de estilo:</strong> ${personagem.atualizacaoFicha?.estiloLutaAlterado ? "Usada" : "Disponível"}</p>
                     <p><strong>Profissao:</strong> ${escaparHtml(personagem.profissao)}</p>
@@ -585,12 +585,12 @@
             preencherSelect(selectEstilo, estilosAtualizacaoFicha, personagem.estiloLuta);
             preencherSelect(selectClasse, classesAtualizacaoFicha, personagem.classe);
 
-            selectRaca.disabled = Boolean(controle.racaAlterada);
+            selectRaca.disabled = true;
             selectEstilo.disabled = Boolean(controle.estiloLutaAlterado);
             selectClasse.disabled = Boolean(controle.classeAlterada);
 
             const avisos = [];
-            if (controle.racaAlterada) avisos.push("Raça já foi alterada uma vez.");
+            avisos.push("A raça é definida na criação e não pode ser trocada.");
             if (controle.estiloLutaAlterado) avisos.push("Estilo de luta já foi alterado uma vez.");
             if (controle.classeAlterada) avisos.push("Classe já foi alterada uma vez.");
             status.textContent = avisos.length ? avisos.join(" ") : "Cada campo pode ser alterado apenas uma vez.";
@@ -620,16 +620,9 @@
             const controle = personagem.atualizacaoFicha || {};
             const alteracoes = [];
 
-            if (novaRaca !== personagem.raca) {
-                if (controle.racaAlterada) {
-                    status.textContent = "A raça deste personagem já foi alterada uma vez.";
-                    return;
-                }
-
-                alteracoes.push({ campo: "Raça", de: personagem.raca, para: novaRaca });
-                personagem.raca = novaRaca;
-                controle.racaAlterada = true;
-                controle.racaAlteradaEm = new Date().toLocaleString("pt-BR");
+            if (novaRaca && personagem.raca && novaRaca !== personagem.raca) {
+                status.textContent = "A raça é permanente.";
+                return;
             }
 
             if (novoEstilo !== personagem.estiloLuta) {

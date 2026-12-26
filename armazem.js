@@ -36,7 +36,7 @@
    const p=progresso();
    if(p.berris<i.preco)return RpgFeedback.aviso('Berris insuficientes',[i.nome]);
    if(!Bordo.ganhar(i))return RpgFeedback.aviso('Mochila cheia',[]);
-   p.berris-=i.preco;RpgSistemas.salvarProgresso(personagem,p);
+   Contratos.registrar('comprar');p.berris-=i.preco;RpgSistemas.salvarProgresso(personagem,p);
    renderizar();RpgFeedback.aviso('Compra realizada',[i.nome,'−'+i.preco+' Berris']);
  };
 })();

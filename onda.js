@@ -2,11 +2,11 @@
 window.Onda=(()=>{
  const nome=Era.nome,id='frota_id_'+nome,chave='frota_chave_'+nome,rev='revisao_'+nome,otp='sincronizar_'+nome;
  const normal=nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const chaves={mochila:'inventario_'+nome,aventura:'aventura_'+nome,diario:'era_'+nome,vida:'vida_'+nome,progresso:'rpg_progresso_'+normal,mundo:'rpg_world_'+normal,rumo:'rpg_viagem_atual_'+nome,barco:'rpg_barco_rank_'+nome};
- async function pedir(acao,args={},segredo=localStorage.getItem(chave),final=false){
+ const chaves={aceitas:'rpg_missoes_aceitas_'+normal,mochila:'inventario_'+nome,aventura:'aventura_'+nome,diario:'era_'+nome,vida:'vida_'+nome,progresso:'rpg_progresso_'+normal,mundo:'rpg_world_'+normal,rumo:'rpg_viagem_atual_'+nome,barco:'rpg_barco_rank_'+nome};
+ async function pedir(acao,args={},segredo=localStorage.getItem(chave),final=false,funcao="onda"){
     if(!segredo||!nome)throw Error("Entre na frota primeiro.");
     const {url,anonKey}=window.SUPABASE_CONFIG;
-    const r=await fetch(url+'/rest/v1/rpc/onda',{method:"POST",headers:{'Content-Type':'application/json',apikey:anonKey,Authorization:'Bearer '+anonKey},body:JSON.stringify({segredo,acao,args}),keepalive:final,signal:AbortSignal.timeout(12000)});
+    const r=await fetch(url+'/rest/v1/rpc/'+funcao,{method:"POST",headers:{'Content-Type':'application/json',apikey:anonKey,Authorization:'Bearer '+anonKey},body:JSON.stringify({segredo,acao,args}),keepalive:final,signal:AbortSignal.timeout(12000)});
     const d=await r.json();
     if(!r.ok||!d)throw Error(d?.code==='P0001'?d.message:'Não foi possível confirmar a ação. Atualize a tela.');
     return d;
@@ -53,5 +53,5 @@ window.Onda=(()=>{
    setInterval(()=>{if(!document.hidden)salvar()},12000);
    addEventListener('pagehide',()=>salvar(false,true));
  }
- return {pedir,ouvir,salvar,aplicar,rev,otp,erro:()=>erro};
+ return {pedir,extra:(acao,args)=>pedir(acao,args,undefined,false,"horizonte"),ouvir,salvar,aplicar,rev,otp,erro:()=>erro};
 })();

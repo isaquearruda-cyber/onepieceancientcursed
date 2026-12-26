@@ -18,8 +18,8 @@
     <link rel="stylesheet" href="era.css?v=1">
     <script src="era.js?v=onda1"></script>
     <link rel="stylesheet" href="rumo.css?v=1">
-    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=onda1"></script><link rel="stylesheet" href="onda.css?v=1"><script src="onda.js?v=1"></script>
-</head>
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=saga1"></script><link rel="stylesheet" href="onda.css?v=saga1"><script src="onda.js?v=saga1"></script><script src="contratos.js?v=saga1"></script>
+<link rel="stylesheet" href="palco-vivo.css?v=saga1"><script defer src="palco-vivo.js?v=saga1"></script></head>
 <body id="jornada" data-tela="batalha">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
     <main class="battle-app">
@@ -29,7 +29,7 @@
                 <h1>Batalha</h1>
                 <p id="battle-brief">Carregando encontro...</p>
             </div>
-            <a class="battle-link" href="missoes.html">Voltar às Missões</a>
+            <button class="battle-link" data-palco="treino">Treino livre 3D</button><a class="battle-link" href="missoes.html">Voltar às Missões</a>
         </header>
         <section class="battle-arena battle-panel">
             <article class="fighter" id="player-card" style="--cor:#36e0ff">
@@ -73,14 +73,15 @@
         </section>
     </main>
     <script src="banco-personagens.js?v=20260626-sync1"></script>
-    <script src="musica-fundo.js?v=onda1"></script>
+    <script src="musica-fundo.js?v=saga1"></script>
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     
     <script src="mares-dados.js?v=rumo1"></script>
     
     <script src="assets/vendor/three.min.js"></script>
-    <script src="modelo.js?v=1"></script>
-    <script src="duelo.js?v=onda1"></script>
+    <script src="linhagens.js?v=saga1"></script>
+    <script src="modelo.js?v=saga1"></script>
+    <script src="poderes.js?v=saga1"></script><script src="duelo.js?v=saga1"></script>
     <script>
         function ler(chave, padrao) { try { return JSON.parse(localStorage.getItem(chave) || "null") || padrao; } catch { return padrao; } }
         const personagem = ler("ultimoPersonagem", null);
@@ -101,7 +102,12 @@
             A: { nome: "Lenda Procurada", desc: "Ameaça extrema", hp: 620, forca: 76, furia: 145, simbolo: "A" }
         };
         const rankPeso = { E: 1, D: 1.25, C: 1.55, B: 1.9, A: 2.35 };
-        const inimigoBase = Duelo.chefe || inimigos[rankAtual] || inimigos.E;
+        const inimigoBase = Duelo.chefe || {...(inimigos[rankAtual]||inimigos.E)};
+        if(params.has('rival')&&!Duelo.chefe){
+            const n=Contratos.estado().rival||0;
+            inimigoBase.nome='Dário, o rival · Nv. '+(n+1);
+            inimigoBase.hp+=Math.min(240,n*30);inimigoBase.forca+=Math.min(n*3,21);
+        }
         const sistemas = window.RpgSistemas || {
             obterProgresso: (p) => p?.progressoRpg || { nivel: 1, berris: 0 },
             recompensasAtividade: () => ({ exp: 90, berris: 850, pontosAtributo: 1, pontosMissao: 2 }),
@@ -141,7 +147,7 @@
             salvo = false;
             document.querySelectorAll(".impacto,.festa").forEach(el => el.remove());
             document.body.classList.remove("venceu");
-            state.abrigo=2;lutador?.agir('reiniciar');
+            state.raizes=0;state.forma=0;state.poderUsado=null;delete document.body.dataset.poder;document.dispatchEvent(new CustomEvent('forma'));state.abrigo=2;lutador?.agir('reiniciar');
             state.combo=0;
             state.turno = 1;
             state.defendendo = false;
@@ -333,7 +339,9 @@
                 switch (acao) {
                     case "attack": {
                         state.combo=(state.combo||0)+1;
-                        const dano = danoBase(1+Bordo.estado().haki[0]*.05+(Bordo.estado().estilo===1?.14:0));
+                        const bonus=state.forma>0?(state.poderUsado==='Lince'?.52:.23):0;
+                        if(state.forma>0&&!--state.forma)document.dispatchEvent(new CustomEvent('forma'));
+                        const dano = danoBase(1+bonus+Bordo.estado().haki[0]*.05+(Bordo.estado().estilo===1?.14:0));
                         state.enemyHp = Math.max(0, state.enemyHp - dano);
                         state.playerEne = Math.min(state.playerMaxEne, state.playerEne + 8);
                         efeitos.playerAttack(dano);
@@ -397,6 +405,9 @@
                 log("A ação falhou, mas a batalha continua.");
             } finally {
                 acaoEmAndamento = false;
+            }
+            if(passaTurno&&state.raizes>0){
+               state.enemyHp=Math.max(0,state.enemyHp-16);state.raizes--;log('Espinhos causaram 16 de dano.');
             }
             atualizar();
             if (!verificarVitoria() && passaTurno) {
@@ -466,7 +477,11 @@
             log(`Recompensa salva: +${resultado.recompensas.exp} EXP, +${resultado.recompensas.berris} berris e drop no inventário.`);
             window.RpgFeedback?.aviso?.("Batalha vencida", [`+${resultado.recompensas.exp} EXP`, `Drop: ${itemDrop.nome}`]);
             document.querySelector('[data-action="finish"]').disabled = true;
-            await Duelo.concluir();
+            Contratos.registrar('luta',rankAtual);
+            if(params.has('rival')&&!Duelo.chefe){
+                const c=Contratos.estado();c.rival=(c.rival||0)+1;Contratos.salvar(c);Contratos.registrar('rival')
+            }else if(Duelo.chefe)Contratos.registrar(({dinossauro:'tirano',espectro:'fantasma',rei:'rei',guardiao:'guardiao'})[params.get('chefe')]||'cacada');
+            await Duelo.concluir(state);
         }
         window.BatalhaRpg = {
             acao: usarAcao,
@@ -491,6 +506,12 @@
                 const voltar = document.querySelector(".battle-link");
                 voltar.href = "mundo.html";
                 voltar.textContent = "Voltar ao mar";
+            }
+            if(params.has('prova')){
+               const a=document.querySelector('.battle-link');a.href='aventuras.html#biblioteca';a.textContent='Voltar à prova';
+            }
+            if(params.has('contratoRota')){
+               const a=document.querySelector('.battle-link');a.href="missoes.html?aba=ativas";a.textContent="Voltar às missões";
             }
             document.getElementById("player-name").textContent = personagem.nome;
             document.getElementById("player-race").textContent = `${personagem.raca || personagem.raça || "Raça"} / ${personagem.classe || "Classe"}`;

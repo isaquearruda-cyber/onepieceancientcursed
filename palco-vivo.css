@@ -1,0 +1,32 @@
+body:has(#palco-vivo[open]){overflow:hidden}
+#porto #palco-vivo,#palco-vivo{position:fixed;inset:0;margin:auto;padding:0;max-height:none;max-width:none;width:min(100vw,1400px);height:min(100dvh,920px);color:#fff;background:#0d2943;border:0;isolation:isolate;overflow:hidden;font:600 16px Barlow,sans-serif;touch-action:none}
+#palco-vivo::backdrop{background:#020817da}
+#palco-vivo canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;touch-action:none}
+#palco-vivo:before{position:absolute;inset:0;content:"";pointer-events:none;z-index:-1;background:linear-gradient(#081734cc,transparent 22%,transparent 70%,#08162dda),radial-gradient(ellipse,transparent 55%,#02275259)}
+#palco-vivo .pc-fita,#palco-vivo .pc-base{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:clamp(10px,2vw,28px)}
+#palco-vivo .pc-fita{top:env(safe-area-inset-top,0px);align-items:flex-start;text-shadow:0 2px 3px #041227;pointer-events:none}
+#palco-vivo .pc-base{bottom:env(safe-area-inset-bottom,0px);align-items:flex-end;pointer-events:none}
+#palco-vivo button{pointer-events:auto;position:static;box-sizing:border-box;cursor:pointer;min-width:44px;min-height:44px;border:1px solid #c1dcf58f;background:linear-gradient(#184578ed,#0b203eed);padding:7px 12px;line-height:1.14;font:bold 16px Barlow,sans-serif;color:#fafaff;border-radius:9px;box-shadow:inset 0 0 0 2px #06182f,0 3px 9px #01122f55;text-shadow:0 1px #020b19;touch-action:none;user-select:none}
+#palco-vivo button:hover,#palco-vivo button:active{filter:brightness(1.25)}
+#palco-vivo button:disabled{opacity:.6;cursor:default}
+#palco-vivo .pc-acao{background:linear-gradient(#fff5a4,#ffb632 60%,#e57012);color:#421b0c;text-shadow:none;border-color:#ffeca1}
+#palco-vivo .pc-fita strong{display:block;color:#ffe196;font:bold italic clamp(20px,3vw,32px) Barlow,sans-serif;letter-spacing:-.4px}
+#palco-vivo .pc-fita small{letter-spacing:.13em;text-transform:uppercase;color:#baf7ff;font-size:12px}
+#palco-vivo .pc-fita p{margin:3px 0;max-width:62ch;color:white;font:600 15px Barlow,sans-serif}
+#palco-vivo .pc-mover{display:grid;grid-template-columns:repeat(3,46px);gap:2px}
+#palco-vivo .pc-mover button{font-size:23px;padding:0;border-radius:50%}
+#palco-vivo .pc-mover button:first-child{grid-column:2}#palco-vivo .pc-mover button:nth-child(2){grid-column:1}
+#palco-vivo .pc-comandos{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:60%}
+#palco-vivo .pc-label{position:absolute;translate:-50% -50%;pointer-events:none;font:700 14px Barlow,sans-serif;color:white;text-shadow:0 2px 3px black;padding:3px 7px;border-radius:5px;white-space:nowrap;max-width:132px;overflow:hidden;text-overflow:ellipsis;background:#062041cc}
+#palco-vivo .pc-label.eu{color:#ffdc71;border-bottom:2px solid #ffcd58}
+#palco-vivo .pc-barras{display:flex;gap:9px;align-items:center;max-width:75vw;margin:8px 0}
+#palco-vivo meter{width:min(21vw,220px);height:20px;accent-color:#24e6ac}
+#palco-vivo .pc-ponte{display:flex;gap:6px}
+@media(max-width:650px){
+ #palco-vivo .pc-comandos{max-width:51%;gap:3px}
+ #palco-vivo .pc-comandos button{font-size:14px;padding:5px 8px}
+ #palco-vivo .pc-fita p{font-size:13px}
+ #palco-vivo .pc-mover{grid-template-columns:repeat(3,40px)}
+ #palco-vivo .pc-mover button{min-width:40px}
+ #palco-vivo .pc-label{font-size:12px}
+}

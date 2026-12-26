@@ -7,7 +7,7 @@
  const selva=ref==='paraiso-little-garden',zou=ref==='novo-zou';
  const lugares=segredo?['Cova de cristal','Palmeiral','Farol','Recife']:selva?['Cratera do vulcão','Mata dos brontossauros','Desfiladeiro','Campo dos gigantes']:zou?['Raízes da Baleia','Floresta da Baleia','Perna de Zunesha','Mokomo']:['Caverna','Floresta','Prisão','Fortaleza'];
  const enigmas=[['Tenho dentes, mas não mordo. Abro o caminho do prisioneiro.','chave'],['Aponto o norte sem ter olhos.','bússola'],['Cresço quando o céu escurece e ilumino o mar.','lua']];
- const frutas=['Maré','Cristal','Sol'];
+ const frutas=Poderes.dados.map(o=>o.nome);
  const rivais=['tritao','wotan','sereiano','rei'],titulos=['Homem-peixe','Wotan','Sereiano','Rei dos Mares'];
  const msg=t=>{$('recado').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('recado').textContent='',3800)};
  const btn=(k,t)=>`<button data-op="${k}">${t}</button>`,batalha=(i,t)=>`<a href="batalha.html?origem=cidade&chefe=${rivais[i]}&rank=${i===3?'A':'C'}">${t} ›</a>`;
@@ -43,12 +43,13 @@
    ${['Equilíbrio','Lâmina · +14% ataque','Muralha · −14% dano'].map((t,i)=>btn('estilo'+i,(s.estilo===i?'✓ ':'')+t)).join('')}
    <p>Combine dois ataques e uma habilidade para liberar seu golpe supremo.</p>
    ${['Armamento · ataque','Observação · defesa','Rei · supremo'].map((t,i)=>btn('haki'+i,t+' '+s.haki[i]+'/5')).join('')}`;
-   $('biblioteca').innerHTML=`<small>Enciclopédia · Akuma no Mi</small><h2>${E(s.fruta||'Sem poder')}</h2><p>${frutas.map(f=>s.frutas.includes(f)?f:'???').join(' · ')} · Maestria ${s.maestria||0}/10</p>
+   $('biblioteca').innerHTML=`<small>Enciclopédia · Akuma no Mi</small><h2>${E(s.fruta||'Sem poder')}</h2>${Poderes.catalogo(s)}
    ${s.fruta&&s.maestria>=1?['Impacto · +20%','Cura · +30 HP','Escudo · defesa'].map((t,i)=>btn('poder'+i,(i===s.ramo?'✓ ':'')+t)).join(''):s.fruta?'Vença com uma fruta para escolher um ramo.':''}
    ${s.fruta?btn('despertar',s.desperta?'Poder desperto':'Despertar com 10 vitórias'):'<p>Investigue a ilha e coma uma fruta no inventário.</p>'}
    <a href="inventario.html">Inventário ›</a>
    <h3>Forja · ${s.materia} lingotes</h3><p>Encante um item equipado com 2 lingotes.</p>
    ${Era.inventario().filter(i=>i.equipado).map(i=>btn('forjar'+E(i.id),E(i.nome)+' +'+(i.encanto||0))).join('')}`;
+   if(Linhagens.atual().id==='lunar'){$('cabelo').value='#f4e9d0';$('cabelo').disabled=true}
    ['cabelo','roupa'].forEach(x=>$(x).onchange=e=>{B.mudar({[x]:e.target.value});desenhar()});
  }
  $('aventuras').onclick=e=>{
@@ -65,15 +66,15 @@
        const sorte=Math.random();
        B.mudar({busca:Date.now()+5000,materia:s.materia+Number(novo)+(raro?4:0),passos:(s.passos||0)+Number(novo),
          dominadas:[...new Set([...s.dominadas,cod])],mapa:s.mapa??Math.floor(Math.random()*3),
-         achado:s.achado||(!s.passos||sorte<.14?frutas[Math.floor(Math.random()*3)]:null)});
-       if(raro)B.cena('Fenômeno raro','Chuva de estrelas','Quatro lingotes caíram na costa.');
+         achado:s.achado||(!s.passos||sorte<.14?frutas[Math.floor(Math.random()*frutas.length)]:null)});
+       Contratos.registrar("buscar");if(raro)B.cena('Fenômeno raro','Chuva de estrelas','Quatro lingotes caíram na costa.');
        else msg(novo?'Você encontrou um mapa e um lingote.':'Você vasculhou a região.');
     }else if(op==='pegar'){
        if(!s.achado||!B.ganhar({nome:'Fruta de '+s.achado,fruta:s.achado,raridade:'Lendário',tipo:'especiais'}))return msg('Verifique o espaço na mochila.');
        B.mudar({frutas:[...new Set([...s.frutas,s.achado])],achado:null});msg("Fruta guardada no inventário.");
     }else if(op==='resolver'){
        if(norm($('palpite').value)!==norm(enigmas[s.mapa][1]))return msg('A fechadura continua presa.');
-       B.mudar({mapa:undefined,secreta:true,atol:true});msg("Uma ilha secreta surgiu no mapa.");
+       B.mudar({mapa:undefined,secreta:true,atol:true});Contratos.registrar('inscricao');msg("Uma ilha secreta surgiu no mapa.");
     }else if(op==='secreta'){
        if(!B.ganhar({nome:'Baú do Atol de Vidro',tipo:'tesouros',raridade:'Épico'}))return msg("Mochila cheia");
        B.mudar({secreta:false});location.href='aventuras.html?extra=0';return;
@@ -86,7 +87,8 @@
        if(op==='raca')s.raca=(s.raca||0)+1;else s.haki[n]++;
        B.mudar({haki:s.haki,raca:s.raca,gastos:(s.gastos||0)+1});
     }else if(op==='despertar'){
-       if(s.maestria<10||s.desperta)return msg("Conquiste 10 vitórias com seu poder.");
+       if(!s.desperta&&s.prova!==s.fruta)return msg('Conclua a prova do seu poder.');
+       if(!(s.maestria>=10)||s.desperta)return msg("Conquiste 10 vitórias com seu poder.");
        B.mudar({desperta:true});B.cena("Despertar",s.fruta,"Sua técnica ganhou um novo poder.");
     }else if(op.startsWith('forjar')){
        const inv=Era.inventario(),item=inv.find(i=>String(i.id)===op.slice(6)&&i.equipado);

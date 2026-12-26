@@ -46,6 +46,28 @@ window.MarVivo=(()=>{
      raiz.add(etiqueta);
      etiqueta.setInteractive({useHandCursor:true}).on('pointerdown',()=>ir(item));
    });
+   const patrulhas=[[725,490],[4090,1550],[2250,2710],[3750,745]].map(([x,y],j)=>{
+      const p=cena.add.container(x,y).setDepth(8);
+      const fragata=cena.add.image(0,0,'itens',18).setTint(0xa0e8ff).setDisplaySize(92,92);
+      const bandeira=cena.add.text(0,49,'Marinha',{fontFamily:'Barlow',fontSize:'16px',backgroundColor:'#06457a',padding:{x:9,y:4},color:'#fff'}).setOrigin(.5);
+      p.add([fragata,bandeira]);return {p,x,y,j,fragata,bandeira};
+   });
+   let alerta=false;
+   function navegarPatrulhas(){
+     const instante=Date.now()/1000,hostil=Era.bandeira==='vermelha'&&Era.recompensa()>0;
+     let viu=false;
+     for(const {p,x,y,j,fragata,bandeira} of patrulhas){
+        const acao=hostil&&perto(p)<385&&Math.hypot(barco.x-x,barco.y-y)<620;
+        const dx=(acao?barco.x:x+Math.sin(instante*.15+j)*265)-p.x;
+        const dy=(acao?barco.y:y+Math.cos(instante*.15+j)*177)-p.y;
+        const passo=Math.min(1,(acao?16:9)/Math.max(1,Math.hypot(dx,dy)));
+        p.setPosition(p.x+dx*passo,p.y+dy*passo);fragata.setFlipX(dx<0);
+        bandeira.setText(acao?'⚠ Perseguição':'Marinha');
+        if(acao&&perto(p)<146)viu=true
+     }
+     if(viu&&!alerta)log('Fragata no encalço! Abra o radar para enfrentar o almirante ou saia do alcance.');
+     alerta=viu;
+   }
    function pintar(canvas){
       const ctx=canvas.getContext("2d"),z=canvas.width/tamanho.w;
       ctx.setTransform(z,0,0,z,0,0);
@@ -58,6 +80,7 @@ window.MarVivo=(()=>{
       }
       for(const i of ilhas)marca(i,35,'#709fa2');
       for(const e of eventos)marca(e,63,cores[e.id]);
+      for(const v of patrulhas)marca(v.p,42,'#6caaff');
       marca(barco,135,'#036576');marca(barco,80,'#fff');
    }
    function ir(p){
@@ -68,23 +91,47 @@ window.MarVivo=(()=>{
          rumo({x:barco.x<2800?2630:2970,y:1720});
       }else rumo(p);Era.som('mapa');
    }
+   function mergulhar(){
+      const pos=barco.x<2800?0:1,rotas=pos?['direita','esquerda','esquerda']:['esquerda','direita','esquerda'];
+      const chave=pos+'-'+ciclo;
+      if(B.estado().grutas?.includes(chave))return $('eco').textContent='Você já visitou esta gruta nesta hora.';
+      let profundidade=0,ar=5;
+      const pistas=['O reflexo azul corta a pedra à ','Uma corrente de bolhas puxa à ','O coral dourado aponta à '];
+      function decidir(lado){
+         if(lado===rotas[profundidade])profundidade++;
+         if(lado)ar--;
+         if(profundidade===3){
+            const s=B.estado();if(s.grutas?.includes(chave))return;
+            if(!B.ganhar({nome:pos?'Coral noturno':'Pérola de luz',tipo:'tesouros',raridade:'Raro'}))return $('eco').textContent='Mochila cheia.';
+            B.mudar({grutas:[...(s.grutas||[]).slice(-3),chave],materia:s.materia+2,proximaPesca:Date.now()+20000});Era.som('premio');
+            $('eco').textContent='Tesouro encontrado! Você recuperou dois lingotes e '+(pos?'um coral noturno.':'uma pérola de luz.');return
+         }
+         if(ar<=0)return $('eco').textContent='O ar acabou e você precisou voltar à superfície.';
+         $('eco').innerHTML='Gruta · '+(profundidade+1)+'/3 · Ar '+ar+'<br>'+pistas[profundidade]+rotas[profundidade]+'.<br><button data-gruta="esquerda">← Esquerda</button><button data-gruta="direita">Direita →</button>';
+         $('eco').querySelectorAll('button').forEach(b=>b.onclick=()=>decidir(b.dataset.gruta))
+      }
+      decidir();
+   }
    function atividade(op){
       const s=B.estado(),tesouro=eventos.find(e=>e.id===0&&perto(e)<140),agora=Date.now();
       const aviso=t=>$('eco').textContent=t;
+      if(op==='patrulha'&&alerta){menu.close();Era.navegar('batalha.html?origem=mundo&chefe=almirante&rank=B');return}
+      if(op==='patrulha')return aviso('A fragata já se afastou.');
       if(op==='fantasma'){menu.close();Era.navegar('batalha.html?chefe=espectro&origem=mundo&rank=A');return}
-      if(op==='mergulho'&&(s.fruta||s.poderOnline))return aviso('O mar tira suas forças. Use o guincho sobre um naufrágio.');
+      if((op==='mergulho'||op==='gruta')&&(s.fruta||s.poderOnline))return aviso('O mar tira suas forças. Use o guincho sobre um naufrágio.');
       if(s.proximaPesca>agora)return aviso('Recolhendo a linha. Aguarde '+Math.ceil((s.proximaPesca-agora)/1000)+' s.');
+      if(op==='gruta')return mergulhar();
       if(op==='pesca'){
          const r=s.recursos||{};
          B.mudar({recursos:{...r,'Peixe-lanterna':(r['Peixe-lanterna']||0)+1},proximaPesca:agora+12000});
-         aviso('Peixe-lanterna pescado! Grelhe na cozinha a bordo ou na oficina da ilha.');
+         Contratos.registrar('pescar');aviso('Peixe-lanterna pescado! Grelhe na cozinha a bordo ou na oficina da ilha.');
       }else{
          if(op==='guincho'&&!tesouro)return aviso('Aproxime o navio de um naufrágio.');
          if(tesouro&&s.destrocados?.includes(tesouro.chave))return aviso('Você já explorou estes destroços nesta hora.');
          if(!B.ganhar({nome:tesouro?'Baú de Jade':'Pérola',tipo:tesouro?'tesouros':'materiais',raridade:tesouro?'Épico':'Incomum'}))return aviso("Mochila cheia.");
          const busca=tesouro?[...(s.destrocados||[]).slice(-11),tesouro.chave]:s.destrocados;
          B.mudar({destrocados:busca,proximaPesca:agora+25000,materia:s.materia+Number(!!tesouro)});
-         aviso(tesouro?'Destroços explorados. Baú de Jade e um lingote recuperados.':'Mergulho concluído. Uma pérola foi para a mochila.');
+         if(tesouro)Contratos.registrar('tesouro');aviso(tesouro?'Destroços explorados. Baú de Jade e um lingote recuperados.':'Mergulho concluído. Uma pérola foi para a mochila.');
       }
       Era.som('premio');
    }
@@ -95,7 +142,7 @@ window.MarVivo=(()=>{
       <canvas width="780" height="510" aria-label="Seu barco em branco. Toque no mapa para navegar."></canvas>
       <div class="sinais">${alvos.map((e,i)=>`<button data-zona="${i}" style="color:${cores[i]}">● ${e.nome} · ${Math.ceil(perto(e))} m</button>`).join('')}</div>
       <p id="eco" role="status">Toque no mapa ou em um sinal para navegar. A faixa vermelha divide os mares. O ponto branco é você.</p>
-      <button data-mar="pesca">Pescar</button><button data-mar="mergulho">Mergulhar</button>${perto(alvos[0])<140?'<button data-mar="guincho">Içar baú</button>':''}${perto(alvos[1])<140?'<button data-mar="fantasma">Abordar fantasma</button>':''}`;
+      <button data-mar="pesca">Pescar</button><button data-mar="gruta">Gruta submersa</button>${alerta?'<button data-mar="patrulha">Enfrentar almirante</button>':''}<button data-mar="mergulho">Mergulhar</button>${perto(alvos[0])<140?'<button data-mar="guincho">Içar baú</button>':''}${perto(alvos[1])<140?'<button data-mar="fantasma">Abordar fantasma</button>':''}`;
       const grande=menu.querySelector('canvas');pintar(grande);
       menu.onclick=e=>{
          if(e.target===$('fechar-radar'))return menu.close();
@@ -111,13 +158,15 @@ window.MarVivo=(()=>{
    $('cartinha').onclick=abrir;
    let anterior=null,ultimaOnda=0;
    function atualizar(){
+      navegarPatrulhas();
       pintar(mapa);
       const proximo=eventos.find(i=>perto(i)<(i.id<2?140:92));
       const label=painel.querySelector('span');
-      if(proximo!==anterior){
+      if(proximo!==anterior||label.dataset.alerta!==String(alerta)){
+         label.dataset.alerta=String(alerta);
          anterior=proximo;
-         label.textContent=proximo?.nome||'Radar e pesca';
-         painel.classList.toggle('alerta',!!proximo);
+         label.textContent=alerta?'⚠ Fragata':proximo?.nome||'Radar e pesca';
+         painel.classList.toggle('alerta',alerta||!!proximo);
          if(proximo)log(['Abra o radar para recuperar o baú.','Abra o radar para abordar o navio fantasma.','Redemoinho! Saia do vórtice para recuperar a velocidade.','Tsunami! A crista da onda arremessa seu navio.'][proximo.id]);
       }
       fator=proximo?.id===2?.34:1;

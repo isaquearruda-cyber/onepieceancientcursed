@@ -51,6 +51,14 @@
     `<p>Casco ${v?.casco??100}% · ${s.materia} lingotes · ${nomes[s.nivel]}</p>${v?.inicio?acao('reparar','Reparar casco +15%'):livre&&s.nivel<4?acao('construir','Construir '+nomes[s.nivel+1]+' · '+(s.nivel+1)+' lingotes'):'Estaleiro fechado'}`
    ];
    $('uso').innerHTML=sala===3||sala===4?(comida.map(i=>acao('usar'+E(i.id),E(i.nome)+' ×'+i.quantidade+' · +'+B.cura(i)+' HP')).join('')||'<p>Sem provisões nesta sala.</p>')+(sala===3?acao('cozinhar','Preparar caldo'):acao('repousar','Descansar · +50 HP')):uso[sala];
+   if(sala===3)$('uso').insertAdjacentHTML('beforeend',acao('banquete','Banquete · 1 carne + 1 peixe'));
+   if(v?.inicio&&!chegou&&v.casco<65){
+      const salvamento=v.casco===0,incendio=v.casco>30;
+      const perigo=salvamento?'Navio à deriva':incendio?'Incêndio na cozinha':'Vazamento no porão';
+      const alvo=salvamento?1:incendio?3:5;
+      $('uso').insertAdjacentHTML('afterbegin','<p class="aviso-casco">⚠ '+perigo+' · '+salas[alvo]+'</p>'+(sala===alvo?acao('socorro',salvamento?'Lançar bote de resgate':incendio?'Apagar o fogo':'Vedar casco','principal'):''));
+      $('casco').dataset.risco=incendio?'fogo':'agua'
+   }else delete $('casco').dataset.risco;
    if($('cor'))$('cor').onchange=e=>{B.mudar({cor:e.target.value});atualizar()};
    ultima=JSON.stringify({...v,relogio:null,chegou,oponente});
    relogio();
@@ -96,7 +104,17 @@
    }else if(id==='zarpar'||id==='sair'){
      if(id==='zarpar'&&!confirm('Iniciar a viagem de '+v.horas+' horas reais para todos a bordo?'))return;
      await B.baixar(id);
-   }else if(id==='canhao'||id==='reparar'){
+   }else if(id==='banquete'){
+     const r=s.recursos||{};
+     if(!r.Carne||!r['Peixe-lanterna'])throw Error('Cace e pesque para reunir 1 carne e 1 peixe.');
+     B.mudar({recursos:{...r,Carne:r.Carne-1,'Peixe-lanterna':r['Peixe-lanterna']-1},descanso:100,comida:100,sede:100,comeu:Date.now()});
+     B.vida(B.vital().max);B.cena('Cozinha','Banquete a bordo','Sua vida, sede, fome e descanso foram restaurados.');
+     document.dispatchEvent(new Event('banquete'));
+   }else if(id==='canhao'||id==='reparar'||id==='socorro'){
+     if(id==='socorro'){
+        if(!v||v.casco>=65)return;
+        id='reparar';Era.som('onda');
+     }
      if(!v?.inicio||fim(v))return;
      if(v.rede)await B.baixar(id);
      else{

@@ -8,7 +8,7 @@
  };
  function botar(x,y,cor,nome,pai,eu=false){
     const el=document.createElement('div');el.className='trip'+(eu?' proprio':'');
-    el.innerHTML='<em>'+E(nome)+'</em>'+B.avatar();
+    el.innerHTML='<em>'+E(nome)+'</em>'+B.avatar(eu?Era.p.raca:'Humano');
     pai.append(el);el.style.left=x+'%';el.style.top=y+'%';
     if(/^#[a-f0-9]{6}$/i.test(cor))el.lastChild.style.setProperty('--casaca',cor);
     return el
@@ -96,10 +96,12 @@
       if(k==='doar')B.mudar({prestigio:{...s.prestigio,[porto]:(s.prestigio?.[porto]||0)+2}});
       falar(nome?nome+' foi para a mochila.':'Concluído.');
    }
+   const etapa=({treinar:'treino',trabalhar:'oficio',floresta:'ervas'})[k]||k;
+   if(k!=='plantar'||s.colheita)Contratos.registrar(etapa);
    oficio();Era.som("metal");
  }
  if($('tripulacao')||$('oficio')){
-   oficio();
+   oficio();document.addEventListener("banquete",oficio);
    document.addEventListener('click',e=>{const b=e.target.closest('[data-vida]');if(b)fazer(b.dataset.vida);if(e.target.closest('[data-faz^=usar]'))oficio()});
    if(sala)setInterval(()=>{if(!document.hidden&&B.ler()?.rede)mesa()},6500)
  }
@@ -113,12 +115,13 @@
          me.classList.add('andando');me.style.left=x+'%';me.style.top=y+'%';
          setTimeout(()=>me.classList.remove('andando'),420)
       };
+      document.addEventListener('passo3d',e=>mover(...e.detail));
       sala.addEventListener('click',e=>{
         const r=campo.getBoundingClientRect(),p=e.target.closest('[data-sala]');
-        mover((e.clientX-r.left)*100/r.width,p?parseFloat(p.style.top):(e.clientY-r.top)*100/r.height);
+        mover(p?parseFloat(p.style.left):(e.clientX-r.left)*100/r.width,p?parseFloat(p.style.top):(e.clientY-r.top)*100/r.height);
       });
       addEventListener('keydown',e=>{
-         if(e.target.closest('input,button,select,textarea')||!e.key.startsWith('Arrow'))return;
+         if(document.querySelector('#palco-vivo[open]')||e.target.closest('input,button,select,textarea')||!e.key.startsWith('Arrow'))return;
          e.preventDefault();mover(x+(e.key==='ArrowRight'?6:e.key==='ArrowLeft'?-6:0),e.key==='ArrowDown'?76:e.key==='ArrowUp'?49:y)
       });
    }
@@ -127,6 +130,7 @@
       atualizando=true;
       try{
          const lista=await Onda.pedir('presenca',{local:'ilha-'+porto,x:Math.round(parseFloat(me.style.left)||50),y:Math.round(parseFloat(me.style.top)||64),cor:B.estado().roupa||Era.p.modelo?.roupa||'#782c52'});
+         if(sala)document.dispatchEvent(new CustomEvent("presenca3d",{detail:lista}));
          for(const [id,ent] of outros)if(!lista.some(i=>i.jogador===id)){ent.remove();outros.delete(id)}
          for(const i of lista){
            if(!outros.has(i.jogador))outros.set(i.jogador,botar(i.x,i.y,i.cor,i.nome,campo));
@@ -143,17 +147,28 @@
    const nomes=['Isa','Gael','Suri','Breno','Sol','Luna'];
    const npc=botar(39,62,'#c63c33',nomes[pos%6],ilha);
    npc.classList.add("passeante");npc.tabIndex=0;npc.setAttribute("role","button");
+   function turno(){
+      const h=new Date().getHours();
+      return h<6||h>=22?['Descansando',33,64]:h<11?['No cais',47,74]:h<16?['Trabalhando',28,63]:h<19?['Na praça',56,58]:['Na taverna',72,62]
+   }
+   function rotina(){
+      const [t,x,y]=turno();
+      npc.querySelector('em').textContent=nomes[pos%6]+' · '+t;
+      const repouso=t==='Descansando';
+      npc.style.left=(x+(repouso?0:Math.cos(Date.now()/15000)*4))+'%';npc.style.top=y+'%';
+      if(!repouso&&Era.mov){npc.classList.add('andando');setTimeout(()=>npc.classList.remove("andando"),2300)}
+   }
+   rotina();setInterval(rotina,Era.mov?7800:60000);
    npc.onclick=e=>{
      e.stopPropagation();
      const af=B.estado().amizade||{},p=Math.min(5,(af[porto]||0)+1);
      B.mudar({amizade:{...af,[porto]:p}});
-     $('quem').textContent=nomes[pos%6]+' · Afinidade '+p+'/5';
+     $('quem').textContent=nomes[pos%6]+' · '+turno()[0]+' · Afinidade '+p+'/5';
      $('lugar').textContent=Portos[porto]?.locais[p%3]||'Vila';
      $('dialogo').textContent=['Explore as ruínas para procurar frutas.','O mercado paga mais em outras ilhas.','O Calm Belt abriga Reis dos Mares.','As cartas do tesouro têm enigmas.','Vou contar um segredo. Traga pistas de cinco mares ao farol.'][p-1];
      $('escolhas').innerHTML='<a href="aventuras.html">Investigar ›</a>';
    };
    npc.onkeydown=e=>{if(e.key==='Enter')npc.click()};
-   if(Era.mov)setInterval(()=>{npc.style.left=(32+Math.random()*36)+'%';npc.style.top=(54+Math.random()*17)+'%';npc.classList.add('andando');setTimeout(()=>npc.classList.remove("andando"),2300)},6600);
  }
  function interior(el,n){
    el.classList.add('interior');el.style.setProperty('--recorte',(n%3)*50+'% '+Math.floor(n/3)*50+'%')

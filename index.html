@@ -11,18 +11,22 @@
 		<link rel="icon" href="favicon.ico" sizes="any">
 		<link rel="apple-touch-icon" href="assets/img/app-logo-192.png">
 		<link rel="stylesheet" href="estilo.css?v=20260705-unlock1">
-	<link rel="stylesheet" href="inicio.css?v=1">
+	<link rel="stylesheet" href="inicio.css?v=saga1">
     <script src="assets/vendor/three.min.js" defer></script>
-    <script src="modelo.js?v=1" defer></script>
-    <script src="inicio.js?v=1" defer></script>
+    <script src="linhagens.js?v=saga1"></script>
+    <script src="modelo.js?v=saga1" defer></script>
+    <script src="inicio.js?v=saga1" defer></script>
 </head>
 	<body id="abertura">
 		<audio id="musica-fundo" loop preload="auto">
-			<source src="assets/audio/mares/east.mp3" type="audio/mpeg">
+			<source src="assets/audio/drums-of-liberation.mp3" type="audio/mpeg">
 		</audio>
 
 		<main class="tela-login">
-			<div class="ceu-entrada" aria-hidden="true"></div>
+			<div class="ceu-entrada" aria-hidden="true"><video id="filme-porto" autoplay loop muted playsinline preload="metadata" poster="fundo-login.jpeg" disablepictureinpicture>
+                <source src="fundo-login.mp4" type="video/mp4">
+            </video></div>
+            <div class="painel-filme"><button type="button" id="som-entrada">Ativar som</button><button type="button" id="pausar-filme">Pausar vídeo</button></div>
 
 				<section class="marca-jogo" aria-label="Identidade do jogo">
 					<div class="selo-rpg">RPG ONLINE &nbsp; ✦ &nbsp; GRAND LINE</div>
@@ -93,7 +97,7 @@
 							</div>
 
 								<div class="campo-bloco">
-									<label for="raca">Raca</label>
+									<label for="raca">Raça</label>
 									<select id="raca" name="raca">
 									<option>Humanos</option>
 									<option>Kujas</option>
@@ -284,7 +288,7 @@
 					</button>
 					<h2>Ajustes do jogo</h2>
                     <div class="ajustes-mar"><label><input type="checkbox" id="efeitos-inicio"> Efeitos e movimento</label>
-                    <label><input type="checkbox" id="leve"> Gráficos leves</label>
+                    <label>Qualidade gráfica <select id="qualidade"><option value="0">Leve</option><option value="1">Equilibrada</option><option value="2">Alta</option><option value="3">Ultra</option></select></label>
                     <button id="cheia" type="button">Tela cheia</button></div>
 					<button class="opcao" id="botao-desenvolvedores" type="button" data-i18n="menu.developers">Desenvolvedores</button>
 					<button class="opcao" id="botao-reset-personagem" type="button" data-i18n="menu.resetCharacter">Reset Personagem</button>
@@ -509,7 +513,7 @@
 
 		<script src="supabase-config.js"></script>
 		<script src="banco-personagens.js?v=20260626-sync1"></script>
-		<script src="musica-fundo.js?v=onda1"></script>
+		<script src="musica-fundo.js?v=saga1"></script>
 		<script>
 			const botaoEntrar = document.getElementById("botao-entrar");
 			const botaoNovaAventura = document.getElementById("botao-nova-aventura");

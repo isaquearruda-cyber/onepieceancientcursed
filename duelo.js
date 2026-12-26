@@ -43,11 +43,11 @@ window.Duelo=(()=>{
     function tecnica(j){
         const id=Number(menu.value),grupo=id===0?5:Math.floor((id-1)/50);
         if(id===-1){
-           const s=Bordo.estado(),i=s.fruta==="Maré"?0:s.fruta==="Cristal"?1:2;
-           if(i===0)j.playerHp=Math.min(j.playerMaxHp,j.playerHp+40);
-           if(i===1||s.ramo===2)j.defendendo=true;
+           const s=Bordo.estado(),f=Poderes.ler(s.fruta)||Poderes.dados[0];
+           Poderes.ativar(j,f);
+           if(s.ramo===2)j.defendendo=true;
            if(s.ramo===1)j.playerHp=Math.min(j.playerMaxHp,j.playerHp+30);
-           return {nome:["Pulso oceânico","Muralha de cristal","Erupção solar"][i],poder:([1.75,1.6,2.28][i]+Math.min(10,s.maestria||0)*.05+(s.desperta?.55:0))*(s.ramo===0?1.2:1)};
+           return {nome:f.golpe,poder:(f.poder+Math.min(10,s.maestria||0)*.05+(s.desperta?.55:0))*(s.ramo===0?1.2:1)};
         }
         const bonus=id>0 ? .08+((id-1)%50)*.003 : 0;
         if(grupo===0) j.playerHp=Math.min(j.playerMaxHp,j.playerHp+26);
@@ -109,6 +109,9 @@ window.Duelo=(()=>{
     }
 
     function ataque(j){
+        if(Poderes.ler(Bordo.estado().fruta)?.tipo==='Logia'&&j.turno%2===0&&slug!=='almirante'&&(!chefe||j.turno%3)){
+           log("Logia · o golpe sem Haki atravessou você.");return 0
+        }
         if(!chefe)return 1;
         faseAtual(j);
         const especial=j.turno%3===0;
@@ -119,8 +122,11 @@ window.Duelo=(()=>{
         }
         return (1+(fase-1)*.23)*(especial?(slug==="almirante"?2.3:1.8):1);
     }
-    async function concluir(){
+    async function concluir(j){
         const s=Bordo.estado();
+        if(s.fruta&&j?.poderUsado===s.fruta&&Poderes.ler(s.fruta)?.alvo===slug){
+           Bordo.mudar({prova:s.fruta});log("Prova de despertar concluída.");
+        }
         Bordo.mudar({vitorias:s.vitorias+1,materia:s.materia+1,maestria:s.fruta?(s.maestria||0)+1:0,
           procurados:[...new Set([...(s.procurados||[]),slug].filter(Boolean))]});
         if(chefe&&obra&&String(obra.id)===busca.get("obra")){

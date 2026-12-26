@@ -28,6 +28,25 @@
       Bordo.cena("Descoberta · "+ilha.mar,ilha.nome,ilha.tipo,especial);
     }
     campo.style.setProperty("--clima",["none","saturate(.93) hue-rotate(-15deg)","sepia(.25)","hue-rotate(12deg) saturate(1.2)"][ordem%4]);
+    if(Era.mov&&localStorage.onda_leve!=='1'&&(bioma==='inverno'||especial===1)){
+       const particulas=document.createElement('div');
+       particulas.className=especial===1?'cinzas-ilha':'neve-ilha';particulas.ariaHidden='true';
+       for(let i=0;i<46;i++){
+          const m=document.createElement('i');m.style.cssText='left:'+Math.random()*99+'%;animation-delay:-'+Math.random()*9+'s;animation-duration:'+(3+Math.random()*6)+'s';particulas.append(m)
+       }
+       campo.append(particulas)
+    }
+    const hoje=Math.floor(Date.now()/86400000),tesouro=ref+'-'+hoje;
+    if(!(Bordo.estado().achados||[]).includes(tesouro)){
+       const pista=document.createElement('button');pista.className='brilho-ilha';pista.setAttribute('aria-label','Investigar brilho na praia');
+       pista.style.left=(14+(ordem*17+hoje)%70)+'%';pista.style.top=(80+(ordem*3)%9)+'%';pista.textContent='✧';campo.append(pista);
+       pista.onclick=e=>{
+         e.stopPropagation();const s=Bordo.estado();
+         if((s.achados||[]).includes(tesouro))return;
+         Bordo.mudar({achados:[...(s.achados||[]).filter(x=>x.endsWith('-'+hoje)),tesouro],materia:s.materia+1});
+         pista.remove();Bordo.cena('Achado na areia','Peça de naufrágio','Você recuperou um lingote. O próximo brilho surge amanhã.');
+       }
+    }
     function centralizar(){
         janela.scrollLeft=(campo.offsetWidth-janela.clientWidth)/2;
     }
@@ -49,12 +68,16 @@
         Era.som("voz");
         if(local==="cais"){Era.navegar("mundo.html");return}
         if(selvagem){
+            if(especial===1&&local==='loja')Contratos.registrar('cauda');
+            if(especial===0&&local==='loja')Contratos.registrar('baleia');
             const i=["loja","forte","taverna"].indexOf(local);
             $("lugar").textContent=ilha.locais[i];
             $("dialogo").textContent=especial===1?["Siga a trilha sem assustar a manada.","A erupção revelou minério para a forja.","O duelo dos gigantes abalou a floresta."][i]:especial===0?["A mata guarda um mapa perdido.","Os minks protegem sua cidade sobre o elefante.","A água sobe pela tromba. Segure firme!"][i]:"Pistas levam a uma nova expedição.";
             $("escolhas").innerHTML='<a href="aventuras.html?local='+[1,0,3][i]+'">Investigar ›</a>';
             return;
         }
+        if(ref==='east-foosha'&&local==='taverna')Contratos.registrar('taverna');
+        if(ref==='east-shells'&&local==='loja')Contratos.registrar('mercado');
         const mercado=local==="loja", forte=local==="forte";
         document.dispatchEvent(new CustomEvent('ilha:interior',{detail:mercado?2:forte?1:0}));
         campo.classList.add('dentro');ir(50,83);const voltar=document.createElement('button');voltar.className='voltar-praca';voltar.textContent='‹ Praça';voltar.onclick=e=>{

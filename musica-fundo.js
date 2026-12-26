@@ -1805,6 +1805,8 @@
 		function tocar() {
 			audio.play().catch(function () {
 				document.addEventListener("pointerdown", tocar, { once: true });
+                document.addEventListener("keydown", tocar, { once: true });
+                document.addEventListener("touchend", tocar, { once: true });
 			});
 		}
 		aplicar(localStorage.getItem(chave) === null ? 50 : localStorage.getItem(chave));
