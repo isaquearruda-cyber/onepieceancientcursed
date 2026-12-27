@@ -23,7 +23,14 @@ window.Era = (() => {
     function poder(item,slot) {
         return item && item.durabilidade!==0 && atributos[slot] ? Math.max(1,raridades.indexOf(item.raridade)+1)*atributos[slot][1]+(item.encanto||0)*3+(item.oficio&&p.profissao===item.oficio?8:0) : 0;
     }
-    function bonus(slot) {return poder(inventario().find(i=>i.equipado===slot),slot);}
+    function aurora(itens=inventario()) {
+        return new Set(itens.filter(i=>i.equipado&&i.conjunto==="Aurora"&&i.durabilidade!==0).map(i=>i.equipado)).size;
+    }
+    function bonus(slot) {
+        const itens=inventario();
+        const valor=poder(itens.find(i=>i.equipado===slot),slot);
+        return valor+((slot==='arma'||slot==='roupa')&&aurora(itens)>=2?6:0);
+    }
     function recompensa() {
         const progresso = ler("ultimoPersonagem",{}).progressoRpg || {};
         const mundo = ler("rpg_world_"+String(nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),{});
@@ -172,5 +179,5 @@ window.Era = (() => {
             tick();setInterval(tick,1000);
         });
     });
-    return {ler,p,nome,mov,bandeira,org,diario,gravar,noticia,inventario,bonus,poder,atributos,raridades,recompensa,ciclo,evento,som,navegar,distintivos,escapar};
+    return {ler,p,nome,mov,bandeira,org,diario,gravar,noticia,inventario,bonus,poder,aurora,atributos,raridades,recompensa,ciclo,evento,som,navegar,distintivos,escapar};
 })();

@@ -8,6 +8,7 @@
       const oficio=tipo==='ferramentas'?oficios[i]:undefined;
       const grau=oficio?1:Math.min(4,i%5);
       const item={nome,tipo,cura,oficio,raridade:Era.raridades[grau],preco:cura?cura*3:preco*[1,2,4,8,15][grau],origem:'Armazém'};
+      if(nome.endsWith('da aurora'))item.conjunto='Aurora';
       const slot=({armamentos:'arma',vestimentas:'roupa',navegacao:'naval'})[tipo]||'acessorio';
       item.descricao=cura?'Recupera '+cura+' HP.':(oficio?oficio+' · ':'')+'+'+Era.poder(item,slot)+' '+Era.atributos[slot][0]+(oficio?' · Bônus de ofício +8 já somado quando aplicável.':'');
       todos.push(item);
@@ -28,10 +29,11 @@
  function listar(){
     const itens=todos.filter(i=>(!f.value||i.tipo===f.value)&&normal(i.nome+' '+i.descricao).includes(normal(busca.value)));
     $('quantos').textContent=itens.length+' de '+todos.length+' itens';
-    g.innerHTML=itens.map(i=>`<article>${Bordo.icone(i)}<div><small>${i.raridade}</small><h3>${i.nome}</h3><span>${i.descricao}</span></div><button data-venda="${todos.indexOf(i)}">Comprar · ${i.preco.toLocaleString('pt-BR')} B</button></article>`).join('')||'<p>Nenhum produto encontrado.</p>';
+    g.innerHTML=itens.map(i=>`<article>${Bordo.icone(i)}<div><small>${i.raridade}</small><h3>${i.nome}</h3><span>${i.descricao}</span></div>${Relicario.classe(i)?'<button data-ver="'+todos.indexOf(i)+'" aria-label="Inspecionar '+i.nome+' em 3D">3D ↻</button>':''}<button data-venda="${todos.indexOf(i)}">Comprar · ${i.preco.toLocaleString('pt-BR')} B</button></article>`).join('')||'<p>Nenhum produto encontrado.</p>';
  }
  f.onchange=busca.oninput=listar;listar();
  g.onclick=e=>{
+   if(e.target.hasAttribute("data-ver"))return Relicario.abrir(todos[e.target.dataset.ver]);
    const i=todos[e.target.dataset.venda];if(!i)return;
    const p=progresso();
    if(p.berris<i.preco)return RpgFeedback.aviso('Berris insuficientes',[i.nome]);

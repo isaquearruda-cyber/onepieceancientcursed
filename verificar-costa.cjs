@@ -5,10 +5,10 @@ global.Bordo={estado:()=>({})};
 global.Era={mov:true};
 global.THREE=require('./assets/vendor/three.min.js');
 require('./mares-dados.js');
-require('./costa-arte.js');
+require('./materiais.js');require('./costa-arte.js');
 const sql=fs.readFileSync(__dirname+'/supabase/migrations/20261225010000_travessias.sql','utf8').replace(/\s/g,'');
 const ilhas=Object.keys(Portos);
-const fixos=[[0,28],[.32,26.3],[43,22],[37,22],[0,-38],[8.8,-7.52],[-9,-5.72],[48,22],[-1.4,20],[3.6,4.5],[-5,-4],[0,-47]];
+const fixos=[[0,28],[.32,26.3],[43,22],[37,22],[0,-38],[8.8,-7.52],[-9,-5.72],[48,22],[-1.4,20],[3.6,4.5],[-5,-4],[0,-47],[-26,22],[-28,-6],[18,27],[-5,31],[2.41,-12.5]];
 for(const id of ilhas){
    const rota=Rumos.trace('east-foosha',id);
    assert.equal(rota.at(-1),id);
@@ -27,3 +27,31 @@ for(const id of ilhas){
    }
 }
 console.log(ilhas.length+' ilhas com rotas e pontos de interação verificados em duas qualidades gráficas.');
+
+// Os controles de físico deformam regiões e articulações independentes.
+// Não permitir a regressão para seis escalas diferentes de uma única malha.
+global.Era.p={};
+require('./linhagens.js');require('./modelo.js');
+const medir=(c,info=Linhagens.ler('Humano'))=>Estaleiro.medidas(Estaleiro.limpar(c),info);
+for(const [k,alvo,fixo] of [
+   ['ombros','ombro','quadril'],['cintura','cintura','peito'],['quadris','quadril','ombro'],
+   ['bracos','braco','coxa'],['pernas','coxa','braco'],['tronco','ombroY','canela'],['musculos','biceps','cabeca']
+]){
+   const a=medir({[k]:1}),b=medir({[k]:2});
+   assert.ok(a[alvo]<b[alvo],k);assert.equal(a[fixo],b[fixo],k)
+}
+for(const raca of Linhagens.lista){
+   const proporcoes=new Set();
+   for(let porte=0;porte<6;porte++){
+      const alturas=[3,1,0,2,4].map(altura=>medir({altura,porte},raca));
+      assert.ok(alturas.every((v,i)=>!i||v.altura>alturas[i-1].altura),raca.nome);
+      proporcoes.add(alturas[2].cintura/alturas[2].ombro);
+   }
+   assert.equal(proporcoes.size,6,raca.nome);
+   const b=Estaleiro.criar({porte:5,musculos:3,altura:4,ombros:2,pernas:2,bracos:2},[],raca);
+   const vol=new THREE.Box3().setFromObject(b.raiz);
+   assert.ok(Number.isFinite(vol.min.y)&&Number.isFinite(vol.max.y)&&!vol.isEmpty(),raca.nome);
+   assert.equal(b.raiz.scale.x,b.raiz.scale.y);
+   assert.equal(b.raiz.scale.z,b.raiz.scale.y);
+}
+console.log(Linhagens.lista.length+' linhagens, seis físicos, cinco alturas e articulações verificados.');

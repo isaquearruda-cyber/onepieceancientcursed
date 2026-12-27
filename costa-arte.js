@@ -24,7 +24,7 @@ window.CostaArte=(()=>{
  });
  // Agrupar as peças rígidas de cada osso sem perder as articulações.
  function estilizar(b,longe=false,qualidade=1){
-   const vivos=new Set([b.raiz,b.cabeca,b.tronco,b.echarpe,...b.pernas,...b.bracos,...b.joelhos,...b.cotovelos,...b.asas,...b.olhos]);
+   const vivos=new Set([b.raiz,b.cabeca,b.tronco,b.echarpe,...b.pernas,...b.bracos,...b.joelhos,...b.cotovelos,b.cauda,...b.capas,...b.asas,...b.olhos]);
    if(!longe)for(const [m] of b.mechas)vivos.add(m);
    const grupos=new Map();
    b.raiz.updateMatrixWorld(true);
@@ -35,7 +35,7 @@ window.CostaArte=(()=>{
       if(!grupos.has(p))grupos.set(p,{inversa:p.matrixWorld.clone().invert(),p:[],n:[],c:[],i:[],retirar:[]});
       const g=grupos.get(p),mat=g.inversa.clone().multiply(o.matrixWorld),nm=new T.Matrix3().getNormalMatrix(mat);
       let geo=o.geometry;
-      geo=simplificar(geo,longe,qualidade);
+      if(!geo.userData.esculpida)geo=simplificar(geo,longe,qualidade);
       const a=geo.attributes,v=vet(),base=g.p.length/3,c=o.material.color;
       for(let j=0;j<a.position.count;j++){
          v.fromBufferAttribute(a.position,j).applyMatrix4(mat);g.p.push(v.x,v.y,v.z);
@@ -49,7 +49,7 @@ window.CostaArte=(()=>{
    for(const [pai,g] of grupos){
       const geo=new T.BufferGeometry();
       for(const [ch,v] of [['position',g.p],['normal',g.n],['color',g.c]])geo.setAttribute(ch,new T.Float32BufferAttribute(v,3));
-      geo.setIndex(g.i);const m=new T.Mesh(geo,mCel);pai.add(m);m.castShadow=false;
+      geo.setIndex(g.i);const m=new T.Mesh(geo,mCel);pai.add(m);m.castShadow=!longe&&qualidade>=2;
       for(const o of g.retirar){o.removeFromParent();o.geometry.dispose();o.material.dispose()}
    }
    return b
@@ -78,11 +78,23 @@ window.CostaArte=(()=>{
    const escolher=a=>a[Math.floor(rnd()*a.length)],f=semente%71;
    const tesouros=[[-6,26],[28,-32],[-31,3],[-3.5,15],[6,19],[16,23],[-15,8],[14,8],[-5,-19],[19,-24]];
    const feras=[[-19,0],[0,-21],[25,0],[-28,-25],[19,35]];
-   const clareiras=[...tesouros,...feras,[-16,-24],[0,-47],[0,-38],[-9,-5.72],[8.8,-7.52],[29,19]];
+   // Variação determinística do saque e dos encontros por porto.
+   for(const [i,pt] of tesouros.entries())if(i!==0&&i!==6&&i!==4){
+      pt[0]+=sin(semente+i*7)*.85;pt[1]+=cos(semente+i)*1.08
+   }
+   const clareiras=[...tesouros,...feras,[-15.9,-18],[-16,-24],[-26,22],[-28,-6],[18,27],[-5,31],[2.41,-12.5],[0,-47],[0,-38],[-9,-5.72],[8.8,-7.52],[29,19]];
    const ocupado=(x,z,r)=>clareiras.some(([a,b])=>hypot(a-x,b-z)<r+(b===-47?5:1.75));
    const obst=[],moinhos=[],luzes=[],planos=new Map(),lotes=new Map(),temp=new T.Object3D();
    const geo={bloco:new T.BoxGeometry(),bola:new T.IcosahedronGeometry(1,qualidade===3?1:0),rocha:new T.DodecahedronGeometry(1),poste:new T.CylinderGeometry(1,1,1,7),pico:new T.CylinderGeometry(.015,1,1,9),tronco:new T.CylinderGeometry(.65,1,1,9),folha:new T.ConeGeometry(1,1,5),chao:new T.CircleGeometry(1,16)};
-   const lambert=new T.MeshLambertMaterial({flatShading:true,side:T.DoubleSide});
+   const tintas=Materiais.preparar(qualidade);
+   geo.moita=tintas.moita;
+   geo.piramide=new T.ConeGeometry(1,1,4);
+   geo.copa=new T.IcosahedronGeometry(1,qualidade>1?1:0);
+   const m=geo.copa.attributes.position;
+   for(let i=0;i<m.count;i++){
+      const x=m.getX(i),y=m.getY(i),z=m.getZ(i),f=1+.11*sin(x*8+y*7-z*5);
+      m.setXYZ(i,f*x,f*y,f*z);geo.copa.attributes.normal.setXYZ(i,x,y,z)
+   }
    function fixo(g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
      const tile=g+':'+Math.floor(x/40)+':'+Math.floor(z/40);
      if(!lotes.has(tile))lotes.set(tile,[]);
@@ -91,20 +103,20 @@ window.CostaArte=(()=>{
    }
    const bloco=(...a)=>fixo('bloco',...a),poste=(c,x,y,z,r,h,...a)=>fixo('poste',c,x,y,z,r,h,r,...a);
    function solto(pai,tipo,c,x,y,z,w,h,d){
-     if(!planos.has(c))planos.set(c,new T.MeshLambertMaterial({color:c,side:T.DoubleSide,flatShading:true}));
+     if(!planos.has(c))planos.set(c,new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));
      const p=new T.Mesh(geo[tipo],planos.get(c));p.position.set(x,y,z);p.scale.set(w,h,d);pai.add(p);return p
    }
    const circulo=(x,z,r)=>obst.push({x,z,r});
    function agrupar(){
       for(const [tile,l] of lotes){
          const k=tile.split(":")[0];
-         const obj=new T.InstancedMesh(geo[k],lambert,l.length);
+         const obj=new T.InstancedMesh(geo[k],tintas.material(k),l.length);
          l.forEach(([m,c],i)=>{obj.setMatrixAt(i,m);obj.setColorAt(i,c)});
-         obj.castShadow=k!=='folha';obj.receiveShadow=k==='bloco';obj.computeBoundingSphere();cena.add(obj)
+         obj.castShadow=k!=='folha'&&k!=='moita';obj.receiveShadow=k!=='copa';obj.computeBoundingSphere();cena.add(obj)
       }
       lotes.clear()
    }
-   const forma=(x,z)=>hypot((x+25)/89,(z+14)/86)+.043*sin(.078*x+f)*cos(.156*z)+.013*sin(.34*x+.21*z);
+   const forma=(x,z)=>hypot((x+25)/(90+6*sin(f)),(z+14)/(87+6*cos(f)))+.043*sin(.078*x+f)*cos(.156*z)+.013*sin(.34*x+.21*z);
    const trilha=(x,z)=>min(abs(x-2.4*sin(z*.106)),abs(z-4*sin(x*.11)),x>0?abs(z-22+.8*sin(.3*x)):99,z<-4?abs(x+35+sin(z*.17)*3):99);
    function nivel(x,z){
       const borda=forma(x,z);
@@ -119,7 +131,7 @@ window.CostaArte=(()=>{
       return mar*(1-rampa(15,38,x)*(1-rampa(4,18,abs(z-22))))+(.92-.043*max(0,x-46))*rampa(15,38,x)*(1-rampa(4,18,abs(z-22)))
    }
    const altura=(x,z)=> (x>36&&x<66&&abs(z-22)<2.06)?max(1.16,nivel(x,z)):nivel(x,z);
-   const costa=neve?0xdee9f1:seco?0xe8b75c:0x88bd4e,pasto=neve?0xb5d1df:seco?0xc9a354:0x469158;
+   const costa=neve?0xdee9f1:seco?0xe8b75c:0x85b64b,pasto=neve?0xb5d1df:seco?0xc9a354:0x378474;
    const terreno=new T.PlaneGeometry(212,204,qualidade>=2?158:112,qualidade>=2?152:108);
    terreno.rotateX(-pi/2);terreno.translate(-23,0,-13);
    const a=terreno.attributes.position,colores=[];
@@ -132,16 +144,16 @@ window.CostaArte=(()=>{
       colores.push(c.r,c.g,c.b)
    }
    terreno.setAttribute('color',new T.Float32BufferAttribute(colores,3));terreno.computeVertexNormals();
-   const solo=new T.Mesh(terreno,new T.MeshLambertMaterial({vertexColors:true}));solo.receiveShadow=true;cena.add(solo);
+   const solo=new T.Mesh(terreno,tintas.pintar(new T.MeshLambertMaterial({vertexColors:true}),'terra'));solo.receiveShadow=true;cena.add(solo);
    // As colisões precisam coincidir em todos os níveis de detalhe.
    seed=semente;
    const luz=new T.HemisphereLight(0xfff7e1,0xbac7fa,1.65),sol=new T.DirectionalLight(0xffecc3,2.05);
    sol.position.set(-36,52,28);cena.add(luz,sol,sol.target);
    if(qualidade>=2){
       renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-      renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+      renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
       sol.castShadow=true;sol.shadow.mapSize.setScalar(qualidade===3?2048:1024);
-      Object.assign(sol.shadow.camera,{left:-44,right:44,top:44,bottom:-44,near:.5,far:165});sol.shadow.camera.updateProjectionMatrix();
+      Object.assign(sol.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:.5,far:165});sol.shadow.camera.updateProjectionMatrix();
       sol.shadow.normalBias=.055;sol.shadow.bias=-.00029
    }
    const ceu=new T.Mesh(new T.SphereGeometry(350,28,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{cima:{value:cor(0x2085d6)},base:{value:cor(0xffeac8)},reloj:{value:0}},
@@ -154,6 +166,9 @@ window.CostaArte=(()=>{
          float s=dot(d,normalize(vec3(-.49,.36,-.78)));c+=vec3(1.,.87,.56)*(smoothstep(.996,.997,s)+.2*pow(max(0.,s),15.));
          vec2 uv=d.xz*2.4/(y+.05)+reloj*.009;float f=n(uv)+.46*n(uv*2.5)+.17*n(uv*6.);
          c=mix(c,mix(base,vec3(1.),.74),.86*smoothstep(.02,.19,y)*smoothstep(.84,.966,f));
+         vec2 estrelas=d.xz/(.6+y)*330.;
+         float estrela=step(.987,r(floor(estrelas)))*(1.-smoothstep(.04,.23,length(fract(estrelas)-.5)));
+         c+=estrela*(1.-smoothstep(.08,.24,cima.r))*smoothstep(.08,.6,y);
          gl_FragColor=vec4(c,1.);
          #include <colorspace_fragment>
       }`}));
@@ -161,13 +176,20 @@ window.CostaArte=(()=>{
    function montarCeu(){cena.fog=new T.FogExp2(0xbadeee,.0092);cena.add(ceu)}
    ceu.renderOrder=2;
    const mar=new T.Mesh(new T.PlaneGeometry(640,640,74,74),new T.ShaderMaterial({
-     uniforms:{tempo:{value:0},dia:{value:1},nuvem:{value:alto?1:0}},
+     uniforms:{tempo:{value:0},dia:{value:1},nuvem:{value:alto?1:0},oleo:tintas.ruido},
      vertexShader:`uniform float tempo;varying vec3 p;void main(){vec3 a=position;a.z+=.12*sin(a.x*.7+tempo)*cos(a.y*.31+tempo);p=(modelMatrix*vec4(a,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-     fragmentShader:`uniform float tempo,dia,nuvem;varying vec3 p;void main(){
+     fragmentShader:`uniform float tempo,dia,nuvem;uniform sampler2D oleo;varying vec3 p;void main(){
        vec2 a=p.xz;float v=sin(a.x*.87+tempo)*sin(a.y*1.12-tempo)+.27*cos(a.x*2.62+a.y*2.+tempo);
        float dist=length((a+vec2(25,14))/vec2(89,86));
        vec3 c=mix(vec3(.025,.67,.69),vec3(.018,.205,.53),smoothstep(.84,1.49,dist+v*.024));
-       c+=.065*v+.38*smoothstep(1.06,1.24,v);
+       vec2 ondas=texture2D(oleo,a*.067+tempo*vec2(.002,.009)).rg+texture2D(oleo,a.yx*.045-tempo*vec2(.012,.005)).gr-1.;
+       vec3 normalOnda=normalize(vec3(ondas.x*.21,1.,ondas.y*.21));
+       vec3 obs=normalize(cameraPosition-p);
+       float reflexo=pow(1.-max(dot(obs,normalOnda),0.),4.);
+       float brilho=pow(max(0.,dot(reflect(-obs,normalOnda),normalize(vec3(-.49,.36,-.78)))),86.);
+       c=mix(c,vec3(.57,.81,.96),reflexo*.76);
+       c+=.052*v+.19*smoothstep(1.04,1.24,v+ondas.x*.47)+vec3(1.,.85,.49)*brilho;
+       c+=.57*(1.-smoothstep(.003,.017,abs(dist-.941+ondas.x*.043+v*.011)));
        c+=.4*(1.-smoothstep(.013,.029,abs(dist-.943+v*.018)));
        c=mix(c,vec3(.84,.95,1.),max(nuvem*.86,smoothstep(84.,232.,length(p-cameraPosition))));
        gl_FragColor=vec4(c*(.32+.68*dia),1.);
@@ -244,7 +266,13 @@ window.CostaArte=(()=>{
          barril(x+2.91,y,frente+1.03);barril(x+1.87,y,frente+1.36)
       }
    }
-   if(!selva)casas.forEach(a=>casa(...a));
+   if(!selva)casas.forEach(([x,z,w,id],j)=>{
+      if(j>3){
+         x+=1.63*sin(f+j*2);z+=1.34*cos(f+j);
+         if(ocupado(x,z,w*.62))return
+      }
+      casa(x,z,w,id)
+   });
    // Fazenda e torre de sinalização.
    function torre(x,z,molino){
      const y=nivel(x,z),h=molino?10:15;
@@ -287,7 +315,7 @@ window.CostaArte=(()=>{
    }
    obst.push({x:58,z:14,w:3.86,d:8.26});
    const limiteRua=selva?3:4;
-   const paleta=neve?[0xdaefff,0x73949c,0x4d836c]:coral?[0xe77873,0xf8b9bf,0xaf789e]:seco?[0x8eac50,0x849341,0x66854b]:[0x59974b,0x85ba43,0x367748,0x408b46,0xa5c94a];
+   const paleta=ref==='novo-wano'?[0xdf8b9c,0xf7a9c8,0xeac1dd,0xffd5da]:neve?[0xdaefff,0x73949c,0x4d836c]:coral?[0xe77873,0xf8b9bf,0xaf789e]:seco?[0x8eac50,0x849341,0x66854b]:[0x59974b,0x85ba43,0x367748,0x408b46,0xa5c94a];
    function arvore(x,z,h){
      const y=nivel(x,z),r=h*.059;
      circulo(x,z,r);
@@ -298,7 +326,7 @@ window.CostaArte=(()=>{
        for(const k of [-1,1])fixo('tronco',madeira,x+r*k,y+h*.48,z,r*.57,h*.356,r*.6,0,.2,-k*.49);
        for(let j=0;j<7;j++){
           const t=j*2.39,sinA=sin(t),v=h*(.174+.081*rnd());
-          fixo('bola',escolher(paleta),x+sinA*h*.224,y+h*(.6+j*.046),z+cos(t)*h*.22,v,v*.88,v,.25,t,.12)
+          fixo('copa',escolher(paleta),x+sinA*h*.224,y+h*(.6+j*.046),z+cos(t)*h*.22,v,v*.88,v,.25,t,.12)
        }
      }
    }
@@ -331,6 +359,107 @@ window.CostaArte=(()=>{
       for(let i=0;i<20;i++)fixo('tronco',0x655746,-6+cos(i)*5,6,-42+sin(i)*6,3,27,3,.105,i,.2);
       for(let i=0;i<45;i++)fixo('bola',escolher(paleta),-6+cos(i)*rnd()*16,21+8*rnd(),-42+sin(i)*rnd()*14,9,6,9)
    }
+   // Cada região tem marcos e pontos de coleta próprios, preservando as saídas e os caminhos.
+   const wano=ref==='novo-wano',agua=ref==='paraiso-water-seven',fundo=ref==='novo-fishman-island';
+   const flutuantes=[];
+   if(wano){
+      for(let i=0;i<5;i++){
+         const r=8-i;
+         bloco(0xffeed8,18,6+i*4,-45,r*1.62,4,r*1.57);
+         fixo('pico',0x264053,18,8.64+i*4,-45,r*1.87,4.6,r*1.87,0,.77);
+         for(const k of [-1,1]){
+           poste(0xae302d,18+k*r*.72,6+i*4,-45+r*.79,.36,4);
+
+         }
+      }
+      for(const z of [-12,-26]){
+        for(const k of [-1,1])poste(0xad2926,3.45*k,nivel(0,z)+3,z,.29,6.4);
+        bloqueTorii(z)
+      }
+      function bloqueTorii(z){
+        const y=nivel(0,z);
+        bloco(0xba302a,0,y+5.18,z,8.9,.38,.4);bloco(0x272039,0,y+6.38,z,10,.52,1);
+        bloco(0xebae54,0,y+5.74,z,.8,1.15,.24)
+      }
+   }
+   if(seco){
+      for(const [x,z,r] of [[-51,-30,22],[-82,-51,16],[41,-56,18]]){
+         fixo('piramide',0xdf9850,x,nivel(x,z)+r*.6-2,z,r,r*1.2,r,0,pi/4);
+         fixo('piramide',0xffcf58,x,nivel(x,z)+r*1.14-2,z,r*.12,r*.147,r*.12,0,pi/4);
+         obst.push({x,z,w:r*.69,d:r*.69})
+      }
+   }
+   if(alto){
+     for(let i=0;i<9;i++){
+        const x=-89+21*i,z=-60-cos(i)*33,y=18+sin(i*7)*9;
+        fixo('pico',0x789fa7,x,y,z,10,13,10,pi,0);
+        for(let j=-2;j<=2;j++)fixo('bola',0xfff8ef,x+j*3,y+6,z,5,3.1,6);
+        fixo('bola',0x81cd79,x,y+7,z,7.4,2.8,7.4);
+        for(let j=0;j<3;j++)poste(0xfff1c4,x+3*j-3,y+11,z,.5,9-j*2)
+     }
+   }
+   if(agua){
+      for(const x of [-35,36]){
+         for(let i=0;i<10;i++){
+           const z=-47+i*8;
+           bloqueCanal(x,z,nivel(x,z))
+         }
+      }
+      function bloqueCanal(x,z,y){
+         bloco(0x29b8cd,x,y+.2,z,6,.34,8.2);
+         for(const k of [-1,1]){
+           bloco(0xede1be,x+k*3.3,y+.3,z,.56,1.57,8.2);
+           poste(0xc5836e,x+k*3.3,y+.75,z,.5,2.4)
+         }
+         if(z===1||z===25||z===-23)bloco(0x976649,x,y+.75,z,8,.45,3.8)
+      }
+   }
+   if(fundo||coral){
+      for(let j=0;j<23;j++){
+         const x=sin(j*2.41)*31,z=-12+32*cos(j*2.41);
+         if(trilha(x,z)<2.6)continue;
+         for(let i=0;i<6;i++){
+           const h=.8+sin(i)*.6;
+           fixo('tronco',j%2?0xff7b72:0xa78adf,x+cos(i)*.28,nivel(x,z)+h*.46,z+sin(i)*.28,.12,h,.16,.4,i,.24)
+         }
+      }
+      for(let j=0;j<29;j++){
+         const o=new T.Mesh(geo.bola,new T.MeshBasicMaterial({color:0x97edff,transparent:true,opacity:.19,depthWrite:false}));
+         o.scale.setScalar(.13+.43*(j%5)/5);o.position.set(21*sin(j*2.11),1,-14+23*cos(j*1.61));cena.add(o);flutuantes.push(o)
+      }
+   }
+   if(ref==='east-foosha'||ref==='east-syrup'){
+      for(let j=0;j<2;j++){
+         const x=j?-28:25;
+         for(let i=0;i<14;i++){
+            const z=6+i*.7;
+            bloco(0x896039,x,nivel(x,z),z,9,.37,.387);
+            for(let k=-4;k<=4;k++)fixo('folha',i%2?0x93bb48:0xf5c049,x+k,nivel(x+k,z)+.31,z,.25,.87,.148,.16,k,.18)
+         }
+         for(const k of [-1,1])for(let l=0;l<8;l++){
+            const z=5+l*1.7,y=nivel(x+k*5,z);poste(vigas,x+k*5,y+.48,z,.088,1.02);
+            if(l<7)bloco(madeira,x+k*5,y+.69,z+.8,.12,.16,1.77)
+         }
+      }
+   }
+   if(/shells|loguetown|lobby|dressrosa|drum|lvneel|mary|mariejois/.test(ref)){
+      for(const k of [-1,1]){
+         const x=22+k*6;
+         poste(0xd9ccc2,x,11,-45,3.38,14);
+         poste(0x8995a5,x,17.71,-45,3.74,1.44);
+         fixo('pico',0x3d596f,x,21,-45,4.04,6,4.04)
+      }
+      bloco(0xe8ded1,22,9,-45,14,13,7);
+      for(let j=0;j<4;j++)bloco(0x304455,17+j*3,13,-41.44,1.14,2.37,.42)
+   }
+   if(/egghead|spider|weatheria/.test(ref)){
+      for(let i=0;i<7;i++){
+         const x=22+i*4,z=-41-i*3;
+         poste(0xd3e4ef,x,12,z,3,20+sin(i)*6);
+         for(let j=0;j<4;j++)poste(j%2?0x65fbfe:0x196590,x,16+j*1.7+sin(i)*3,z,3.16,.75)
+      }
+   }
+
    // Pontos de referência visíveis desde as trilhas.
    if(ref.startsWith('red-')||ref.startsWith('reverse-')){
       for(let j=0;j<26;j++){
@@ -408,11 +537,11 @@ window.CostaArte=(()=>{
    }
 
    // Agrupar a vegetação por região.
-   for(let i=0;i<([490,1250,2700,4100][qualidade]);i++){
+   for(let i=0;i<([800,2100,4800,7600][qualidade]);i++){
      const x=-56+100*rnd(),z=-48+98*rnd(),y=nivel(x,z);
      if(trilha(x,z)<1.9||y<1.18)continue;
      const r=.12+.19*rnd();
-     fixo('folha',escolher(paleta),x,y+.032,z,.102,r*1.87,.085,.27,.2,sin(i)*.48);
+     fixo('moita',escolher(paleta),x,y+r*.42,z,.26,r*1.44,.26,.09,i,sin(i)*.24);
      if(i%8===0)fixo('rocha',escolher([0xffd438,0xff774c,0xfff5db,0xefe8f8]),x,y+r,z,.115,.09,.126)
    }
    // O arco marca a entrada da trilha do guardião.
@@ -421,13 +550,14 @@ window.CostaArte=(()=>{
      poste(pedra,k*3,y+3.28,-39,.677,7.14);bloco(0xc7b8a0,k*3,y+6.43,-39,1.97,1.07,1.73)
    }
    bloco(0x988875,0,nivel(0,-39)+7.14,-39,9,.88,1.44);
-   agrupar();
+   tintas.sombras(obst);agrupar();
    let chuva,clima='Céu limpo',ciclo=-1,ultimoSol=-99;
    if(qualidade&&Era.mov){
       const pos=new Float32Array(480*3);for(let j=0;j<pos.length;j++)pos[j]=rnd()*40-20;
       const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));
       chuva=new T.Points(g,new T.PointsMaterial({color:0xeafcff,transparent:true,opacity:.8,size:neve?.088:.054}));cena.add(chuva)
    }
+   let ultimaChuva=0;
    function animar(t,p){
      const hora=(Date.now()/120000+9)%24,dia=.28+.72*rampa(-.38,.33,sin((hora-6)*pi/12)),calor=1-abs(.5-dia)*2;
      if(~~(t*2)!==ciclo){
@@ -443,12 +573,15 @@ window.CostaArte=(()=>{
        mCel.uniforms.dia.value=dia;mar.material.uniforms.dia.value=dia;
        if(chuva)chuva.visible=['Chuva','Neve','Cinzas'].includes(clima);
      }
-     if(chuva?.visible){chuva.position.copy(p);const a=chuva.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,((a.getY(i)+20+(clima==='Chuva'?-.28:-.044)+40)%40)-20);a.needsUpdate=true}
-     if(t-ultimoSol>1.2&&sol.target.position.distanceTo(p)>8){renderer.shadowMap.needsUpdate=true;sol.position.set(p.x-36,p.y+52,p.z+28);sol.target.position.copy(p);ultimoSol=t}
+     const decorrido=clamp(t-ultimaChuva,0,.16);ultimaChuva=t;
+     if(chuva?.visible){chuva.position.copy(p);const a=chuva.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,((a.getY(i)+20+(clima==='Chuva'?-14:-2.2)*decorrido+40)%40)-20);a.needsUpdate=true}
+     if(qualidade>=2&&t-ultimoSol>(qualidade===3?.073:.18)){renderer.shadowMap.needsUpdate=true;sol.position.set(p.x-36,p.y+52,p.z+28);sol.target.position.copy(p);ultimoSol=t}
      ceu.position.copy(camera.position);ceu.material.uniforms.reloj.value=t;
      mar.material.uniforms.tempo.value=Era.mov?t:0;
      if(Era.mov)for(const m of moinhos)m.rotation.z=t*.39;
-     ambiente(t,dia);
+     if(fundo){cena.fog.color.set(0x247ba2);cena.fog.density=.028;ceu.material.uniforms.cima.value.set(0x3eace2);ceu.material.uniforms.base.value.set(0x105d88)}
+     if(Era.mov)flutuantes.forEach((b,j)=>b.position.y=1+(t*(.7+j*.024)+j*3)%17);
+     tintas.atualizar(Era.mov?t:0,dia);ambiente(t,dia);
      return [hora,clima]
    }
    return {altura,nivel,forma,obst,tesouros,feras,animar,selva,zou,neve,vulcao,alto,coral,solto,rnd}

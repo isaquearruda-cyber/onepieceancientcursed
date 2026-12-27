@@ -23,6 +23,17 @@
     const s=B.estado(),itens=s.recursos||{};
     itens[recurso]=Math.max(0,(itens[recurso]||0)+qtd);B.mudar({recursos:itens});
  }
+ const tarefas={
+    Cartografo:['Traçar carta','Trigo'],Timoneiro:['Guiar pesca','Peixe-lanterna'],Navegador:['Mapear cardume','Peixe-lanterna'],
+    Medico:['Preparar curativos','Ervas'],Cozinheiro:['Separar cortes','Carne'],Ferreiro:['Refinar liga','Minério'],
+    Alfaiate:['Extrair tintura','Ervas'],Musico:['Tocar na feira','Trigo'],Arqueologo:['Escavar jazida','Minério'],
+    Biologo:['Estudar cardume','Peixe-lanterna'],Carpinteiro:['Recuperar ferragens','Minério'],Cientista:['Destilar essências','Ervas'],
+    Botanico:['Cultivar mudas','Ervas'],Tesoureiro:['Negociar provisões','Trigo'],Interrogador:['Coletar relatos','Trigo'],
+    Torturador:['Fazer ronda','Carne'],Informante:['Localizar pesqueiro','Peixe-lanterna'],'Oficial tatico':['Organizar reservas','Carne'],
+    Erudito:['Catalogar plantas','Ervas'],'Agente de inteligencia':['Rastrear contrabando','Minério'],Artilheiro:['Reciclar munição','Minério'],
+    Explorador:['Seguir pegadas','Carne'],Corretor:['Negociar cereais','Trigo']
+ };
+ const atividade=tarefas[Era.p.profissao]||tarefas.Explorador;
  function oficio(){
    const s=dados(),r=s.recursos||{},xp=s.oficio||0,prof=Era.p.profissao||'Explorador',nivel=1+Math.floor(xp/5);
    const lugar=sala?$('tripulacao'):$('oficio');
@@ -30,7 +41,7 @@
     <div class="suprimentos">${[['Saciedade',s.comida],['Água',s.sede],['Descanso',s.descanso]].map(([t,v])=>`<label>${t} ${v}%<meter min="0" max="100" value="${v}"></meter></label>`).join('')}</div>
     <div class="tabua"><article>${sala?'<i class="rede-sono" style="--rede:'+({Esmeralda:'#32e9b1',Carmesim:'#fa5c66'}[s.redeCor]||'#40c4ff')+'"></i>':''}<b>${sala?'Alojamento de '+E(Era.nome):'Coleta e cultivo'}</b><p>${sala?'Sua rede · '+E(s.redeCor||'Azul')+' · Ferimentos '+(s.feridas||0):'Reúna recursos para as receitas. Equipar a ferramenta certa aumenta o rendimento.'}</p>
     ${sala?acao('cama','Dormir')+acao('cor','Trocar rede')+acao('treinar','Treinar no convés'):acao('mina','Minerar')+acao('floresta','Coletar ervas')+acao('caca','Caçar')+acao('plantar',s.colheita?'Colher trigo':'Plantar trigo')}
-    ${acao('beber','Beber água')+acao('pesca','Pescar')+acao('trabalhar','Exercer profissão')}</article>
+    ${acao('beber','Beber água')+acao('pesca','Pescar')+acao('trabalhar',atividade[0]+' · '+atividade[1])}</article>
     <article><b>Cozinha e enfermaria</b><p>${['Ervas','Peixe-lanterna','Trigo','Minério','Carne'].map(n=>n+' ×'+(r[n]||0)).join(' · ')}</p>${acao('grelhar','Grelhar · 1 peixe')+acao('pao','Assar pão · 2 trigo')+acao('remedio','Tratar · 2 ervas')+acao('forja','Fundir · 2 minérios')+acao('assado','Assar · 1 carne')+acao('restaurar','Reparar equipamento · 1 lingote')}</article>
     <article><b>Especialização · ${E(s.especialidade||'Aprendiz')}</b><p>${xp} de experiência · Receitas avançadas no nível 2</p>${nivel>=2?acao('precisao','Precisão')+acao('rendimento','Rendimento')+acao('elixir','Elixir · 3 ervas'):''}
     ${sala?'':`<p>${E(Era.p.familia||'Sem família')} · ${heranca().nome}</p>${acao('herdar','Reivindicar herança')}`}</article>
@@ -61,7 +72,7 @@
    const s=dados(),r=s.recursos||{},tool=Era.inventario().find(i=>i.oficio===Era.p.profissao&&i.equipado&&i.durabilidade!==0);
    const soma=(tool?2:1)+(s.especialidade==='Rendimento'?1:0);
    const tempo=Date.now();
-   const atividades={mina:'Minério',floresta:'Ervas',caca:'Carne',pesca:'Peixe-lanterna',trabalhar:['Ervas','Minério','Trigo','Peixe-lanterna'][String(Era.p.profissao).length%4]};
+   const atividades={mina:'Minério',floresta:'Ervas',caca:'Carne',pesca:'Peixe-lanterna',trabalhar:atividade[1]};
    const receitas={grelhar:['Peixe-lanterna',1,'Atum grelhado',110],pao:['Trigo',2,'Pão de alho',85],remedio:['Ervas',2],forja:['Minério',2],assado:['Carne',1,'Pernil assado',220],elixir:['Ervas',3,'Elixir do cirurgião',420],doar:['Ervas',1]};
    if(atividades[k]||k==='treinar'){
       if(s.trabalho>tempo)return falar('Nova ação em '+Math.ceil((s.trabalho-tempo)/1000)+'s');

@@ -52,6 +52,7 @@
     `<p>Casco ${v?.casco??100}% · ${s.materia} lingotes · ${nomes[s.nivel]}</p>${v?.inicio?acao('reparar','Reparar casco +15%'):livre&&s.nivel<4?acao('construir','Construir '+nomes[s.nivel+1]+' · '+(s.nivel+1)+' lingotes'):'Estaleiro fechado'}`
    ];
    $('uso').innerHTML=sala===3||sala===4?(comida.map(i=>acao('usar'+E(i.id),E(i.nome)+' ×'+i.quantidade+' · +'+B.cura(i)+' HP')).join('')||'<p>Sem provisões nesta sala.</p>')+(sala===3?acao('cozinhar','Preparar caldo'):acao('repousar','Descansar · +50 HP')):uso[sala];
+   $('uso').insertAdjacentHTML('beforeend',acao('desafio','✦ '+Turno.salas[sala][0]));
    if(sala===3)$('uso').insertAdjacentHTML('beforeend',acao('banquete','Banquete · 1 carne + 1 peixe'));
    if(v?.inicio&&!chegou&&v.casco<65){
       const salvamento=v.casco===0,incendio=v.casco>30;
@@ -85,6 +86,7 @@
       if(p.nome!==Era.nome||r.berris<valor)throw Error('Faltam Berris. Conclua missões para financiar a travessia.');
       return ()=>{r.berris-=valor;RpgSistemas.salvarProgresso(p,r)}
    };
+   if(id==='desafio')return Turno.iniciar(sala);
    if(id==='consultar'){
      const codigo=$('convite').value.trim();
      if(!/^[a-f0-9-]{36}$/i.test(codigo))throw Error('Confira o código de convite.');

@@ -1,0 +1,20 @@
+#jornada #turno{width:min(92vw,510px);box-sizing:border-box;border:1px solid #e0c677;border-radius:16px;margin:auto;background:radial-gradient(ellipse at 90% 5%,#264c67,#102844 56%,#09192d);color:white;padding:clamp(16px,4vw,26px);max-height:94dvh;text-align:center;box-shadow:0 30px 70px #010d26ab}
+#turno::backdrop{background:#00091bc7;backdrop-filter:blur(5px)}
+#turno form{display:flex;justify-content:space-between;align-items:center}
+#jornada #turno button{border:1px solid #a1c6e5;color:#e4f6ff;cursor:pointer;min-height:44px;background:linear-gradient(#27577a,#173452);border-radius:9px;font:700 16px system-ui;padding:6px 10px}
+#jornada #turno form button{border-radius:50%;width:44px}
+#jornada #turno section>button{color:#182839;font-weight:800;background:linear-gradient(#ffe7a4,#f7b53d);padding:9px 26px}
+#jornada #turno button:disabled{opacity:.65;color:#8affbc}
+#turno h2{font:italic 800 26px/1.17 system-ui;margin:10px auto 16px}
+#turno p{font:500 16px/1.45 system-ui;color:#eef7ff}
+#turno small,#turno footer,#turno strong{color:#ffe093;letter-spacing:.025em;font:700 14px/1.5 system-ui}
+#turno strong{display:block;padding:14px;background:#091b32;margin-bottom:16px;border-radius:10px}
+#turno section{padding:20px 0}
+#turno .quatro,#turno .pares-turno{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#turno .pares-turno{grid-template-columns:repeat(3,1fr)}
+#turno .regua-turno{height:37px;margin:12px 8px 32px;background:repeating-linear-gradient(90deg,#ffffff38 0px 1px,transparent 1px 10px),linear-gradient(90deg,#0d2136,#148698,#0d2136);position:relative;border:1px solid #aff;border-radius:19px}
+#turno .regua-turno b{height:100%;position:absolute;background:linear-gradient(90deg,#e99735,#fff39a,#e99735)}
+#turno .regua-turno i{position:absolute;background:white;outline:1px solid #37233e;top:-7px;width:6px;height:49px;transform:translateX(-50%);border-radius:4px;box-shadow:0 0 10px #4cc}
+#turno .mira-turno{height:235px;border-radius:12px;position:relative;background:linear-gradient(#1a3f6605,#1a3f6680),url(assets/img/porto/enseada.webp) center/cover}
+#jornada #turno .mira-turno button{width:58px;height:58px;border:3px solid white;box-shadow:0 0 20px #0008;position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:repeating-radial-gradient(#be3227 0 7px,#fff 7px 13px)}
+#jornada #uso [data-faz=desafio]{background:linear-gradient(140deg,#265d74,#07607f);border:1px solid #73f7eb;color:#defdfb}

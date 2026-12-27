@@ -1,0 +1,112 @@
+// Texturas periódicas locais. A mesma amostra combina grão, manchas e relevo em diferentes escalas.
+window.Materiais=(()=>{
+ const T=THREE,{floor,sin,cos,PI}=Math;
+ function mapa(){
+    const n=256,rgba=new Uint8Array(n*n*4);
+    let s=71716;
+    const rng=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
+    const campos=[8,32,128].map(r=>{
+       const pts=Float32Array.from({length:r*r},rng);
+       const l=(x,y)=>pts[(y%r)*r+x%r],curva=x=>x*x*(3-2*x);
+       return (x,y)=>{
+          x*=r/n;y*=r/n;
+          const i=floor(x),j=floor(y),u=curva(x-i),v=curva(y-j);
+          return (l(i,j)*(1-u)+l(i+1,j)*u)*(1-v)+(l(i,j+1)*(1-u)+l(i+1,j+1)*u)*v
+       }
+    });
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+       const k=(j*n+i)*4;
+       for(let v=0;v<3;v++)rgba[k+v]=255*campos[v](i,j);
+       rgba[k+3]=rng()*255
+    }
+    const t=new T.DataTexture(rgba,n,n);
+    t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;
+    return t
+ }
+ function preparar(q){
+    const ruido={value:mapa()},reloj={value:0},iluminacao={value:1};
+    const tintas=new Map();
+    function pintar(mat,tipo){
+       mat.customProgramCacheKey=()=>tipo;
+       mat.onBeforeCompile=shader=>{
+          Object.assign(shader.uniforms,{trama:ruido,vento:reloj,solAlto:iluminacao});
+          const move=tipo==='folha'||tipo==='moita'||tipo==='copa';
+          shader.vertexShader='varying vec3 praia; varying vec3 detalhe; uniform float vento;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+              #include <begin_vertex>
+              detalhe=position;
+              vec4 globalPos=vec4(position,1.);
+              #ifdef USE_INSTANCING
+                globalPos=instanceMatrix*globalPos;
+              #endif
+              praia=(modelMatrix*globalPos).xyz;
+              ${move?`float onda=sin(praia.x*.48+praia.z*.32+vento*1.91)+.41*sin(praia.z*1.28+vento*3.54);
+              transformed.x+=onda*${tipo==='copa'?'.023*(.85+position.y)':'.36*max(0.,position.y+.5)'};
+              transformed.z+=.01*onda;`:''}
+          `);
+          const textura=tipo==='terra'?`
+             vec4 grama=texture2D(trama,praia.xz*.095);
+             vec4 grao=texture2D(trama,praia.xz*.51);
+             float solo=clamp(2.4*(diffuseColor.r-diffuseColor.g)+.32,0.,1.);
+             float contato=texture2D(sombraSolo,(praia.xz+vec2(128.,115.))/212.).r;
+             float manchas=dot(grama.rgb,vec3(.51,.31,.18));
+             diffuseColor.rgb*=.69+.48*manchas+.29*(grao.b-.45)+.12*(grao.a-.5);
+             diffuseColor.rgb*=mix(vec3(.64,.74,.88),vec3(1.),contato);
+             diffuseColor.rgb+=mix(vec3(.026,.038,.004),vec3(.086,.056,.021),solo)*smoothstep(.58,.83,grao.g);
+             diffuseColor.rgb*=mix(vec3(.57,.69,.79),vec3(1.),smoothstep(.08,1.4,praia.y));
+             diffuseColor.rgb*=.91+.18*smoothstep(.16,.63,texture2D(trama,praia.xz*.004+vento*.00065).r);
+          `:tipo==='copa'?`
+             vec2 uv=praia.xy*.35+vec2(.14,.23)*praia.z;
+             vec4 camada=texture2D(trama,uv);
+             float folha=dot(camada.gb,vec2(.64,.36));
+             float luzFolha=clamp(.45+.56*detalhe.y+folha*.51-.27,.0,1.);
+             diffuseColor.rgb*=mix(vec3(.26,.45,.54),vec3(1.31,1.15,.86),luzFolha)*(.72+.5*folha);
+             diffuseColor.rgb+=vec3(.105,.125,.02)*smoothstep(.55,.73,folha)*luzFolha;
+             if(abs(dot(normalize(vNormal),normalize(vViewPosition)))<.4-folha*.48)discard;
+          `:move?`
+             diffuseColor.rgb*=mix(vec3(.18,.32,.39),vec3(1.57,1.3,.87),smoothstep(-.47,.4,detalhe.y));
+          `:`
+             vec2 uv=(abs(normalize(vNormal).y)>.77?praia.xz:vec2(praia.x+praia.z,praia.y));
+             vec4 gr=texture2D(trama,uv*vec2(.088,.34));
+             float fibra=texture2D(trama,vec2(uv.x*.04,uv.y*.65+gr.r*.021)).g;
+             diffuseColor.rgb*=(.786+.15*gr.g+.21*fibra+.11*(gr.a-.5))*(.943+.13*gr.r);
+             diffuseColor.rgb*=mix(.78,1.,smoothstep(-.5,.28,detalhe.y));
+             ${tipo==='bloco'?`float vidro=step(diffuseColor.r,.04)*step(.101,diffuseColor.b)*step(diffuseColor.g,.164);
+             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.92,.81,.187)*(.8+.34*gr.r),vidro*(1.-smoothstep(.26,.74,solAlto)));`:''}
+          `;
+          shader.fragmentShader='varying vec3 praia; varying vec3 detalhe; uniform sampler2D trama; uniform sampler2D sombraSolo; uniform float vento; uniform float solAlto;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+textura);
+          if(tipo==='terra')shader.uniforms.sombraSolo={value:oclusao}
+       };return mat
+    }
+    function material(k){
+       if(!tintas.has(k)){
+          const m=new T.MeshLambertMaterial({side:T.DoubleSide,flatShading:false});
+          tintas.set(k,['copa','folha','moita','tronco','bloco','poste','rocha'].includes(k)?pintar(m,k):m)
+       }
+       return tintas.get(k)
+    }
+    let oclusao;
+    function sombras(obst){
+       const n=q>0?512:256,buffer=new Uint8Array(n*n);buffer.fill(255);
+       const f=n/212;
+       for(const a of obst){
+          const x=f*(a.x+128),y=f*(a.z+115),w=f*(a.w||a.r*1.64+.18),h=f*(a.d||a.r*1.64+.18);
+          for(let j=Math.max(0,floor(y-h-3*f));j<Math.min(n,y+h+3*f);j++)
+          for(let i=Math.max(0,floor(x-w-3*f));i<Math.min(n,x+w+3*f);i++){
+             const v=a.w?Math.hypot(Math.max(0,Math.abs(x-i)-w),Math.max(0,Math.abs(y-j)-h))/f:Math.hypot((x-i)/w,(y-j)/h);
+             buffer[j*n+i]=Math.min(buffer[j*n+i],255*(1-Math.exp(-.81*v*v)))
+          }
+       }
+       oclusao=new T.DataTexture(buffer,n,n,T.RedFormat);
+       oclusao.minFilter=oclusao.magFilter=T.LinearFilter;oclusao.needsUpdate=true
+    }
+    const pos=[],idx=[];
+    for(let j=0;j<9;j++){
+       const a=j*2.3999,x=sin(a),z=cos(a),r=.35+j*.081,b=pos.length/3;
+       pos.push(r*x-.12*z,-.5,r*z+.12*x,r*x+.12*z,-.5,r*z-.12*x,x*(r+.19),.04,z*(r+.19),x*(r+.48),.51-.15*cos(j*2),z*(r+.48));
+       idx.push(b,b+1,b+2,b+2,b+1,b+3)
+    }
+    const moita=new T.BufferGeometry();moita.setAttribute('position',new T.Float32BufferAttribute(pos,3));moita.setIndex(idx);moita.computeVertexNormals();
+    return {moita,sombras,material,pintar,ruido,atualizar(t,dia){reloj.value=t;iluminacao.value=dia}}
+ }
+ return {preparar}
+})();

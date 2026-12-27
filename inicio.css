@@ -152,3 +152,25 @@
 
 
 #qualidade{background:#0d223a;color:white;padding:8px;border:1px solid #b68e52;border-radius:4px}
+
+:is(#abertura,#porto) .op-modelo{align-self:start;align-content:start}
+:is(#abertura,#porto) .op-modelo :is(.guias-corpo,.escolha-molde,.repor){grid-column:1/-1}
+:is(#abertura,#porto) .op-modelo .surpresa{order:2;padding:6px;font-size:16px}
+.guias-corpo{display:flex;gap:5px;border-bottom:1px solid #deb37366}
+:is(#abertura,#porto) .guias-corpo button,:is(#abertura,#porto) .op-modelo .repor{border:0;border-radius:4px 4px 0 0;background:#0c2941;color:#cadcea;font:700 17px Barlow,sans-serif;flex:1;cursor:pointer;min-height:36px;padding:6px 4px}
+:is(#abertura,#porto) .guias-corpo button[aria-pressed=true]{background:linear-gradient(#fff3c4,#e7ac4e);color:#142536}
+:is(#abertura,#porto) .op-modelo .repor{order:3;font-size:15px;background:transparent}
+:is(#abertura,#porto) .vitrine-modelo{overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#0b2035cc,#2b5c7088 74%,#0b1a2caa),url(assets/img/porto/enseada.webp) center/cover}
+.vitrine-modelo::after{position:absolute;inset:0 0 11.6%;content:"";pointer-events:none;z-index:-1;background:repeating-linear-gradient(0deg,#f2ddba45 0 1px,transparent 1px calc(var(--marca,20%)*1.131));mask-image:linear-gradient(90deg,black,transparent 79%)}
+.vitrine-modelo::before{inset:84% 18% 7%;background:radial-gradient(ellipse,#02132add,transparent 72%)}
+.medidor-corpo{position:absolute;bottom:11.6%;left:6px;padding:4px 6px;border-left:1px solid #ffe4a4;border-top:1px solid #ffe4a4;pointer-events:none;text-shadow:0 1px 3px #000;font:700 15px Barlow,sans-serif;color:#ffecb2}
+#criador .vitrine-modelo,#editor-porto .vitrine-modelo{height:clamp(400px,61vh,660px)}
+@media(max-width:680px){#criador .vitrine-modelo,#editor-porto .vitrine-modelo{height:clamp(248px,39dvh,370px);position:sticky;top:0;z-index:4} :is(#abertura,#porto) .op-modelo{gap:6px}}
+
+:is(#porto,#abertura) .fig3d .comparar-modelo{position:absolute;right:7px;top:7px;min-height:31px;padding:5px 12px;font-size:14px}
+:is(#porto,#abertura) .fig3d.duplo .comparar-modelo{top:auto;bottom:4px}
+.comparacao-corpos:not([hidden]){position:absolute;top:0;left:0;width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;background:linear-gradient(90deg,#05142430 49.8%,#ffc77480 50%,transparent 50.2%)}
+.comparacao-corpos span{padding:9px 1px 20px;text-align:center;background:linear-gradient(#07182bf2,transparent);align-self:start;font:700 15px Barlow,sans-serif;color:#d5edff;text-shadow:0 1px 4px black}
+.comparacao-corpos span:last-child{color:#ffdf87}
+.vitrine-modelo.duplo::before,.vitrine-modelo.duplo::after{display:none}
+.vitrine-modelo.duplo .girar [hidden]{display:none!important}

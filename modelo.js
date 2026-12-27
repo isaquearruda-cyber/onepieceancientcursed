@@ -9,13 +9,48 @@ const paletas={
  roupa:['#203c6a','#9f2338','#0a6365','#392758','#282833','#dcbd85','#faf8ea'],
  faixa:['#d7363e','#50bfc1','#ffad2f','#462050','#e9edf7','#56803f']
 };
-const tipos={rosto:['Angular','Suave','Quadrado'],nariz:['Curto','Reto','Fino'],boca:['Sorriso','Neutra','Séria'],especie:['Padrão','Variante II','Variante III'],altura:['Média','Baixa','Alta'],musculos:['Leve','Forte','Potente'],tatuagem:['Sem marca','Tinta tribal','Três cortes'],porte:['Ágil','Atlético','Robusto'],penteado:['Rebelde','Cacheado','Coque','Longo','Raspado'],olhar:['Firme','Gentil','Sério'],traje:['Capitão','Corsário','Viajante','Almirante'],acessorio:['Brincos','Tapa-olho','Óculos','Cicatriz','Barba'],chapeu:['Livre','Bandana','Tricórnio','Boina']};
-const rotulos={rosto:'Rosto',nariz:'Nariz',boca:'Boca',especie:'Subtipo',altura:'Altura',musculos:'Musculatura',tatuagem:'Marca',pele:'Pele',cabelo:'Cor do cabelo',olhos:'Íris',roupa:'Casaco',faixa:'Lenço',porte:'Porte',penteado:'Cabelo',olhar:'Expressão',traje:'Traje',acessorio:'Detalhe',chapeu:'Cabeça'};
+const tipos={rosto:['Angular','Suave','Quadrado'],nariz:['Curto','Reto','Fino'],boca:['Sorriso','Neutra','Séria'],especie:['Padrão','Variante II','Variante III'],altura:['Média','Baixa','Alta','Muito baixa','Muito alta'],musculos:['Leve','Definida','Forte','Máxima'],ombros:['Naturais','Estreitos','Largos'],cintura:['Natural','Fina','Larga'],quadris:['Naturais','Estreitos','Largos'],pernas:['Médias','Curtas','Longas'],bracos:['Médios','Curtos','Longos'],tronco:['Médio','Curto','Longo'],tatuagem:['Sem marca','Tinta tribal','Três cortes'],porte:['Esguio','Atlético','Robusto','Corpulento','Ampulheta','Titã'],penteado:['Rebelde','Cacheado','Coque','Longo','Raspado'],olhar:['Firme','Gentil','Sério'],traje:['Capitão','Corsário','Viajante','Almirante'],acessorio:['Brincos','Tapa-olho','Óculos','Cicatriz','Barba'],chapeu:['Livre','Bandana','Tricórnio','Boina']};
+const rotulos={rosto:'Rosto',nariz:'Nariz',boca:'Boca',especie:'Subtipo',altura:'Altura',musculos:'Musculatura',tatuagem:'Marca',pele:'Pele',cabelo:'Cor do cabelo',olhos:'Íris',roupa:'Casaco',faixa:'Lenço',porte:'Tipo de corpo',ombros:'Ombros',quadris:'Quadril',cintura:'Cintura',pernas:'Pernas',bracos:'Braços',tronco:'Tronco',penteado:'Cabelo',olhar:'Expressão',traje:'Traje',acessorio:'Detalhe',chapeu:'Cabeça'};
 let dados=window.Bordo?.estado().modelo||atual?.modelo||{};
 const limpar=modelo=>Object.fromEntries(Object.entries({...paletas,...tipos}).map(([k,arr])=>[k,paletas[k]?arr.includes(modelo[k])?modelo[k]:arr[0]:Number.isInteger(modelo[k])&&arr[modelo[k]]?modelo[k]:0]));
 dados=limpar(dados);
+// Ombro, tórax, abdômen, pelve, profundidade, coxa, braço e proporção das pernas.
+const moldes=[
+ [.396,.38,.266,.311,.222,.159,.12,1.03],  // esguio
+ [.499,.478,.323,.369,.268,.188,.158,1],  // atlético
+ [.614,.564,.426,.439,.337,.227,.193,.96], // robusto
+ [.421,.431,.428,.469,.323,.235,.154,.926], // compacto
+ [.409,.377,.257,.444,.24,.211,.124,1.058], // ampulheta
+ [.694,.643,.358,.423,.359,.217,.226,.99]  // titã
+];
+function medidas(c,info){
+ const [s,t,w,q,d,l,b,f]=moldes[c.porte];
+ const forte=['gigante','ancestral','buco','wotan','numan','meio','yetao'].includes(info.id);
+ const a=[1,.89,1.12,.792,1.235][c.altura],u=[0,.52,1,1.38][c.musculos];
+ const ajuste=k=>[1,.855,1.174][c[k]];
+ const massa=forte?1.132:1,pernaLonga=info.id==='pernas',bracoLongo=info.id==='bracos';
+ const ombro=(s+.047*u)*ajuste('ombros')*massa;
+ const peito=Math.min(ombro*1.04,(t+.038*u)*massa*(.39+.61*ajuste('ombros')));
+ const quadril=q*ajuste('quadris')*massa;
+ const cintura=w*ajuste('cintura')*massa;
+ const dorso=d*(1+.113*u)*(forte?1.07:1);
+ const barriga=(c.porte===3?1.085:c.porte===5?.72:.858)*dorso*ajuste('cintura');
+ const tamanhoPerna=info.id==='sereia'?1.61*a:1.94*(a*1.28-.28)*f*(pernaLonga?1.43:1)*(.5+.5*ajuste('pernas'));
+ const coxa=tamanhoPerna*.486,canela=tamanhoPerna-coxa;
+ const ombroY=1.109*(.32+.68*a)*(2-f)*(.5+.5*ajuste('tronco'));
+ const pescoco=info.id==='pescoco'?.517:0;
+ const compr=(.24+.76*a)*(bracoLongo?1.61:1)*(.35+.65*ajuste('bracos'));
+ const perna=Math.min(quadril*.566,l*(1+.135*u)*massa*(.43+.57*ajuste('quadris')));
+ const biceps=b*(1+.258*u)*massa;
+ const cabeca=.51*(.76+.24*a)*(forte?1.05:1);
+ const topo=tamanhoPerna+ombroY+.458+pescoco+cabeca*.87;
+ return {ombro,peito,quadril,cintura,dorso,barriga,coxa,canela,base:tamanhoPerna,ombroY,pescoco,
+   pescocoR:Math.min(.236,.143+.018*u+.115*(peito-.38)),braco:.601*compr,antebraco:.526*compr,
+   perna,bota:perna*.61+.033,biceps,punho:.055+biceps*.442,cabeca,topo,altura:topo*info.escala/4.18,
+   abertura:.124+Math.max(0,(quadril+biceps-ombro)*.87,(cintura+biceps-ombro)*1.16)}
+}
 function criar(config,roupa=[],info=Linhagens.atual()){
- config=Linhagens.fixar(config,info);const olhosVivos=[],mechas=[];
+ config=Linhagens.fixar(limpar(config),info);const olhosVivos=[],mechas=[];
  const grupo=(pai,x=0,y=0,z=0)=>{const g=new T.Group();pai?.add(g);g.position.set(x,y,z);return g};
  const joelhos=[],cotovelos=[],capas=[];
  const raiz=grupo(),tronco=grupo(raiz,0,1.58),cabeca=grupo(tronco,0,1.67),bracos=[],pernas=[];
@@ -37,77 +72,165 @@ function criar(config,roupa=[],info=Linhagens.atual()){
    const m=tubo(p,c,...v.lerp(u,.5).toArray(),s,r,dir.length());
    m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());return m;
  }
+ // Medidas locais em torno das articulações. As mesmas medidas guiam a roupa e as armas.
  const veste=roupa.find(i=>i.equipado==='roupa'),arma=roupa.find(i=>i.equipado==='arma');
  const corArma=arma?.encanto?'#64ffff':branco;
- const porte=[.96,1.08,1.22][config.porte];
- tronco.scale.x=porte;
- // Botas, fivelas e abas traseiras.
- for(const k of [-1,1]){
-   const perna=grupo(raiz,k*.199,1.59,0);pernas.push(perna);
-   perna.rotation.z=k*.087;perna.rotation.y=k*.12;
-   tubo(perna,preto,0,-.46,0,.208,.167,.9);
-   bola(perna,preto,0,-.81,0,.178,.213,.18);
-   const joelho=grupo(perna,0,-.81);joelhos.push(joelho);
-   tubo(perna,couro,0,-1.16,0,.184,.142,.64);
-   tubo(perna,couro,0,-.926,0,.226,.199,.185);
-   tubo(perna,metal,0,-.86,0,.231,.23,.04);
-   bola(perna,couro,0,-1.43,.085,.192,.165,.31);
-   bola(perna,preto,0,-1.53,.09,.197,.076,.315);
-   aro(perna,metal,0,-1.17,.16,.068,.016);
-   for(const parte of perna.children.slice(perna.children.indexOf(joelho)+1)){parte.position.y+=.81;joelho.add(parte)}
-   if(traje!==2){
-     const pano=mesh(tronco,new T.CylinderGeometry(.4,.77,traje===1?.54:1.15,19,1,true,k<0?Math.PI:1.02,2.13),casaco,0,traje===1?-.18:-.46,0);
-     pano.rotation.x=.23;pano.scale.z=.8;capas.push(pano);
-     const orla=pano.clone();orla.geometry=new T.CylinderGeometry(.75,.77,.05,19,1,true,k<0?Math.PI:1.02,2.13);orla.material=materiais.get(metal);orla.position.y=traje===1?-.425:-1;orla.position.z=traje===1?-.06:-.13;tronco.add(orla);
+ const m=medidas(config,info),{coxa,canela,quadril,cintura,peito,ombro,dorso,base,ombroY,braco,antebraco}=m;
+ const {sin,cos,PI}=Math;
+ tronco.position.y=base;
+ cabeca.position.y=ombroY+.458+m.pescoco;
+ // Uma superfície de seções elípticas interpoladas. Cada anel descreve altura, raios e centro.
+ function esculpir(p,cor,aneis,dobra=0,n=20,detalhe=2){
+   const xyz=[],indices=[],pontos=aneis.map(([y,x,z=x,c=0,d=0])=>[y,x,z,c,d]);
+   const fim=(pontos.length-1)*detalhe;
+   for(let j=0;j<=fim;j++){
+      const i=Math.min(Math.floor(j/detalhe),pontos.length-2),u=j/detalhe-i;
+      const [y,rx,rz,cx,cz]=pontos[i].map((b,k)=>{
+         const a=pontos[Math.max(0,i-1)][k],c=pontos[i+1][k],d=pontos[Math.min(i+2,pontos.length-1)][k];
+         return b+.5*u*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a)))
+      });
+      for(let l=0;l<n;l++){
+         const t=2*PI*l/n,h=1+dobra*(sin(6*t+.8*y)+.32*cos(4*t+6*y));
+         xyz.push(cx+sin(t)*rx*h,y,cz+cos(t)*rz*h);
+         if(j){
+            const a=(j-1)*n+l,b=(j-1)*n+(l+1)%n;
+            indices.push(a,b,a+n,b,b+n,a+n)
+         }
+      }
    }
+   for(let i=1;i<n-1;i++)indices.push(0,i+1,i,fim*n,fim*n+i,fim*n+i+1);
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setIndex(indices);geo.computeVertexNormals();
+   return mesh(p,geo,cor,0,0,0)
  }
- tubo(tronco,preto,0,.08,0,.382,.421,.31,.72);
- tubo(tronco,traje===1?preto:branco,0,.675,0,.512,.326,.92,.68);
- tubo(tronco,casaco,0,.66,-.06,.532,.368,.98,.65);
+ function cordao(p,cor,pontos,r=.011){
+    const curva=new T.CatmullRomCurve3(pontos.map(v=>new T.Vector3(...v)));
+    return mesh(p,new T.TubeGeometry(curva,pontos.length*3,r,5),cor,0,0,0)
+ }
+ const calca=traje===2?'#534044':'#25223a',bainha='#442c32',marinho='#12233d',pano=traje===2?'#fce6bf':casaco;
+ const dourado=veste?.encanto?'#9bd6ff':'#ffcf6d';
+ const aco='#afc8d9',fio='#fff5c7';
+ const perneira=m.perna,pernaX=quadril*.51;
  for(const k of [-1,1]){
-   tira(tronco,casaco,[k*.195,.22,.172],[k*.367,1.08,.179],.138,.206);
-   tira(tronco,metal,[k*.111,.24,.276],[k*.213,1.05,.372],.021);
-   tira(tronco,traje===3?branco:metal,[k*.16,.76,.38],[k*.39,1.17,.205],.038,.11);
-   for(let i=0;i<3;i++)bola(tronco,metal,k*(.24+i*.034),.422+i*.18,.32+i*.029,.04);
-   const bra=grupo(tronco,k*.484,1.02,0);bracos.push(bra);bra.rotation.z=k*.215;
-   const manga=traje===2?branco:casaco;
-   bola(bra,manga,0,-.05,0,.192,.2,.217);
-   tubo(bra,manga,0,-.31,0,.18,.138,.49);
-   bola(bra,manga,0,-.56,0,.139,.151,.145);
-   const cot=grupo(bra,0,-.56);cotovelos.push(cot);
-   tubo(bra,traje===1?pele:manga,0,-.732,.036,.15,.132,.386).rotation.x=-.18;
-   tubo(bra,traje===2?couro:casaco,0,-.86,.055,.168,.151,.24);
-   for(const h of [-.75,-.907])tubo(bra,metal,0,h,.056,.173,.167,.037);
-   bola(bra,pele,0,-1.092,.09,.126,.167,.135);
-   bola(bra,pele,-k*.08,-1.043,.17,.079,.093,.07);
-   for(const parte of bra.children.slice(bra.children.indexOf(cot)+1)){parte.position.y+=.56;cot.add(parte)}
-   if(traje===0||traje===3||veste){
-     bola(bra,veste?'#76cfd7':metal,0,.071,0,.253,.098,.257);
-     bola(bra,casaco,0,.119,0,.214,.057,.217);
-     for(let j=0;j<7;j++){
-       const a=j*.45;
-       tubo(bra,metal,k*Math.sin(a)*.212,-.007,Math.cos(a)*.204,.025,.038,.188);
-     }
+   const perna=grupo(raiz,k*pernaX,base,0);pernas.push(perna);
+   perna.rotation.z=k*.056;perna.rotation.y=k*.077;
+   const largura=perneira,joelho=grupo(perna,0,-coxa,.024);joelhos.push(joelho);
+   esculpir(perna,calca,[
+    [-coxa-.048,largura*.69,largura*.78,0,.027],[-coxa+.071,largura*.74,largura*.86,0,.032],
+    [-coxa*.72,largura*.78,largura*.9,k*.014,.006],[-coxa*.42,largura,largura*1.2,k*.012,.017],
+    [-coxa*.24,largura*1.08,largura*1.23,0,.003],[-.06,quadril*.506,largura*1.23,0,-.032],[.116,quadril*.471,largura*.88]
+   ],.027);
+   cordao(perna,bainha,[[k*largura*.71,-coxa,.021],[k*largura*1.07,-coxa*.51,.013],[k*quadril*.51,.015,0]],.013);
+   bola(joelho,calca,0,0,.007,largura*.725,largura*.85,largura*.82);
+   const bota=m.bota;
+   esculpir(joelho,bainha,[
+    [-canela+.094,bota*.8,bota*.87,0,-.044],[-canela+.22,bota*.75,bota*.86,0,-.04],
+    [-canela*.62,bota*.86,bota*1.04,0,-.065],[-canela*.37,bota*1.07,bota*1.24,0,-.087],[-.12,bota,bota*1.02,0,-.058],[-.042,bota*.88,bota*.9,0,-.023]
+   ],.035);
+   for(const [h,r] of [[-.125,1.15],[-canela+.258,.92]]){
+     tubo(joelho,couro,0,h,-.054,bota*r,bota*r*.97,.098,1.1);
+     tubo(joelho,dourado,0,h+.045,-.054,bota*r*1.016,bota*r,.018,1.1);
+     mesh(joelho,new T.BoxGeometry(.042,.079,.105),metal,k*bota*r,h,-.022)
    }
+   esculpir(joelho,couro,[[-canela+.027,bota,.254,0,.073],[-canela+.103,bota*1.016,.243,0,.073],[-canela+.165,bota*.849,.182,0,.027],[-canela+.238,bota*.73,bota*.79,0,-.044]]);
+   esculpir(joelho,preto,[[-canela,bota*1.012,.255,0,.073],[-canela+.051,bota*1.045,.262,0,.073]]);
+   bola(joelho,metal,0,-canela+.079,.286,bota*.7,.043,.057);
+   for(const j of [.31,.39,.47])tubo(joelho,couro,0,-canela*j,-.053,bota*1.085,bota*1.04,.049,1.24);
+   for(const v of [.26,.48])tubo(joelho,metal,0,-canela*v,-.069,bota*1.11,bota*1.1,.014,1.24);
  }
- tubo(tronco,faixa,0,.306,0,.406,.422,.18,.8);
- tubo(tronco,couro,0,.16,0,.432,.43,.15,.792);
- mesh(tronco,new T.BoxGeometry(.234,.164,.068),metal,0,.16,.352);
- mesh(tronco,new T.BoxGeometry(.142,.085,.08),couro,0,.16,.36);
- bola(tronco,faixa,.329,.26,.205,.122);
- tira(tronco,faixa,[.346,.265,.2],[.51,-.43,.295],.068,.119);
- tubo(tronco,pele,0,1.23,0,.222,.192,.372);
- for(let i=0;i<2;i++)aro(tronco,faixa,0,1.133+i*.083,0,.313,.094).rotation.x=1.51+i*.146;
- const echarpe=grupo(tronco,-.22,1.18,-.25);
- tira(echarpe,faixa,[0,0,0],[-.71,-.44,-.47],.089,.15);
- tira(echarpe,faixa,[-.71,-.44,-.47],[-1.13,-.47,-.35],.147,.015);
- bola(tronco,metal,0,1.046,.383,.077);
- aro(tronco,metal,0,.92,.39,.064,.018);
+ const h=ombroY,z=dorso,prof=m.barriga;
+ const torso=[
+    [-.135,quadril*.88,z*.87,0,-.031],[.047,quadril,z*.99,0,-.025],[.23,cintura,prof,0,.008],
+    [h*.41,cintura*.987,prof*1.01,0,.012],[h*.58,(cintura+peito)*.485,(prof+z)*.493,0,.01],
+    [h*.78,peito*.987,z*1.055,0,.018],[h*.913,peito,z*1.04],[h,ombro*.98,z*.81,0,-.012],
+    [h+.079,ombro*.86,z*.68,0,-.02],[h+.177,m.pescocoR,z*.54]
+ ];
+ esculpir(tronco,pano,torso,.016,32);
+ esculpir(tronco,pele,[[h+.014,m.pescocoR*1.43,m.pescocoR*1.2],[h+.197,m.pescocoR,m.pescocoR,0,-.009],[h+.411+m.pescoco,m.pescocoR*1.013,m.pescocoR*.95]]);
+ const corte=traje===3?.83:traje===0?.63:.28;
+ const tons=[casaco,marinho,'#876243','#234960'];
+ const cauda=grupo(tronco,0,.152,-.045);
+ for(const k of [-1,1]){
+    // Abas abertas com dobra na costura e vivo em toda a borda.
+    const aba=grupo(cauda,0,0,0);capas.push(aba);
+    const panoXYZ=[],ouroXYZ=[],idx=[],picos=[];
+    for(let j=0;j<12;j++){
+      const v=j/11;
+      for(let i=0;i<=16;i++){
+         const f=i/16,t=(PI-.49-.48*v)*f+.49+.48*v;
+         const y=-v*(corte+.158+.217*sin(f*PI))-.015;
+         const d=.038*v*sin(18*f+.82*v),x=k*sin(t)*(quadril+.073+v*.223+d);
+         const folga=Math.max(z+.13,perneira*1.35+quadril*.36+.083);
+         const zz=cos(t)*(folga+v*.16+d)-.096*v;
+         const n=j*17+i;panoXYZ.push(x,y,zz);
+         if(i===0)picos.push([x,y,zz+.007]);
+         if(j===11)ouroXYZ.push([x,y+.013,zz]);
+         if(j&&i)idx.push(n-18,n-17,n,n-18,n,n-1)
+      }
+    }
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(panoXYZ,3));g.setIndex(idx);g.computeVertexNormals();
+    mesh(aba,g,tons[traje],0,0,0);
+    cordao(aba,dourado,ouroXYZ,.014);cordao(aba,metal,picos,.011);
+    const lapela=[[.098*cintura*k,.24,prof+.01],[.184*peito*k,h*.58,(prof+z)*.508+.01],[.31*peito*k,h*.86,z*1.035+.018],[.55*ombro*k,h,z*.7],[.2*k,h+.128,z*.58]];
+    cordao(tronco,marinho,lapela,.051);
+    cordao(tronco,dourado,lapela.map(([x,y,v])=>[x-.024*k,y,v+.048]),.011);
+    for(let j=0;j<3;j++){
+       const v=(.44+j*.175);
+       bola(tronco,metal,k*peito*(.31+j*.064),v*h,.96*(prof*(1-j*.5)+z*j*.5)+.012,.029,.029,.023)
+    }
+    const brazo=grupo(tronco,k*ombro,h,0);bracos.push(brazo);brazo.rotation.z=k*m.abertura;
+    const cot=grupo(brazo,0,-braco,0);cotovelos.push(cot);
+    const manga=traje===1?pele:pano,b=m.biceps,p=m.punho;
+    esculpir(brazo,manga,[
+      [-braco-.04,p*.936,p*1.01],[-braco+.089,b*.734,b*.79,0,.002],
+      [-braco*.59,b*.95,b*1.12,0,.032],[-braco*.42,b,b*1.137,0,.018],
+      [-braco*.31,b*.98,b*.989],[-.082,b*1.17,b*1.161,k*.015,-.012],[.045,b*1.12,b*1.081],
+      [.116,b*.85,b*.7,-k*.034,-.014],[.16,b*.44,b*.41,-k*.041,-.014]
+    ],traje===1?0:.022);
+    bola(cot,manga,0,0,0,p,p,p);
+    esculpir(cot,manga,[[-antebraco,p*.718,p*.709,0,.052],[-antebraco*.63,p*.913,p*.97,0,.045],[-antebraco*.34,p*1.137,p*1.26,0,.017],[-.043,p,p*1.04]]);
+    esculpir(cot,marinho,[[-antebraco+.02,p*.94,p*.924,0,.05],[-antebraco+.112,p*.9,p*.99,0,.048],[-antebraco*.55,p*1.086,p*1.116,0,.036]]);
+    for(const v of [.55,.88])tubo(cot,dourado,0,-antebraco*v,.04,p*(v>.6?.96:1.117),p*(v>.6?.947:1.117),.024,1.03);
+    const maoY=-antebraco-.074;
+    bola(cot,couro,0,maoY,.055,p*.75,.125,p*.835);
+    for(let j=0;j<4;j++)bola(cot,bainha,-k*p*.32,maoY-.072,.141-j*.045,.061,.075,.031);
+    bola(cot,couro,-k*p*.59,maoY,.125,.05,.087,.047).rotation.x=-.3;
+    if(traje===0||traje===3||veste){
+        esculpir(brazo,veste?aco:marinho,[[.016,b*1.31,b*1.45],[.11,b*1.23,b*1.37],[.172,b*.83,b*.97],[.186,b*.39,b*.49]]);
+        tubo(brazo,dourado,0,.059,0,b*1.325,b*1.36,.029,1.106);
+        for(let j=0;j<7;j++){
+           const a=j*.41+.35;
+           tira(brazo,metal,[k*sin(a)*b*1.32,.038,cos(a)*b*1.446],[k*sin(a)*b*1.354,-.146+.045*cos(a),cos(a)*b*1.464],.023,.014)
+        }
+    }
+ }
+ for(const [y,cor,rx,rz,esp] of [[.216,faixa,cintura+.041,prof+.061,.17],[.102,couro,quadril+.046,Math.max(prof,z)+.036,.127]]){
+    esculpir(tronco,cor,[[y-esp/2,rx,rz],[y,rx+.01,rz+.01],[y+esp/2,rx,rz]],.009)
+ }
+ const frente=Math.max(prof,z);
+ mesh(tronco,new T.BoxGeometry(.202,.144,.055),metal,0,.108,frente+.05);
+ mesh(tronco,new T.BoxGeometry(.15,.096,.062),bainha,0,.108,frente+.063);
+ bola(tronco,dourado,0,.108,frente+.099,.031);
+ for(let i=0;i<3;i++){
+   const anillo=aro(tronco,faixa,0,h+.109+i*.047,0,m.pescocoR+.105-i*.006,.07-i*.012);
+   anillo.scale.y=.91;anillo.rotation.x=1.4+i*.141;
+ }
+ const echarpe=grupo(tronco,-m.pescocoR,h+.143,-m.pescocoR*.74);
+ esculpir(echarpe,faixa,[[-.91,.014,.014,-.89,-.48],[-.754,.129,.025,-.73,-.521],[-.42,.164,.03,-.44,-.39],[-.17,.117,.036,-.32,-.242],[0,.076,.063]],.047);
+ aro(tronco,metal,0,h*.851,z*1.079+.054,.074,.018);
+ bola(tronco,'#50c5d7',0,h*.851,z*1.079+.054,.044);
+ // Bordado das costas, acompanha o tronco durante o combate.
+ const costas=-z*1.11;
+ const ins=grupo(tronco,0,h*.758,costas);
+ aro(ins,dourado,0,0,0,.156,.012);
+ for(let i=0;i<4;i++){
+    const a=grupo(ins,0,0,0);a.rotation.z=i*PI*.5;
+    tira(a,dourado,[0,0,0],[0,i%2?.189:.243,0],.042,.003)
+ }
+ bola(ins,metal,0,0,-.038,.037);
  // Rosto com mandíbula e traços modelados.
- const cara=bola(cabeca,pele,0,.095,0,.632,.649,.589);
- const pos=cara.geometry.attributes.position;
- for(let i=0;i<pos.count;i++)if(pos.getY(i)<-.2)pos.setX(i,pos.getX(i)*(1+(pos.getY(i)+.2)*[.39,.29,.15][config.rosto]));
- cara.geometry.computeVertexNormals();
+ const mandibula=[.29,.328,.419][config.rosto];
+ esculpir(cabeca,pele,[[-.552,.064,.092,0,.29],[-.486,mandibula*.673,.259,0,.187],[-.342,mandibula*1.25,.424,0,.087],[-.185,.516,.513,0,.031],[-.061,.589,.562,0,.014],[.156,.624,.59],[.376,.6,.565],[.611,.443,.408],[.748,.066,.068]],0,32,3);
  for(const k of [-1,1]){
    bola(cabeca,pele,.594*k,.006,-.003,.104,.162,.107);
    const olho=grupo(cabeca,k*.226,.087,.536);olho.rotation.y=k*.36;olhosVivos.push(olho);
@@ -116,7 +239,9 @@ function criar(config,roupa=[],info=Linhagens.atual()){
    bola(olho,'#fff8ee',0,.001,.005,.158,serio?.08:.116,.04);
    bola(olho,preto,-k*.018,.003,.042,.078,serio?.082:.109,.021);
    bola(olho,olhos,-k*.018,.002,.052,.067,serio?.07:.099,.022);
-   bola(olho,preto,-k*.018,.015,.068,.041,.067,.015);
+   bola(olho,preto,-k*.018,.015,.068,.038,.059,.015);
+   cordao(olho,preto,[[-k*.142,.034,.032],[k*.026,.128,.017],[k*.182,.124,-.009]],.014);
+   cordao(olho,'#954331',[[-k*.14,-.051,.017],[0,-.12,.012],[k*.115,-.066,.012]],.006);
    bola(olho,'#ffffff',-.043,.049,.081,.023);
    tira(olho,cabelo,[-k*.14,config.olhar===1?.18:.145,-.008],[k*.13,.216,-.038],.032,.019);
    tira(olho,preto,[-k*.14,.066,.026],[k*.155,.117,.003],.019,.021);
@@ -134,26 +259,53 @@ function criar(config,roupa=[],info=Linhagens.atual()){
  tira(cabeca,pele,[0,.014,.56],[0,-.096,.586],[.046,.064,.032][config.nariz],.032);
  bola(cabeca,pele,0,-.095,.58,.044,.037,[.044,.071,.037][config.nariz]);
  const r=[.042,0,-.03][config.boca];
- for(const k of [-1,1])tira(cabeca,'#622b23',[0,-.221,.521],[k*.132,-.212+r,.508],.014,.011);
+ for(const k of [-1,1])tira(cabeca,'#622b23',[0,-.244,.541],[k*.126,-.244+r,.508],.014,.011);
  if(config.olhar===1&&!config.boca)bola(cabeca,'#84352e',0,-.212,.507,.092,.063,.023);
  // Mechas, penteados e chapéus.
  const estilo=config.penteado;
  bola(cabeca,cabelo,0,.318,-.152,.668,.574,.597);
  bola(cabeca,cabelo,0,.546,.015,.658,.339,.559);
  if(estilo!==4){
-   for(let j=0;j<16;j++){
-     const a=j*Math.PI/8,x=Math.sin(a),z=Math.cos(a),frente=z>.5;
-     const h=frente?.25+Math.sin(j*12)*.09:estilo===3?.94:.438;
-     const p=[.497*x,.628,.443*z-.02],u=[.615*x-.135,.51-h,.565*z-.055];
-     if(estilo===1){
-       bola(cabeca,cabelo,.54*x,.495,.449*z,.213,.245,.203);
-       if(!frente)bola(cabeca,cabelo,.536*x,.228,.466*z,.202);
-     }else{
-       const mecha=tira(cabeca,cabelo,p,u,.204,.004);
-       mecha.scale.z=.66;
-       if(estilo===0&&frente&&j%2===0)tira(cabeca,cabelo,[p[0],.61,p[2]],[u[0]-.075,u[1]-.13,u[2]+.108],.159,.003);mechas.push([mecha,mecha.rotation.z]);
-       if(estilo===0&&!frente)tira(cabeca,cabelo,p,[.862*x,.463+.169*Math.cos(j*11),.728*z],.165,.012);
-     }
+   const luzCabelo='#'+new T.Color(cabelo).lerp(new T.Color('#dbbd9d'),.061).getHexString();
+   const sombraCabelo='#'+new T.Color(cabelo).multiplyScalar(.62).getHexString();
+   function madeixa(a,b,c,largura,cor,flexivel=false){
+      const curva=new T.QuadraticBezierCurve3(...[a,b,c].map(v=>new T.Vector3(...v)));
+      const pts=[],indices=[],eixo=new T.Vector3(),anterior=new T.Vector3(...a).normalize();
+      for(let i=0;i<=9;i++){
+         const f=i/9,p=curva.getPoint(f),t=curva.getTangent(f);
+         eixo.crossVectors(anterior,t).normalize();
+         anterior.crossVectors(t,eixo).normalize();
+         const w=largura*(.72+.43*sin(PI*f))*(1-f*f)+.002;
+         for(let j=0;j<8;j++){
+           const phi=j*PI/4,v=p.clone().addScaledVector(eixo,w*sin(phi)).addScaledVector(anterior,w*.55*cos(phi));
+           pts.push(v.x-a[0],v.y-a[1],v.z-a[2]);
+           const k=i*8+j,l=i*8+(j+1)%8;
+           if(i)indices.push(k-8,l-8,k,l-8,l,k)
+         }
+      }
+      const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(indices);geo.computeVertexNormals();
+      const o=mesh(cabeca,geo,cor,...a);
+      if(flexivel)mechas.push([o,0])
+   }
+   for(let j=0;j<23;j++){
+      const a=j*2*PI/23,x=sin(a),z=cos(a),frente=z>.58,lado=z>.22;
+      const atraso=sin(j*32.72),h=frente?.21+.126*atraso:estilo===3?-.911:.027+.148*atraso;
+      if(estilo===1){
+         bola(cabeca,cabelo,.54*x,.495,.449*z,.213,.245,.203);
+         if(!frente)bola(cabeca,luzCabelo,.536*x,.228,.466*z,.202);
+      }else{
+         madeixa([x*.185,.812,.15*z],[x*.847,.711+.083*atraso,.801*z],[x*.683-.175,h,z*.675-(lado?.007:.13)],.16,j%3===1?luzCabelo:cabelo,j%4===0);
+         if(!frente){
+            madeixa([x*.49,.55,z*.44],[x*.789,.248,z*.762],[x*.72-.104,h-.258,z*.771],.161,j%2?cabelo:sombraCabelo);
+            if(!estilo)madeixa([x*.43,.631,z*.366],[x*.722,.414,z*.659],[x*.946,.41+.29*atraso,z*.861],.142,cabelo)
+         }
+      }
+   }
+   if(estilo!==1){
+      madeixa([.12,.79,.249],[.01,.63,.786],[-.209,.051,.642],.128,cabelo,true);
+      madeixa([.028,.84,.134],[-.534,.561,.704],[-.523,-.119,.412],.135,luzCabelo,true);
+      madeixa([.144,.77,.241],[.512,.62,.73],[.62,.029,.352],.124,luzCabelo);
+      for(let j=0;j<7;j++)madeixa([0,.68,.07],[.014+j*.083,1.008,.161-j*.11],[j*.065+.336,.852+.128*sin(j*6.99),.12-j*.138],.128,j%2?luzCabelo:cabelo)
    }
    if(estilo===2){bola(cabeca,cabelo,0,.734,-.448,.324);aro(cabeca,faixa,0,.691,-.369,.246,.051).rotation.x=1.2}
  }
@@ -179,12 +331,12 @@ function criar(config,roupa=[],info=Linhagens.atual()){
  }
  if(arma){
    if(/espada|sabre|katana|lâmina|adaga/i.test(arma.nome)){
-      const mao=grupo(cotovelos[0],0,-.62,.13);mao.rotation.x=1.11;
+      const mao=grupo(cotovelos[0],0,-antebraco-.075,.107);mao.rotation.x=1.11;
       tubo(mao,couro,0,0,0,.051,.051,.544);
       tubo(mao,metal,0,.254,0,.177,.177,.043);
       tira(mao,corArma,[0,.278,0],[0,1.88,0],.076,.011);
    }
-   const eixo=grupo(tronco,-.377,.552,-.348);eixo.rotation.z=-.75;
+   const eixo=grupo(tronco,-.81*peito,h*.49,-z*1.34);eixo.rotation.z=-.75;
    tubo(eixo,/espada|sabre|katana|lâmina|adaga/i.test(arma.nome)?preto:corArma,0,.23,0,.07,.085,1.85);
    tubo(eixo,couro,0,1.45,0,.064,.064,.58);
    if(/arco|besta/i.test(arma.nome)){
@@ -198,13 +350,9 @@ function criar(config,roupa=[],info=Linhagens.atual()){
    else tubo(eixo,metal,0,1.176,0,.235,.235,.058);
  }
  // Modelagem articulada, com as proporções de cada linhagem aplicadas por último.
- const corpo=Linhagens.montar({aro,tira,bola,tubo,grupo,T,mesh},{raiz,bracos,pernas,tronco,cabeca,echarpe,olhos:olhosVivos,mechas,joelhos,cotovelos,capas},config,info);
- cabeca.scale.multiplyScalar(.736);cabeca.position.y-=.075;
- tronco.scale.x*=.91;tronco.scale.z*=.91;
- if(info.id!=='sereia'){
-    pernas.forEach(p=>{p.scale.y*=1.12;p.position.y*=1.12});
-    corpo.base*=1.12;tronco.position.y=corpo.base
- }
+ const corpo=Linhagens.montar({aro,tira,bola,tubo,grupo,T,mesh},{raiz,bracos,pernas,tronco,cabeca,echarpe,olhos:olhosVivos,mechas,joelhos,cotovelos,capas,medidas:m},config,info);
+ cabeca.scale.setScalar(m.cabeca);
+ corpo.medidas=m;corpo.cauda=cauda;corpo.arma=arma?.nome;
  const variante=config.especie;
  if(info.id==='mink'&&variante){
    for(const k of [-1,1]){
@@ -227,10 +375,28 @@ function palco(el,config,op={}){
    render=new T.WebGLRenderer({canvas,alpha:true,antialias:!leve,powerPreference:'low-power'});
  }catch{return null}
  const qualidade=()=>render.setPixelRatio(Math.min([1,1.3,1.8,2.5][nivel()]||1.8,devicePixelRatio));qualidade();addEventListener('qualidade',qualidade);
- const luz=new T.DirectionalLight(0xffe4c0,2.05),borda=new T.DirectionalLight(0xffdca2,3.1);
+ const luz=new T.DirectionalLight(0xffead1,2.46),borda=new T.DirectionalLight(0xffdeb1,3.78);
  luz.position.set(4,6,6);borda.position.set(-4,3,-5);
- cena.add(new T.HemisphereLight(0xfff6ee,0xb9acdc,1.72),luz,borda);
+ const recorte=new T.DirectionalLight(0x83cbff,1.98);recorte.position.set(5,3,-4);
+ cena.add(new T.HemisphereLight(0xfff9ff,0xa09ace,1.27),luz,borda,recorte);
+ const regua=document.createElement('output');regua.className='medidor-corpo';
  const ancora=new T.Group();cena.add(ancora);
+ // Um único contexto e uma única câmera mantêm a mesma escala nas duas figuras.
+ const origem=limpar(config),legenda=document.createElement('div');
+ legenda.className='comparacao-corpos';legenda.hidden=true;
+ let comparando=false,anterior,linhagem;
+ const metros=m=>(m*.474).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m';
+ function referencia(){
+   const atual=Linhagens.atual();
+   if(linhagem!==atual.id){
+      if(anterior){
+         cena.remove(anterior.raiz);
+         anterior.raiz.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+      }
+      anterior=criar(origem,op.itens,atual);linhagem=atual.id;cena.add(anterior.raiz)
+   }
+   anterior.raiz.visible=comparando;
+ }
  let boneco,alvo=op.combate?.58:-.28,passo=0,zoom=false,ultimo=0,frame,visivel=true;
  function mudar(conf,itens=op.itens){
    if(boneco){ancora.remove(boneco.raiz);boneco.raiz.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})}
@@ -304,6 +470,21 @@ function palco(el,config,op={}){
  const botoes=document.createElement('div');botoes.className='girar';
  botoes.innerHTML='<button type="button" aria-label="Girar à esquerda">↶</button><button type="button" aria-label="Aproximar ou afastar">360°</button><button type="button" aria-label="Girar à direita">↷</button>';
  if(!op.combate)el.append(botoes);
+ if(op.editor){
+   el.append(regua,legenda);
+   const comparar=document.createElement('button');
+   comparar.type='button';comparar.textContent='Comparar';comparar.className='comparar-modelo';
+   comparar.setAttribute('aria-pressed','false');
+   comparar.onclick=()=>{
+      comparando=!comparando;zoom=false;
+      comparar.textContent=comparando?'Voltar':'Comparar';
+      comparar.setAttribute('aria-pressed',String(comparando));
+      legenda.hidden=!comparando;el.classList.toggle('duplo',comparando);
+      botoes.children[1].hidden=comparando;
+      referencia();ajustar()
+   };
+   el.append(comparar)
+ }
  [...botoes.children].forEach((b,i)=>b.onclick=()=>{if(i===1)zoom=!zoom;else alvo+=(i-1)*Math.PI/2;ajustar()});
  let fera;
  function forma(e){
@@ -331,21 +512,40 @@ function palco(el,config,op={}){
    if(!el.clientHeight||!el.clientWidth)return;
    const w=el.clientWidth,h=el.clientHeight;
    const f=boneco.altura;
-   const d=zoom?1.55*f:Math.max(op.combate?2.55:2.65,2.49*f,Math.max(op.combate?1.87:1.46,1.15*f)*h/w);
+   // O piso fica na mesma altura. A referência é fixa por linhagem para comparar estaturas.
+   const m=boneco.medidas,escala=boneco.raiz.scale.y;
+   const alto=m.topo*escala;
+   let d=zoom?1.32*f:op.editor?Math.max(2.64*escala,alto*.616,(m.ombro+m.biceps+.26)*escala*h/w):Math.max(op.combate?2.55:2.45,alto*.586,(m.ombro+m.biceps+.229)*escala*h/w);
+   let centro=zoom?alto-.76*f:d*(op.editor?.768:.807);
+   if(comparando){
+      referencia();
+      const outro=anterior.medidas,alturaAntes=outro.topo*anterior.raiz.scale.y;
+      const maior=Math.max(alto,alturaAntes);
+      d=Math.max(d,maior*.705,2.05*escala*h/w*(Math.max(m.ombro+m.biceps,outro.ombro+outro.biceps)+.23));
+      ancora.position.x=d*w/h*.5;anterior.raiz.position.x=-ancora.position.x;
+      centro=maior*.49;
+      legenda.innerHTML='<span>Inicial · '+metros(alturaAntes)+'</span><span>Atual · '+metros(alto)+'</span>';
+   }else ancora.position.x=0;
+   regua.hidden=zoom||comparando;
+   if(op.editor){
+      regua.textContent=metros(alto);
+      regua.style.height=(alto/(2*d)*100)+'%';
+      el.style.setProperty('--marca',(.5/.474/(2*d)*100)+'%');
+   }
    camera.left=-d*w/h;camera.right=d*w/h;camera.top=d;camera.bottom=-d;
-   camera.position.set(0,zoom?3.34*f:Math.max(d*.77,f*2.115),9);camera.updateProjectionMatrix();render.setSize(w,h,false);passo=3;
+   camera.position.set(0,centro,12);camera.updateProjectionMatrix();render.setSize(w,h,false);passo=3;
  }
  const ro=new ResizeObserver(ajustar);ro.observe(el);
  const io=new IntersectionObserver(([i])=>{visivel=i.isIntersecting;passo=2});io.observe(el);
  ajustar();
  function animar(ms){
    frame=requestAnimationFrame(animar);
-   if(!visivel||document.hidden||ms-ultimo<[58,39,32,16][nivel()])return;
+   if(!visivel||document.hidden||ms-ultimo<[49,32,16,8][nivel()])return;
    const parado=localStorage.porto_movimento==='nao'||matchMedia('(prefers-reduced-motion: reduce)').matches;
    if(parado&&passo<=0&&Math.abs(alvo-ancora.rotation.y)<.002)return;
-   ultimo=ms;passo--;
+   const delta=Math.min(.12,(ms-ultimo)/1000);ultimo=ms;passo--;
    const t=parado?0:ms*.002;
-   ancora.rotation.y+=(alvo-ancora.rotation.y)*(arrasto!==null||parado?1:.22);
+   ancora.rotation.y+=(alvo-ancora.rotation.y)*(arrasto!==null||parado?1:1-Math.exp(-delta*13));
    boneco.tronco.position.y=boneco.base+Math.sin(t)*.014;
    if(fera)fera.rotation.y=Math.sin(t*1.9)*.16;
    const piscar=parado?1:Math.min(1,Math.abs(ms%3780-1580)/87);
@@ -354,8 +554,23 @@ function palco(el,config,op={}){
    for(const [i,a] of boneco.asas.entries())a.rotation.y=(i?1:-1)*(.19+.115*Math.sin(t*.87));
    boneco.cabeca.rotation.y=Math.sin(t*.48)*.057;
    boneco.echarpe.rotation.y=Math.sin(t)*.16;
+   boneco.cauda.rotation.x=.07+.033*Math.sin(t*1.12);
+   for(const [i,aba] of boneco.capas.entries())aba.rotation.y=(i?1:-1)*.025*Math.sin(t*1.36+i);
+   boneco.tronco.rotation.y=.04*Math.sin(t*.64);
+   for(const a of boneco.cotovelos)a.rotation.x=-.119-.027*Math.sin(t*.75);
    boneco.bracos[0].rotation.x=-.18+Math.sin(t)*.042;
    boneco.bracos[1].rotation.x=.045+Math.sin(t)*.034;
+   if(comparando){
+      anterior.raiz.rotation.y=ancora.rotation.y;
+      anterior.tronco.rotation.copy(boneco.tronco.rotation);
+      anterior.tronco.position.y=anterior.base+Math.sin(t)*.014;
+      anterior.cabeca.rotation.copy(boneco.cabeca.rotation);
+      for(const olho of anterior.olhos)olho.scale.y=.07+.93*piscar;
+      for(let i=0;i<2;i++){
+        anterior.bracos[i].rotation.x=boneco.bracos[i].rotation.x;
+        anterior.cotovelos[i].rotation.x=boneco.cotovelos[i].rotation.x
+      }
+   }
    if(op.combate)animarLuta(ms,parado);
    render.render(cena,camera)
  }
@@ -365,7 +580,7 @@ function palco(el,config,op={}){
 function editor(el,salvar){
  const inicio={...dados};
  el.innerHTML='<div class="vitrine-modelo"></div><div class="op-modelo"><button type="button" class="surpresa">✦ Sortear visual</button></div>';
- const caixa=el.lastElementChild,modelo=palco(el.firstElementChild,dados,{itens:window.Era?.inventario()||[]});
+ const caixa=el.lastElementChild,modelo=palco(el.firstElementChild,dados,{editor:true,itens:window.Era?.inventario()||[]});
  if(!modelo)el.firstElementChild.innerHTML='<p>Prévia 3D indisponível neste dispositivo. As escolhas ainda serão salvas.</p>';
  const selo=document.createElement("small");selo.className="selo-raca";el.prepend(selo);
  const escolha=document.getElementById('raca');
@@ -380,6 +595,7 @@ function editor(el,salvar){
    selo.textContent=info.nome+' · '+info.escala.toLocaleString("pt-BR")+'× · '+info.descricao;
    const travas=info.id==='lunar'?['pele','cabelo']:info.id==='sombra'?['olhos']:info.id==='cogumelo'?['chapeu']:info.id==='olho'?['chapeu','penteado']:[];
    const final=Linhagens.fixar(dados,info);
+   el.dataset.porte=tipos.porte[final.porte];
    modelo?.mudar(final);
    const sub=caixa.querySelector('[name=especie]');
    const animais=info.id==='mink'?['Felino','Coelho','Tigre']:['Recife','Tubarão','Coral'];
@@ -394,7 +610,18 @@ function editor(el,salvar){
       else caixa.querySelectorAll('[data-cor="'+k+'"]').forEach(b=>{b.disabled=travas.includes(k);b.setAttribute('aria-pressed',final[k]===b.dataset.valor)});
    }
  }
- for(const [k,op] of Object.entries({...tipos,...paletas})){
+ const secoes={Físico:['porte','altura','musculos','ombros','cintura','quadris','tronco','pernas','bracos'],Rosto:['especie','rosto','olhar','nariz','boca','penteado','pele','cabelo','olhos'],Traje:['traje','chapeu','acessorio','tatuagem','roupa','faixa']};
+ const abas=document.createElement('nav');abas.className='guias-corpo';
+ for(const [nome,campos] of Object.entries(secoes)){
+    const b=document.createElement('button');b.type='button';b.textContent=nome;b.setAttribute('aria-pressed',nome==='Físico');abas.append(b);
+    b.onclick=()=>{
+       for(const botao of abas.children)botao.setAttribute('aria-pressed',botao===b);
+       for(const item of caixa.querySelectorAll('[data-grupo]'))item.style.display=item.dataset.grupo===nome?'':'none'
+    };
+ }
+ caixa.append(abas);
+ for(const k of Object.values(secoes).flat()){
+   const op=tipos[k]||paletas[k];
    const div=document.createElement('div');div.textContent=rotulos[k];
    if(tipos[k]){
      const select=document.createElement('select');select.name=k;select.setAttribute('aria-label',rotulos[k]);
@@ -406,11 +633,16 @@ function editor(el,salvar){
        const b=document.createElement("button");b.type='button';b.dataset.cor=k;b.dataset.valor=v;b.style.background=v;b.setAttribute('aria-label',rotulos[k]+' '+(i+1));b.onclick=()=>{dados[k]=v;atualizar()};div.append(b)
      })
    }
+   div.dataset.grupo=Object.keys(secoes).find(g=>secoes[g].includes(k));
+   if(div.dataset.grupo!=='Físico')div.style.display='none';
+   if(k==='porte')div.className='escolha-molde';
    caixa.append(div)
  }
  caixa.firstElementChild.onclick=()=>{for(const [k,arr] of Object.entries({...tipos,...paletas})){const i=Math.floor(Math.random()*arr.length);dados[k]=paletas[k]?arr[i]:i}atualizar()};
+ const restaurar=document.createElement('button');restaurar.type='button';restaurar.className='repor';restaurar.textContent='Restaurar visual inicial';
+ restaurar.onclick=()=>{dados={...inicio};atualizar()};caixa.append(restaurar);
  atualizar();
  return (confirmar=false)=>{if(confirmar)salvar?.(Linhagens.fixar(dados,Linhagens.atual()));else dados=inicio;modelo?.destruir()};
 }
-return {palco,editor,criar,limpar,aparencia:()=>Linhagens.fixar(dados,Linhagens.atual())};
+return {palco,editor,criar,limpar,medidas,aparencia:()=>Linhagens.fixar(dados,Linhagens.atual())};
 })();

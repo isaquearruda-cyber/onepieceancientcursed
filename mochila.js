@@ -13,12 +13,12 @@
         if (!bau(item) || !item.quantidade || item.equipado || painel.open) return;
         const lendario = item.raridade==="Lendário" || Math.random()<.12;
         const premios = [
-            ["Sabre do eclipse","armamentos"],["Manto da aurora","vestimentas"],
+            ["Sabre do eclipse","armamentos"],["Manto da aurora","vestimentas"],["Broche da aurora","equipamentos"],
             ["Log Pose de âmbar","navegacao"],["Coração das profundezas","especiais"],
             ["Manopla da tormenta","equipamentos"]
         ];
         const [nome,tipo]=premios[Math.floor(Math.random()*premios.length)];
-        const premio = {id:Date.now(),tipo,nome,quantidade:1,raridade:lendario?"Lendário":item.raridade==="Épico"||Math.random()<.42?"Épico":"Raro",origem:item.nome,descricao:"Recuperado de um baú marítimo."};
+        const premio = {id:Date.now(),tipo,nome,...(nome.endsWith("da aurora")?{conjunto:"Aurora"}:{}),quantidade:1,raridade:lendario?"Lendário":item.raridade==="Épico"||Math.random()<.42?"Épico":"Raro",origem:item.nome,descricao:"Recuperado de um baú marítimo."};
         const depois = antes.flatMap(i=>i!==item?[i]:i.quantidade>1?[{...i,quantidade:i.quantidade-1}]:[]);
         if (depois.length>=capacidadeMaxima) return RpgFeedback.aviso("Sem espaço",["Libere um espaço na mochila."]);
         depois.unshift(premio);
@@ -55,9 +55,21 @@
         },Era.mov?760:0);
     }
     window.compararEquipamento = item => {
+        if(Relicario.classe(item)){
+           const ver=document.createElement('button');
+           ver.textContent='Inspecionar em 3D';ver.className='ver-item';ver.onclick=()=>Relicario.abrir(item);
+           detalheItem.querySelector('.detalhe-acoes').before(ver)
+        }
         const slot=slotEquipamentoDoItem(item);
         if(!slot) return;
-        const atual=Era.bonus(slot), valor=Era.poder(item,slot);
+        const simulado=obterInventario().map(i=>i.id===item.id?{...i,equipado:slot}:i.equipado===slot?{...i,equipado:null}:i);
+        const depois=Era.aurora(simulado),antes=Era.aurora();
+        const atual=Era.bonus(slot), valor=Era.poder(item,slot)+(depois>=2&&['arma','roupa'].includes(slot)?6:0);
+        if(item.conjunto==='Aurora'||antes!==depois){
+            const aviso=document.createElement("p");
+            aviso.textContent="Conjunto Aurora · "+antes+(antes!==depois?" → "+depois:"")+"/2 peças · +6 de ataque e defesa com duas peças em bom estado.";
+            detalheItem.append(aviso)
+        }
         const bloco=document.createElement("div");
         bloco.className="comparar";
         bloco.innerHTML="<b>"+Era.atributos[slot][0]+"</b><span>"+(item.equipado?"Equipado · +"+valor:"+"+atual+" → +"+valor)+"</span>";

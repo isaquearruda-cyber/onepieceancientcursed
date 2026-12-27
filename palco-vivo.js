@@ -159,7 +159,15 @@
        for(const [id,m] of membros)if(!lista.some(a=>a.id===id)){m.l.hidden=true;m.sombra.visible=m.p.visible=false}
        lista.forEach((a,i)=>{
          const [x,z]=lobby?[[1.38,-1.38,3.4,-3.4,5.6,-5.6][i%6],i<6?-.44:2.2]:xy(Math.max(0,salas.indexOf(a.sala)));
-         if(!membros.has(a.id))membros.set(a.id,pessoa(a.nome,a.modelo,a.raca,x,z));
+         const visual=JSON.stringify([a.modelo,a.raca]),antigo=membros.get(a.id);
+         if(!antigo||antigo.visual!==visual){
+            if(antigo){
+               cena.remove(antigo.p,antigo.sombra);antigo.l.remove();
+               const indice=rotulos.findIndex(o=>o.p===antigo.p);if(indice!==-1)rotulos.splice(indice,1);
+               const pecas=new Set();antigo.p.traverse(o=>{if(o.isMesh){pecas.add(o.geometry);pecas.add(o.material)}});pecas.forEach(o=>o.dispose())
+            }
+            const novo=pessoa(a.nome,a.modelo,a.raca,x,z);novo.visual=visual;membros.set(a.id,novo)
+         }
          const m=membros.get(a.id);m.p.visible=m.sombra.visible=true
        })
      }catch{dizer('Sem conexão com o bando. O convés continua disponível.')}finally{sincronizando=false}
@@ -268,16 +276,40 @@
         $('.pc-comandos button').onclick=()=>{sair();setTimeout(()=>document.querySelector('[data-palco=treino]').click(),80)};
      }
    }
-   function animar(a,t){
-     const {b,p}=a;
-     b.pernas[0].rotation.x=Math.sin(a.pisada)*.54;b.pernas[1].rotation.x=-b.pernas[0].rotation.x;
-     b.bracos[0].rotation.x=-b.pernas[0].rotation.x*.6+(a.anim>t?-2.26:a.defesa>t?-1.37:0);
-     b.bracos[1].rotation.x=b.pernas[0].rotation.x*.6-(a.defesa>t?1.46:0);
-     b.tronco.rotation.z=a.efeito>t?-.38:0;
-     if(Era.mov){b.tronco.position.y=b.base+.024*Math.cos(t*3);b.asas.forEach((asa,i)=>asa.rotation.y=Math.sin(t*3)*.23*(i===0?-1:1))}
-     p.position.y=a.esquiva>t?.22:0;a.sombra.position.set(p.position.x,.022,p.position.z)
+   function virar(a,alvo,dt){
+      const r=a.p.rotation,delta=alvo-r.y;
+      r.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-17*dt))
    }
-   let frame,anterior=0,anteriorSala=-1;
+   function animar(a,t,dt){
+     const {b,p}=a;
+     const andar=(a.pisada||0)!==(a.anterior||0)&&a.pisada!==0;
+     a.anterior=a.pisada;
+     const taxa=1-Math.exp(-14*dt);
+     a.ritmo=(a.ritmo||0)+(Number(andar)-(a.ritmo||0))*taxa;
+     a.fase=(a.fase||0)+dt*9.6*a.ritmo/Math.pow(b.altura,.28);
+     const v=a.ritmo,f=a.fase,golpe=Math.sin(Math.PI*limite((a.anim-t)/.34,0,1)),def=Number(a.defesa>t);
+     for(let j=0;j<2;j++){
+        const k=j?1:-1,passo=Math.sin(f)*k*v,dobra=.064+Math.max(0,-Math.cos(f)*k)*v*.84;
+        b.joelhos[j].rotation.x=dobra;
+        b.pernas[j].rotation.x=.64*passo-.5*dobra;
+        b.bracos[j].rotation.x=-passo*.69+.17*v-.13-(j?.34:2.09)*golpe-1.19*def;
+        b.cotovelos[j].rotation.x=-.117-v*.61-def*.44;
+        b.capas[j].rotation.x=.21*Math.abs(passo);b.capas[j].rotation.y=k*(.034+.175*v);
+     }
+     b.echarpe.rotation.x=-.29-v*.68;b.cauda.rotation.x=.081+.41*v;
+     b.tronco.rotation.z+=(Number(a.efeito>t)*-.38-b.tronco.rotation.z)*taxa;
+     b.tronco.rotation.y=Math.sin(f)*.17*v-.82*golpe;
+     b.cabeca.rotation.y=-b.tronco.rotation.y*.59;
+     b.tronco.position.y=b.base+(Era.mov?.017*Math.cos(t*3):0)-.061*v*Math.abs(Math.sin(f));
+     if(Era.mov){
+       for(const olho of b.olhos)olho.scale.y=.09+.91*Math.min(1,Math.abs(t%4-2)*13);
+       b.asas.forEach((asa,i)=>asa.rotation.y=Math.sin(t*3)*.23*(i===0?-1:1))
+     }
+     p.position.y+=(Number(a.esquiva>t)*.22-p.position.y)*taxa;
+     a.sombra.position.set(p.position.x,.022,p.position.z)
+   }
+   let frame,anterior=0,anteriorSala=-1,arranque=0;
+   const mira=new T.Vector3(),destinoCam=new T.Vector3();
    function renderizar(ms){
      frame=requestAnimationFrame(renderizar);
      if(document.hidden||ms-anterior<[55,39,32,16][nivel])return;
@@ -293,14 +325,14 @@
      let dx=alvo?alvo.x-p.x:x,dz=alvo?alvo.z-p.z:z;
      const distancia=Math.hypot(dx,dz);
      if(!fim&&distancia>.08){
-        const passo=Math.min(dt*5.15,distancia)/distancia;
+        arranque+=dt*14;const passo=Math.min(dt*5.15*Math.min(1,arranque),distancia)/distancia;
         mover(eu,p.x+dx*passo,p.z+dz*passo);eu.pisada+=dt*12;
-        eu.p.rotation.y=Math.atan2(dx,dz);
+        virar(eu,Math.atan2(dx,dz),dt);
         if(visita&&t>ultimoEnvio){
           document.dispatchEvent(new CustomEvent('passo3d',{detail:[50+p.x*5.8,p.z<0?39:72]}));ultimoEnvio=t+.15
         }
-     }else{eu.pisada=0;alvo=null}
-     if(!fim&&treino){ia(t,dt);animar(rival,t)}
+     }else{arranque=0;eu.pisada=0;alvo=null}
+     if(!fim&&treino){ia(t,dt);animar(rival,t,dt)}
      if(!treino){
         sala=(p.z>0?3:0)+(p.x<-2.62?0:p.x>2.62?2:1);
         const [sx,sz]=xy(sala),junto=Math.hypot(sx-p.x,sz-p.z)<1.86;
@@ -319,17 +351,19 @@
      for(const m of membros.values())if(m.p.visible){
         const o=pos(m),x=m.x-o.x,z=m.z-o.z;
         if(Math.hypot(x,z)>.046){
-           m.p.rotation.y=Math.atan2(x,z);m.pisada+=dt*9;o.x+=x*dt*3;o.z+=z*dt*3
-        }else{m.p.rotation.y=0;m.pisada=0}
-        animar(m,t)
+           virar(m,Math.atan2(x,z),dt);m.pisada+=dt*9;o.x+=x*dt*3;o.z+=z*dt*3
+        }else{virar(m,0,dt);m.pisada=0}
+        animar(m,t,dt)
      }
-     animar(eu,t);
+     animar(eu,t,dt);
      if(pulso.visible){pulso.scale.setScalar(tamanho*Math.max(.03,(t-eco)*2.48));if(t-eco>.4)pulso.visible=false}
      const centro=treino&&!fim?(p.x+pos(rival).x)/2:p.x;
      const lejos=zoom?Math.max(5,5*eu.b.altura):camera.aspect<1?(lobby?12.6:9.6):12.5;
      const distCam=treino&&!fim?Math.max(lejos,(Math.abs(p.x-pos(rival).x)+2.3)*1.18/camera.aspect):lejos;
      const cx=limite(centro,-8,8)*(lobby&&camera.aspect>1&&!zoom?.12:.86),cz=(treino&&!fim?(p.z+pos(rival).z)/2:p.z)*.74;
-     camera.position.set(cx,distCam*.68+1,cz+distCam*.79);camera.lookAt(cx,1,cz);
+     const cameraSuave=destinoCam.y?1-Math.exp(-10*dt):1;
+     camera.position.lerp(destinoCam.set(cx,distCam*.68+1,cz+distCam*.79),cameraSuave);
+     mira.lerp(destinoCam.set(cx,1,cz),cameraSuave);camera.lookAt(mira);
      render.render(cena,camera);
      for(const {p:o,l,h} of rotulos){
        puntoEtiqueta.copy(o.position);puntoEtiqueta.y+=h;puntoEtiqueta.project(camera);

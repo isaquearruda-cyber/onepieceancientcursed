@@ -37,27 +37,22 @@ window.Linhagens=(()=>{
  function montar(pecas,corpo,dados,info){
    const {aro,tira,bola,tubo,grupo,T,mesh}=pecas,{cabeca:c,tronco:b,bracos,pernas,raiz}=corpo;
    const {id,escala}=info,metal='#efb238',gelo='#eaf9ff',pelo=dados.cabelo;
-   const altura=[1,.95,1.05][dados.altura],f=altura*escala;
+   const m=corpo.medidas,f=m.altura;
    const massa=['gigante','ancestral','buco','wotan','numan','meio','yetao'].includes(id);
    const bruto=['ancestral','yetao','numan','oni'].includes(id);
    const nadador=['peixe','wotan','sereia'].includes(id);
    const asa=['lunar','ceu','birka','shandia'].includes(id);
-   const base=id==='pernas'?2.38:1.58;
-   if(id==='pernas')pernas.forEach(p=>{p.position.y=base;p.scale.y=1.5});
+   const base=m.base;
+   raiz.scale.setScalar(escala);
    if(id==='pescoco'){
-      c.position.y+=.57;tubo(b,dados.pele,0,1.54,0,.195,.21,.95);
-      for(let j=0;j<5;j++)tubo(b,metal,0,1.28+j*.107,0,.217,.218,.039)
+      for(let j=0;j<5;j++)tubo(b,metal,0,m.ombroY+.211+j*.092,0,m.pescocoR+.02,m.pescocoR+.021,.038)
    }
-   const relativo=f/(1+(base-1.58+(c.position.y-1.67))/4.23);
-   raiz.scale.set(escala*(massa?1.15:1),relativo,escala);
-   b.position.y=base;
-   if(massa){b.scale.x*=1.17;b.scale.z=1.15;c.scale.x=.86}
    const asas=[],olhos=corpo.olhos;
    for(const [i,k] of [-1,1].entries()){
      const a=bracos[i];
-     a.scale.x=a.scale.z=[1,1.13,1.26][dados.musculos]*(massa?1.2:1);
+
      if(id==='bracos'){
-        a.scale.y=1.79;
+
         bola(a,metal,0,-.76,.05,.178,.1,.18);bola(a,dados.pele,0,-.694,.05,.164,.107,.172)
      }
      if(asa){
@@ -114,8 +109,8 @@ window.Linhagens=(()=>{
      bola(c,'#667b9f',.26,.095,.511,.24,.224,.136);bola(c,'#ec343b',.26,.09,.647,.116,.112,.066)
    }
    if(id==='sereia'){
-      tubo(raiz,'#1abaac',0,1.122,0,.441,.131,1.37);
-      for(let j=0;j<6;j++)tubo(raiz,'#116b97',0,.633+.143*j,0,.187+.032*j,.17+.032*j,.06)
+      tubo(raiz,'#1abaac',0,(base+.44)/2,0,m.quadril,.131,base-.23);
+      for(let j=0;j<6;j++)tubo(raiz,'#116b97',0,.518+(.156*j)*(base-.45),0,.157+(m.quadril-.14)*j/6,.142+(m.quadril-.14)*j/6,.06)
    }
    if(id==='serpente'){
       aro(b,metal,0,.64,.436,.18,.046);bola(b,'#76ef8a',.15,.587,.46,.084,.061,.068);

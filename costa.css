@@ -94,3 +94,22 @@ svg.simbolo{height:25px;width:25px;stroke:currentColor;stroke-width:1.7;fill:non
 #frase{min-width:0;flex:1}
 #mensagem{overflow-wrap:anywhere}
 
+
+#util,#fotografo{display:flex;position:absolute;gap:7px;right:var(--borda);top:calc(var(--borda) + 62px)}
+#util button,#fotografo button{padding:5px;color:#fff5d8;font-size:20px;height:38px;min-width:38px;border-radius:50%;background:linear-gradient(#163d5fc9,#00112fcb);border:1px solid #f3e3b589;box-shadow:0 3px 6px #00172c77}
+#util [data-util=cura]{color:#9fffb4}
+#paisagem.foto>:not(#jogo,#fotografo,#controle){visibility:hidden}
+#fotografo{left:50%;right:auto;translate:-50% 0;background:#082137b8;padding:9px;border-radius:8px;flex-wrap:wrap;align-items:center;width:min(92vw,574px);top:12px;justify-content:center}
+#fotografo button{font-size:16px;border-radius:6px;padding:7px}
+#fotografo input,#livro input[data-hud]{max-width:19vw;accent-color:#ffcd60}
+#paisagem.visao #placas .hostil{background:#951c4d;padding:3px 8px;border-radius:4px}
+#paisagem.lento #atmosfera{box-shadow:inset 0 0 96px #32faff52}
+@media(max-width:840px){#util{top:64px;gap:5px}#util button{min-width:34px;height:34px;font-size:17px}}
+@media(max-height:490px){#util{right:12px;top:67px}}
+
+#equipe{position:absolute;left:var(--borda);top:39%;display:grid;gap:2px;max-width:30vw;background:#0d2341ad;padding:6px 12px;font-size:14px;pointer-events:none}
+#equipe span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#equipe meter{height:9px;width:min(24vw,140px)}
+#livro #sala-online p{margin:4px 0;overflow-wrap:anywhere;font-size:14px}
+#sala-online{border-block:1px solid #b8defb33;padding:8px 0}
+@media(max-width:750px){#equipe{top:22%;font-size:12px;max-height:31vh;overflow:hidden}}

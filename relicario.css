@@ -1,0 +1,14 @@
+#relicario{margin:auto;inset:0;color:#fff5dc;box-sizing:border-box;width:min(91vw,530px);padding:20px 24px;max-height:94dvh;border:1px solid var(--joia);border-radius:18px;background:linear-gradient(160deg,#193b62,#0c1c36 72%);box-shadow:0 30px 120px #000b;text-align:center;overflow:auto}
+#relicario::backdrop{background:#030b1ad4;backdrop-filter:blur(7px)}
+#relicario :is(form,footer){display:flex;align-items:center;justify-content:space-between;gap:16px}
+#relicario small{font:bold 13px system-ui;color:var(--joia);text-transform:uppercase;letter-spacing:.11em}
+#relicario h2{font:italic 900 25px/1.2 system-ui;margin:8px auto;overflow-wrap:anywhere}
+#relicario canvas{position:static;display:block;width:100%;height:clamp(186px,48dvh,420px);touch-action:none;cursor:grab;background:radial-gradient(ellipse closest-side,#ffffff09 65%,transparent 66%,transparent 78%,#ffffff2e 79%,transparent 79.6%,transparent 83%,#ffffff12 84%,transparent 84.5%),radial-gradient(closest-side,color-mix(in srgb,var(--joia) 25%,transparent),transparent);filter:drop-shadow(0 10px 12px #040b1888)}
+#relicario canvas:active{cursor:grabbing}
+#relicario p{font:500 14px system-ui;color:#bbd5eb;margin:8px auto 16px}
+#relicario button{box-sizing:border-box;flex:none;width:44px;height:42px;padding:0;border-radius:50%;background:#213f61;color:#fff9e9;font:21px system-ui;border:1px solid #8eb4d5;cursor:pointer}
+#relicario button:hover{border-color:var(--joia);color:var(--joia)}
+#relicario input{width:60%;min-width:40px;padding:0;accent-color:var(--joia)}
+#mercadorias button[data-ver]{min-height:37px;padding:2px 3px;font-size:13px;color:#ffe196;grid-column:1;margin:0}
+#mercadorias button[data-ver]+button{grid-column:2;margin:0;padding:4px 6px}
+#detalhe-item .ver-item{background:linear-gradient(110deg,#254b71,#143555);color:#fff;border:1px solid var(--detalhe-cor);min-height:38px}
