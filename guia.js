@@ -12,7 +12,7 @@
  ['.chamada-frota','Encontre outros jogadores','Entre na frota para ver outros navios, formar alianças e compartilhar uma travessia. Guarde seu código de pareamento em segredo.'],
  ['.cartografia:not(.chamada-frota)','Trace uma rota','Escolha o mar e o destino no atlas. Confira as horas reais antes de zarpar. Durante a viagem, só o navio fica acessível.'],
  ['[data-janela=rotas]','O menu do capitão','Aqui estão Meu navio, Explorar, Política e o restante do jogo. Use Rever tutorial sempre que quiser me chamar.'],
- ['#botao-iniciar','Pronto para zarpar?','Comece a explorar em mar aberto. Toque no mar para navegar, na âncora para visitar a ilha ou no radar para pescar e mergulhar. Boa sorte, capitão!']
+ ['#botao-iniciar','Explore a ilha','Siga a trilha até a vila. Use o controle de movimento e arraste para olhar ao redor. Aproxime-se das pessoas para conversar.']
  ];
  const repetir=document.getElementById("mostrar-guia");
  repetir.onclick=()=>{document.getElementById('rotas').close();iniciar()};

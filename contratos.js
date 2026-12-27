@@ -3,7 +3,7 @@ window.Contratos=(()=>{
  const B=Bordo,E=Era.escapar,ranks='EDCBA',chave="rpg_missoes_aceitas_"+Era.nome.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const tarefas={
    taverna:["Ouvir a taberneira","cidade.html?ilha=east-foosha","Na Vila Foosha, visite a taverna."],
-   pescar:["Pescar em alto-mar","mundo.html","Abra Radar e pesca e lance a linha."],
+   pescar:["Pescar um peixe","mundo.html","Lance a linha no pesqueiro do cais ou pelo radar no mar."],
    grelhar:["Preparar atum grelhado","navio.html#tripulacao","Na cozinha, grelhe o peixe que você pescou."],
    ervas:["Colher ervas","aventuras.html#oficio","Use Coletar ervas na oficina."],
    doar:["Ajudar os moradores","aventuras.html#oficio","Doe uma erva na oficina da ilha."],
@@ -87,6 +87,10 @@ window.Contratos=(()=>{
  function link(c){
     const t=tarefas[c.passos[c.etapa]];
     if(!t)return 'missoes.html?aba=ativas';
+    if(t[1].startsWith('cidade.html')){
+      const ilha=t[1].split('=')[1];
+      if((Era.diario().ultima||'east-foosha')!==ilha)return 'navio.html?para='+encodeURIComponent(ilha);
+    }
     return t[1].startsWith('batalha')?t[1]+(t[1].includes('?')?'&':'?')+'rank='+c.rank+'&contratoRota='+encodeURIComponent(c.id):t[1]
  }
  function registrar(tipo,detalhe){

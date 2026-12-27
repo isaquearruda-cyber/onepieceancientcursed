@@ -2,13 +2,13 @@
 	"use strict";
 
 	var rotasPaginas = {
-		"botao-iniciar": "mundo.html",
+		"botao-iniciar": "ilha.html",
 		"botao-inventario": "inventario.html",
 		"botao-atributos": "atributos.html"
 	};
 	var rotasMenu = {
 		perfil: "perfil.html",
-		aventura: "mundo.html",
+		aventura: "ilha.html",
 		correio: "correio.html",
 		notificacoes: "notificacoes.html",
 		lojas: "loja.html",
@@ -135,7 +135,7 @@
 		};
 
 		if ("serviceWorker" in navigator && location.protocol !== "file:") {
-			navigator.serviceWorker.register("service-worker.js?v=onda1", { updateViaCache: "none" }).then(function (registro) {
+			navigator.serviceWorker.register("service-worker.js?v=vento1", { updateViaCache: "none" }).then(function (registro) {
 				registro.update();
 				if (registro.waiting) registro.waiting.postMessage({ type: "SKIP_WAITING" });
 				registro.addEventListener("updatefound", function () {

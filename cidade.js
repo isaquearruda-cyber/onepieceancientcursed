@@ -1,6 +1,9 @@
 (()=>{
     const $=id=>document.getElementById(id),d=Era.diario();
     const alvo=new URLSearchParams(location.search).get("ilha")||d.ultima;
+    if(alvo&&alvo!==(d.ultima||'east-foosha')&&Object.hasOwn(Portos,alvo)){
+       location.replace('navio.html?para='+encodeURIComponent(alvo));return
+    }
     const locais=RpgMaresDados.flatMap(m=>m.ilhas.map(i=>({...i,mar:m.nome,ref:m.id+"-"+i.id})));
     const ilha=locais.find(i=>i.ref===alvo)||locais[0];
     const ref=ilha.ref, ordem=locais.indexOf(ilha);
@@ -22,7 +25,7 @@
        $("quem").textContent=ilha.tipo;$("lugar").textContent=ilha.nome;
        $("dialogo").textContent=["Zunesha caminha pelo oceano. Suba pela perna para alcançar Mokomo.","Pegadas de brontossauros cortam a mata. Dois gigantes duelam sob o vulcão.","Do alto do continente vermelho, avistam-se os dois lados da Grand Line.","Nenhum vento. Há algo enorme sob o casco."][especial]||"Investigue os vestígios desta região.";
     }
-    $("escolhas").innerHTML='<a href="aventuras.html">Explorar ›</a><a href="navio.html">Meu navio ›</a>';
+    $("escolhas").innerHTML='<a href="ilha.html">Ilha 3D ›</a><a href="aventuras.html">Explorar ›</a><a href="navio.html">Meu navio ›</a>';
     if(!Bordo.ler()&&!d.descobertas?.includes(ref)){
       d.descobertas=[...(d.descobertas||[]),ref];Era.gravar(d);
       Bordo.cena("Descoberta · "+ilha.mar,ilha.nome,ilha.tipo,especial);

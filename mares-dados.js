@@ -111,3 +111,33 @@ window.Travessias=[
 ];
 window.Portos=Object.fromEntries(window.RpgMaresDados.flatMap(m=>m.ilhas.map(i=>[m.id+"-"+i.id,{...i,regiao:m.id,mar:m.nome}])));
 
+
+// Cada etapa corresponde a uma viagem existente. Travessias de fronteira têm distância própria.
+window.Rumos=(()=>{
+ const atual=()=>Object.hasOwn(Portos,Era.diario().ultima)?Era.diario().ultima:'east-foosha';
+ const ligacoes=new Map(Travessias.flatMap(([a,b,n])=>[[a+'|'+b,n],[b+'|'+a,n]]));
+ function distancia(i,j){
+   const a=Portos[i],b=Portos[j];
+   if(!a||!b||i===j)return 0;
+   return a.regiao===b.regiao?Math.abs(a.ordem-b.ordem)||1:ligacoes.get(i+'|'+j)||0;
+ }
+ function trace(inicio,fim){
+    if(!Object.hasOwn(Portos,inicio)||!Object.hasOwn(Portos,fim))return [];
+    const fila=new Set(Object.keys(Portos)),dist=new Map([[inicio,0]]),antes=new Map();
+    while(fila.size){
+      let p=null;
+      for(const i of fila)if(dist.has(i)&&(!p||dist.get(i)<dist.get(p)))p=i;
+      if(!p)return [];
+      if(p===fim){
+         const t=[fim];while(antes.has(p)){p=antes.get(p);t.unshift(p)}return t
+      }
+      fila.delete(p);
+      for(const i of fila){
+        const n=distancia(p,i),custo=dist.get(p)+n+.01;
+        if(n&&custo<(dist.get(i)??Infinity)){dist.set(i,custo);antes.set(i,p)}
+      }
+    }
+    return []
+ }
+ return {atual,trace,distancia}
+})();

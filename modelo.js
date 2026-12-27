@@ -9,14 +9,15 @@ const paletas={
  roupa:['#203c6a','#9f2338','#0a6365','#392758','#282833','#dcbd85','#faf8ea'],
  faixa:['#d7363e','#50bfc1','#ffad2f','#462050','#e9edf7','#56803f']
 };
-const tipos={altura:['Média','Baixa','Alta'],musculos:['Leve','Forte','Potente'],tatuagem:['Sem marca','Tinta tribal','Três cortes'],porte:['Ágil','Atlético','Robusto'],penteado:['Rebelde','Cacheado','Coque','Longo','Raspado'],olhar:['Firme','Gentil','Sério'],traje:['Capitão','Corsário','Viajante','Almirante'],acessorio:['Brincos','Tapa-olho','Óculos','Cicatriz','Barba'],chapeu:['Livre','Bandana','Tricórnio','Boina']};
-const rotulos={altura:'Altura',musculos:'Musculatura',tatuagem:'Marca',pele:'Pele',cabelo:'Cor do cabelo',olhos:'Íris',roupa:'Casaco',faixa:'Lenço',porte:'Porte',penteado:'Cabelo',olhar:'Expressão',traje:'Traje',acessorio:'Detalhe',chapeu:'Cabeça'};
+const tipos={rosto:['Angular','Suave','Quadrado'],nariz:['Curto','Reto','Fino'],boca:['Sorriso','Neutra','Séria'],especie:['Padrão','Variante II','Variante III'],altura:['Média','Baixa','Alta'],musculos:['Leve','Forte','Potente'],tatuagem:['Sem marca','Tinta tribal','Três cortes'],porte:['Ágil','Atlético','Robusto'],penteado:['Rebelde','Cacheado','Coque','Longo','Raspado'],olhar:['Firme','Gentil','Sério'],traje:['Capitão','Corsário','Viajante','Almirante'],acessorio:['Brincos','Tapa-olho','Óculos','Cicatriz','Barba'],chapeu:['Livre','Bandana','Tricórnio','Boina']};
+const rotulos={rosto:'Rosto',nariz:'Nariz',boca:'Boca',especie:'Subtipo',altura:'Altura',musculos:'Musculatura',tatuagem:'Marca',pele:'Pele',cabelo:'Cor do cabelo',olhos:'Íris',roupa:'Casaco',faixa:'Lenço',porte:'Porte',penteado:'Cabelo',olhar:'Expressão',traje:'Traje',acessorio:'Detalhe',chapeu:'Cabeça'};
 let dados=window.Bordo?.estado().modelo||atual?.modelo||{};
 const limpar=modelo=>Object.fromEntries(Object.entries({...paletas,...tipos}).map(([k,arr])=>[k,paletas[k]?arr.includes(modelo[k])?modelo[k]:arr[0]:Number.isInteger(modelo[k])&&arr[modelo[k]]?modelo[k]:0]));
 dados=limpar(dados);
 function criar(config,roupa=[],info=Linhagens.atual()){
  config=Linhagens.fixar(config,info);const olhosVivos=[],mechas=[];
  const grupo=(pai,x=0,y=0,z=0)=>{const g=new T.Group();pai?.add(g);g.position.set(x,y,z);return g};
+ const joelhos=[],cotovelos=[],capas=[];
  const raiz=grupo(),tronco=grupo(raiz,0,1.58),cabeca=grupo(tronco,0,1.67),bracos=[],pernas=[];
  const {pele,cabelo,olhos,faixa,traje}=config,casaco=config.roupa,metal='#efb238',preto='#191427',branco='#fff4d6',couro='#532c2a';
  const materiais=new Map();
@@ -46,15 +47,17 @@ function criar(config,roupa=[],info=Linhagens.atual()){
    perna.rotation.z=k*.087;perna.rotation.y=k*.12;
    tubo(perna,preto,0,-.46,0,.208,.167,.9);
    bola(perna,preto,0,-.81,0,.178,.213,.18);
+   const joelho=grupo(perna,0,-.81);joelhos.push(joelho);
    tubo(perna,couro,0,-1.16,0,.184,.142,.64);
    tubo(perna,couro,0,-.926,0,.226,.199,.185);
    tubo(perna,metal,0,-.86,0,.231,.23,.04);
    bola(perna,couro,0,-1.43,.085,.192,.165,.31);
    bola(perna,preto,0,-1.53,.09,.197,.076,.315);
    aro(perna,metal,0,-1.17,.16,.068,.016);
+   for(const parte of perna.children.slice(perna.children.indexOf(joelho)+1)){parte.position.y+=.81;joelho.add(parte)}
    if(traje!==2){
      const pano=mesh(tronco,new T.CylinderGeometry(.4,.77,traje===1?.54:1.15,19,1,true,k<0?Math.PI:1.02,2.13),casaco,0,traje===1?-.18:-.46,0);
-     pano.rotation.x=.23;pano.scale.z=.8;
+     pano.rotation.x=.23;pano.scale.z=.8;capas.push(pano);
      const orla=pano.clone();orla.geometry=new T.CylinderGeometry(.75,.77,.05,19,1,true,k<0?Math.PI:1.02,2.13);orla.material=materiais.get(metal);orla.position.y=traje===1?-.425:-1;orla.position.z=traje===1?-.06:-.13;tronco.add(orla);
    }
  }
@@ -71,11 +74,13 @@ function criar(config,roupa=[],info=Linhagens.atual()){
    bola(bra,manga,0,-.05,0,.192,.2,.217);
    tubo(bra,manga,0,-.31,0,.18,.138,.49);
    bola(bra,manga,0,-.56,0,.139,.151,.145);
+   const cot=grupo(bra,0,-.56);cotovelos.push(cot);
    tubo(bra,traje===1?pele:manga,0,-.732,.036,.15,.132,.386).rotation.x=-.18;
    tubo(bra,traje===2?couro:casaco,0,-.86,.055,.168,.151,.24);
    for(const h of [-.75,-.907])tubo(bra,metal,0,h,.056,.173,.167,.037);
    bola(bra,pele,0,-1.092,.09,.126,.167,.135);
    bola(bra,pele,-k*.08,-1.043,.17,.079,.093,.07);
+   for(const parte of bra.children.slice(bra.children.indexOf(cot)+1)){parte.position.y+=.56;cot.add(parte)}
    if(traje===0||traje===3||veste){
      bola(bra,veste?'#76cfd7':metal,0,.071,0,.253,.098,.257);
      bola(bra,casaco,0,.119,0,.214,.057,.217);
@@ -101,7 +106,7 @@ function criar(config,roupa=[],info=Linhagens.atual()){
  // Rosto com mandíbula e traços modelados.
  const cara=bola(cabeca,pele,0,.095,0,.632,.649,.589);
  const pos=cara.geometry.attributes.position;
- for(let i=0;i<pos.count;i++)if(pos.getY(i)<-.2)pos.setX(i,pos.getX(i)*(1+(pos.getY(i)+.2)*.223));
+ for(let i=0;i<pos.count;i++)if(pos.getY(i)<-.2)pos.setX(i,pos.getX(i)*(1+(pos.getY(i)+.2)*[.39,.29,.15][config.rosto]));
  cara.geometry.computeVertexNormals();
  for(const k of [-1,1]){
    bola(cabeca,pele,.594*k,.006,-.003,.104,.162,.107);
@@ -114,6 +119,9 @@ function criar(config,roupa=[],info=Linhagens.atual()){
    bola(olho,preto,-k*.018,.015,.068,.041,.067,.015);
    bola(olho,'#ffffff',-.043,.049,.081,.023);
    tira(olho,cabelo,[-k*.14,config.olhar===1?.18:.145,-.008],[k*.13,.216,-.038],.032,.019);
+   tira(olho,preto,[-k*.14,.066,.026],[k*.155,.117,.003],.019,.021);
+   tira(olho,preto,[k*.125,.098,.01],[k*.215,.146,-.034],.022,.001);
+   bola(olho,'#fffbe9',k*.025,-.058,.076,.011);
    aro(cabeca,metal,k*.629,-.148,.047,.076,.017);
    if(config.acessorio===2)aro(olho,metal,0,0,.078,.188,.019);
  }
@@ -123,10 +131,11 @@ function criar(config,roupa=[],info=Linhagens.atual()){
  }else if(config.acessorio===2)tira(cabeca,metal,[-.096,.08,.648],[.096,.08,.648],.013);
  else if(config.acessorio===3)tira(cabeca,'#853e30',[.34,-.12,.456],[.214,-.28,.463],.016);
  else if(config.acessorio===4)bola(cabeca,cabelo,0,-.393,.224,.32,.214,.22);
- bola(cabeca,pele,0,-.067,.564,.046,.052,.051);
- const r=config.olhar===2?0:.043;
+ tira(cabeca,pele,[0,.014,.56],[0,-.096,.586],[.046,.064,.032][config.nariz],.032);
+ bola(cabeca,pele,0,-.095,.58,.044,.037,[.044,.071,.037][config.nariz]);
+ const r=[.042,0,-.03][config.boca];
  for(const k of [-1,1])tira(cabeca,'#622b23',[0,-.221,.521],[k*.132,-.212+r,.508],.014,.011);
- if(config.olhar===1)bola(cabeca,'#84352e',0,-.212,.507,.092,.063,.023);
+ if(config.olhar===1&&!config.boca)bola(cabeca,'#84352e',0,-.212,.507,.092,.063,.023);
  // Mechas, penteados e chapéus.
  const estilo=config.penteado;
  bola(cabeca,cabelo,0,.318,-.152,.668,.574,.597);
@@ -135,12 +144,14 @@ function criar(config,roupa=[],info=Linhagens.atual()){
    for(let j=0;j<16;j++){
      const a=j*Math.PI/8,x=Math.sin(a),z=Math.cos(a),frente=z>.5;
      const h=frente?.25+Math.sin(j*12)*.09:estilo===3?.94:.438;
-     const p=[.497*x,.628,.443*z-.02],u=[.602*x-.095,.52-h,.542*z-.055];
+     const p=[.497*x,.628,.443*z-.02],u=[.615*x-.135,.51-h,.565*z-.055];
      if(estilo===1){
        bola(cabeca,cabelo,.54*x,.495,.449*z,.213,.245,.203);
        if(!frente)bola(cabeca,cabelo,.536*x,.228,.466*z,.202);
      }else{
-       const mecha=tira(cabeca,cabelo,p,u,.221,.012);mechas.push([mecha,mecha.rotation.z]);
+       const mecha=tira(cabeca,cabelo,p,u,.204,.004);
+       mecha.scale.z=.66;
+       if(estilo===0&&frente&&j%2===0)tira(cabeca,cabelo,[p[0],.61,p[2]],[u[0]-.075,u[1]-.13,u[2]+.108],.159,.003);mechas.push([mecha,mecha.rotation.z]);
        if(estilo===0&&!frente)tira(cabeca,cabelo,p,[.862*x,.463+.169*Math.cos(j*11),.728*z],.165,.012);
      }
    }
@@ -168,7 +179,7 @@ function criar(config,roupa=[],info=Linhagens.atual()){
  }
  if(arma){
    if(/espada|sabre|katana|lâmina|adaga/i.test(arma.nome)){
-      const mao=grupo(bracos[0],0,-1.18,.13);mao.rotation.x=1.11;
+      const mao=grupo(cotovelos[0],0,-.62,.13);mao.rotation.x=1.11;
       tubo(mao,couro,0,0,0,.051,.051,.544);
       tubo(mao,metal,0,.254,0,.177,.177,.043);
       tira(mao,corArma,[0,.278,0],[0,1.88,0],.076,.011);
@@ -186,7 +197,25 @@ function criar(config,roupa=[],info=Linhagens.atual()){
    }else if(/arma|pistola|rifle|canhão/i.test(arma.nome))tubo(eixo,preto,0,1.52,0,.13,.122,.639);
    else tubo(eixo,metal,0,1.176,0,.235,.235,.058);
  }
- return Linhagens.montar({aro,tira,bola,tubo,grupo,T,mesh},{raiz,bracos,pernas,tronco,cabeca,echarpe,olhos:olhosVivos,mechas},config,info);
+ // Modelagem articulada, com as proporções de cada linhagem aplicadas por último.
+ const corpo=Linhagens.montar({aro,tira,bola,tubo,grupo,T,mesh},{raiz,bracos,pernas,tronco,cabeca,echarpe,olhos:olhosVivos,mechas,joelhos,cotovelos,capas},config,info);
+ cabeca.scale.multiplyScalar(.736);cabeca.position.y-=.075;
+ tronco.scale.x*=.91;tronco.scale.z*=.91;
+ if(info.id!=='sereia'){
+    pernas.forEach(p=>{p.scale.y*=1.12;p.position.y*=1.12});
+    corpo.base*=1.12;tronco.position.y=corpo.base
+ }
+ const variante=config.especie;
+ if(info.id==='mink'&&variante){
+   for(const k of [-1,1]){
+     if(variante===1)bola(cabeca,cabelo,k*.55,1.046,.113,.157,.52,.125).rotation.z=-k*.178;
+     else for(let i=0;i<3;i++)tira(cabeca,'#472539',[k*.54,.14-i*.12,.356],[k*.341,.09-i*.134,.46],.039,.004)
+   }
+ }
+ if(['peixe','wotan','sereia'].includes(info.id)&&variante){
+   for(let j=0;j<(variante===1?1:5);j++)tira(cabeca,variante===1?'#176283':'#ea665a',[(j-2)*.19*(variante-1),.5,.02],[(j-2)*.32*(variante-1),1.29-Math.sin(j)*.09,-.18],.207,.008)
+ }
+ return corpo;
 }
 function palco(el,config,op={}){
  if(!el||!T)return null;
@@ -352,6 +381,10 @@ function editor(el,salvar){
    const travas=info.id==='lunar'?['pele','cabelo']:info.id==='sombra'?['olhos']:info.id==='cogumelo'?['chapeu']:info.id==='olho'?['chapeu','penteado']:[];
    const final=Linhagens.fixar(dados,info);
    modelo?.mudar(final);
+   const sub=caixa.querySelector('[name=especie]');
+   const animais=info.id==='mink'?['Felino','Coelho','Tigre']:['Recife','Tubarão','Coral'];
+   sub.parentElement.hidden=!['peixe','wotan','sereia','mink'].includes(info.id);
+   animais.forEach((v,i)=>sub.options[i].text=v);
    for(const [k,op] of Object.entries({...tipos,...paletas})){
       const campo=caixa.querySelector('[name="'+k+'"]');
       if(campo){

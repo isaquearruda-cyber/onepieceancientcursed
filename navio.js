@@ -1,9 +1,10 @@
 (()=>{
  const $=id=>document.getElementById(id),B=Bordo,E=Era.escapar;
  if(!Era.nome){location.replace('index.html');return}
- const q=new URLSearchParams(location.search),origem=q.get('de'),alvo=q.get('para'),a=Portos[origem],b=Portos[alvo];
- const d=a&&b&&a!==b&&(a.regiao===b.regiao?Math.abs(a.ordem-b.ordem)||1:Travessias.find(t=>t.includes(origem)&&t.includes(alvo))?.[2]);
- const nivel=Math.max(0,Math.min(4,Number(q.get('nivel')??B.estado().nivel)|0)),horas=Math.ceil((d*6+Math.ceil(d/2)*3)*[1,.92,.85,.75,.65][nivel]);
+ const q=new URLSearchParams(location.search),origem=Rumos.atual(),destino=q.get('para');
+ const etapas=Rumos.trace(origem,destino),alvo=etapas[1],a=Portos[origem],b=Portos[alvo];
+ const d=Rumos.distancia(origem,alvo);
+ const nivel=Math.max(0,Math.min(4,B.estado().nivel,Number(q.get('nivel')??B.estado().nivel)|0)),horas=Math.ceil((d*6+Math.ceil(d/2)*3)*[1,.92,.85,.75,.65][nivel]);
  const nomes=['Barco simples','Veleiro leve','Navio reforçado','Navio de guerra','Navio lendário'],salas=[['Cabine',16,31],['Convés',48,33],['Canhões',78,39],['Cozinha',15,65],['Enfermaria',49,65],['Oficina',76,65]];
  let sala=1,ocupado=false,ultima='',confirmado=false;
  const recado=t=>{$('recado').textContent=t;clearTimeout(recado.t);recado.t=setTimeout(()=>$('recado').textContent='',4400)};
@@ -24,10 +25,10 @@
    $('estado-rota').textContent=livre?d?'Preparar viagem':'Meu navio · Estaleiro':espera?'Embarque aberto':chegou?'Terra à vista':v.rede?'Em alto-mar · Frota':'Em alto-mar · Solo';
    $('onde').textContent=v||d?Portos[v?.origem||origem].nome+' → '+Portos[v?.alvo||alvo].nome:nomes[s.nivel]+' de '+Era.nome;
    $('esteira').hidden=!v?.inicio;
-   $('partida').innerHTML=livre?(d?`<small>${Portos[alvo].mar}</small><h2>${horas}h de viagem</h2><p>${nomes[nivel]} · Rank ${'EDCBA'[nivel]} · ${450*d} Berris estimados</p>
+   $('partida').innerHTML=livre?(d?`<small>${Portos[alvo].mar}</small><h2>${horas}h de viagem</h2><p>${nomes[nivel]} · Rank ${'EDCBA'[nivel]} · ${450*d} Berris · pagos pelo capitão</p><p>${etapas.map(k=>E(Portos[k].nome)).join(' → ')}</p>${etapas.length>2?'<p>Tempo e preço deste trecho. Desembarque para continuar.</p>':''}
     <p>O tempo é real e continua com o jogo fechado. Após zarpar, você e quem embarcar só poderão explorar este navio até a chegada.</p>
     ${acao('solo','Zarpar solo · '+horas+'h','principal')}${acao('preparar','Convidar tripulação')}<a href="${a.regiao===b.regiao?'mar-'+a.regiao:'aventura'}.html">Alterar rota</a>`:
-    `<small>Carta náutica</small><h2>Escolha seu rumo</h2><p>Trace a viagem no atlas ou use o código do seu capitão.</p><a class="principal" href="aventura.html">Planejar no atlas ›</a><a href="conselho.html">Frota e alianças ›</a>`)+
+    `<small>Carta náutica</small><h2>Escolha seu rumo</h2><p>Trace a viagem no atlas ou use o código do seu capitão.</p><a class="principal" href="aventura.html">Planejar no atlas ›</a><a href="ilha.html">Explorar ilha em 3D ›</a><a href="conselho.html">Frota e alianças ›</a>`)+
     '<label>Convite do capitão<input id="convite" autocomplete="off" placeholder="Cole o código aqui"></label>'+acao('consultar','Ver convite')+'<div id="proposta"></div>':
     espera?`<small>${v.horas} horas reais</small><h2>${eu?'Reúna a tripulação':'Aguardando o capitão'}</h2><p>Até 12 a bordo. O convite expira em 30 minutos. Após a partida, só o navio fica disponível.</p>${eu?'<input id="codigo" readonly value="'+E(v.codigo)+'">'+acao('copiar','Copiar código')+acao('zarpar','Zarpar com todos','principal'):''}${acao('sair',eu?'Cancelar embarque':'Sair do navio')}`:
     chegou?`<small>Travessia completa</small><h2>${Portos[v.alvo].nome}</h2>${acao('desembarcar','Desembarcar','principal')}`:
@@ -79,6 +80,11 @@
  }
  async function executar(id){
    const v=B.ler(),s=B.estado();
+   const conferir=(valor)=>{
+      const p=Era.ler('ultimoPersonagem',{}),r=RpgSistemas.obterProgresso(p);
+      if(p.nome!==Era.nome||r.berris<valor)throw Error('Faltam Berris. Conclua missões para financiar a travessia.');
+      return ()=>{r.berris-=valor;RpgSistemas.salvarProgresso(p,r)}
+   };
    if(id==='consultar'){
      const codigo=$('convite').value.trim();
      if(!/^[a-f0-9-]{36}$/i.test(codigo))throw Error('Confira o código de convite.');
@@ -90,10 +96,14 @@
    if(id==='copiar'){await navigator.clipboard.writeText(v.codigo);recado('Convite copiado');return}
    if(id==='preparar'||id==='solo'){
      if(!d||v)return;
+     if(nivel>s.nivel||origem!==Rumos.atual())throw Error('Reabra a rota no atlas.');
+     const cobrar=conferir(d*450);
      const plano={origem,alvo,nivel,cor:s.cor,simbolo:s.simbolo};
-     if(id==='preparar'){await Frota.entrar();await B.baixar('preparar',plano)}
+     const rota={destinoFinal:etapas.length>2?destino:null};
+     if(id==='preparar'){await Frota.entrar();await B.baixar('preparar',plano);B.mudar(rota)}
      else{
        if(!confirm('Zarpar agora? Você ficará a bordo por '+horas+' horas reais, sem saída antecipada.'))return;
+       cobrar();B.mudar(rota);
        const inicio=Date.now();B.salvar({...plano,horas,inicio:new Date(inicio).toISOString(),fim:new Date(inicio+horas*3600000).toISOString(),casco:100});
      }
    }else if(id==='embarcar')await B.baixar(id,{codigo:confirmado});
@@ -103,7 +113,10 @@
      return B.chegar(v.alvo);
    }else if(id==='zarpar'||id==='sair'){
      if(id==='zarpar'&&!confirm('Iniciar a viagem de '+v.horas+' horas reais para todos a bordo?'))return;
-     await B.baixar(id);
+     const custo=id==='zarpar'?450*Rumos.distancia(v.origem,v.alvo):0;
+     const cobrar=custo?conferir(custo):null;
+     const confirmada=await B.baixar(id);
+     if(confirmada?.inicio&&cobrar)cobrar();
    }else if(id==='banquete'){
      const r=s.recursos||{};
      if(!r.Carne||!r['Peixe-lanterna'])throw Error('Cace e pesque para reunir 1 carne e 1 peixe.');

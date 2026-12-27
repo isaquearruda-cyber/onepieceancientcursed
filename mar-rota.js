@@ -39,7 +39,7 @@
         botao.innerHTML = `<i style="background-position:${arte%4*100/3}% ${Math.floor(arte/4)*50}%"></i><span>${p.nome}</span>`;
         botao.onclick = () => {
             if(!mar) return selecionarMar(p);
-            if (origem.value === p.id) origem.value = destino.value;
+            if (!origem.disabled && origem.value === p.id) origem.value = destino.value;
             destino.value = p.id;
             calcular();
         };
@@ -80,7 +80,8 @@
         $("seguir").textContent = "Navegar no mundo ›";
         $("seguir").href = "mundo.html";
         if (i===j) {
-            $("resultado").textContent = "Escolha duas ilhas diferentes.";
+            $("resultado").textContent = origem.disabled?"Você já está nesta ilha.":"Escolha duas ilhas diferentes.";
+            if(origem.disabled){$("seguir").textContent="Explorar em 3D ›";$("seguir").href="ilha.html"}
             return;
         }
         const d = Math.abs(b.ordem-a.ordem) || 1;
@@ -89,8 +90,12 @@
         const horasBase = d*6 + Math.ceil(d/2)*3;
         const horas = Math.max(1,Math.ceil(horasBase*(1-desconto)));
         const custo = d*450, risco = d<=2 ? "Baixo" : d<=5 ? "Médio" : "Alto";
-        $("resultado").innerHTML = `<span>Tempo<b>${horas}h</b></span><span>Custo estimado<b>${custo.toLocaleString("pt-BR")} Berris</b></span><span>Risco<b>${risco}</b></span>`;
+        $("resultado").innerHTML = `<span>Tempo<b>${horas}h</b></span><span>Passagem<b>${custo.toLocaleString("pt-BR")} Berris</b></span><span>Risco<b>${risco}</b></span>`;
         $("veleiro").classList.toggle("leste",coords[j][0]>coords[i][0]);
+        if((Era.diario().ultima||'east-foosha')!==mar.id+'-'+a.id){
+           $('calcular').textContent='Traçar desde meu porto';
+           $('resultado').textContent='Prévia regional. Confirme o primeiro trecho desde seu porto atual no navio.';
+        }
         const viagem = {de:mar.id+"-"+a.id,nivel:barco.selectedIndex,mar:mar.nome,origem:a.nome,destino:b.nome,barco:rank.slice(-1).toUpperCase()+" - "+nome,desconto,horasBase,horas,custo,risco,alvo:mar.id+"-"+b.id};
         viagem.barco = "Rank "+viagem.barco;
         return viagem;
@@ -107,15 +112,20 @@
             pontos.forEach(p=>el.add(new Option(p.nome,p.id)));
             el.onchange = calcular;
         }
-        barcos.forEach(([id,nome,pct])=>barco.add(new Option("Rank "+id.slice(-1).toUpperCase()+" · "+nome+(pct ? " (−"+pct+"%)" : ""),id)));
+        barcos.slice(0,Bordo.estado().nivel+1).forEach(([id,nome,pct])=>barco.add(new Option("Rank "+id.slice(-1).toUpperCase()+" · "+nome+(pct ? " (−"+pct+"%)" : ""),id)));
         barco.value=localStorage.getItem("rpg_barco_rank_"+Era.nome)||localStorage.getItem("rpg_barco_rank") || "rank-e";
-        if(barco.selectedIndex<0) barco.selectedIndex=0;
+        barco.selectedIndex=barco.options.length-1;
         barco.onchange=()=>{localStorage.setItem('rpg_barco_rank_'+Era.nome,barco.value);calcular()};
         $("inverter").onclick=()=>{[origem.value,destino.value]=[destino.value,origem.value];calcular()};
         destino.selectedIndex=1;
         if(salva?.mar===mar.nome&&pontos.some(p=>p.nome===salva.origem)){
             origem.value=pontos.find(p=>p.nome===salva.origem)?.id || pontos[0].id;
             destino.value=pontos.find(p=>p.nome===salva.destino)?.id || pontos[1].id;
+        }
+        const local=Era.diario().ultima||'east-foosha';
+        if(local.startsWith(mar.id+'-')){
+           origem.value=local.slice(mar.id.length+1);origem.disabled=true;$('inverter').hidden=true;
+           if(destino.value===origem.value)destino.selectedIndex=origem.selectedIndex===0?1:0;
         }
         const inicial=calcular();
         if(inicial && salva?.mar===mar.nome && inicial.destino===salva.destino && inicial.desconto===salva.desconto) guiar(inicial);

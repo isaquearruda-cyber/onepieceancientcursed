@@ -79,7 +79,7 @@ window.Bordo=(()=>{
     if(v) localStorage.setItem("rpg_viagem_atual_"+nome,JSON.stringify({alvo,mar:Portos[alvo].mar,origem:Portos[v.origem].nome,destino:Portos[alvo].nome,quando:new Date().toISOString()}));
     localStorage.setItem(local,alvo);salvar(null);
     const d=Era.diario();d.ultima=alvo;Era.gravar(d);
-    location.replace("cidade.html?ilha="+encodeURIComponent(alvo));
+    location.replace("ilha.html?chegada=1");
  }
  function somRegional(id){
    const el=document.getElementById('musica-fundo');
