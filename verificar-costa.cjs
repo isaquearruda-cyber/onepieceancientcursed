@@ -5,10 +5,32 @@ global.Bordo={estado:()=>({})};
 global.Era={mov:true};
 global.THREE=require('./assets/vendor/three.min.js');
 require('./mares-dados.js');
-require('./materiais.js');require('./costa-arte.js');
+require('./regioes.js');require('./materiais.js');require('./costa-arte.js');
 const sql=fs.readFileSync(__dirname+'/supabase/migrations/20261225010000_travessias.sql','utf8').replace(/\s/g,'');
 const ilhas=Object.keys(Portos);
 const fixos=[[0,28],[.32,26.3],[43,22],[37,22],[0,-38],[8.8,-7.52],[-9,-5.72],[48,22],[-1.4,20],[3.6,4.5],[-5,-4],[0,-47],[-26,22],[-28,-6],[18,27],[-5,31],[2.41,-12.5]];
+// Acesso a pé a partir da praia, com a largura máxima de colisão de uma raça.
+function caminhos(altura,obst,metas,id){
+   const largura=180,marca=new Uint8Array(largura*148);
+   const fila=[(26+76)*largura+109];
+   marca[fila[0]]=1;
+   const barreiras=obst.concat([[-4,1],[7,13],[-4,-15],[3,-26],[5,-32],[-4,-43],[5.6,-48],[29,19]].map(([x,z])=>({x,z,r:.57})));
+   const direcoes=[1,-1,largura,-largura];
+   for(let i=0;i<fila.length;i++){
+     for(const delta of direcoes){
+       const k=fila[i]+delta;
+       if(marca[k])continue;
+       const x=k%largura-109,z=Math.floor(k/largura)-76;
+       marca[k]=2;
+       if(x< -108||x>69||z< -75||z>69||altura(x,z)<.19)continue;
+       if(barreiras.some(a=>a.w?Math.abs(x-a.x)<a.w+.51&&Math.abs(z-a.z)<a.d+.51:(x-a.x)**2+(z-a.z)**2<(a.r+.51)**2))continue;
+       marca[k]=1;fila.push(k)
+     }
+   }
+   for(const a of metas){
+     assert.ok(fila.some(k=>(k%largura-109-a.x)**2+(Math.floor(k/largura)-76-a.z)**2<2**2),'Inacessível em '+id+' '+JSON.stringify(a))
+   }
+}
 for(const id of ilhas){
    const rota=Rumos.trace('east-foosha',id);
    assert.equal(rota.at(-1),id);
@@ -18,8 +40,11 @@ for(const id of ilhas){
       assert.ok(sql.includes(`'${id}','${outro}',${d}`)||sql.includes(`'${outro}','${id}',${d}`),`Rota divergente de ${id} a ${outro}`)
    }
    const criar=q=>CostaArte.criar(new THREE.Scene(),new THREE.PerspectiveCamera(),{shadowMap:{}},id,q);
-   const {obst,altura,tesouros,feras,selva}=criar(0);
+   const {portas,marcos,obst,altura,tesouros,feras,selva}=criar(0);
    assert.deepEqual(obst,criar(2).obst,'Obstáculos divergentes em '+id);
+   assert.ok(portas.length>=4 && marcos.length===3,id);
+   for(const a of [...portas,...marcos])assert.ok(altura(a.x,a.z)>.19&&!obst.some(b=>b.w?Math.abs(b.x-a.x)<b.w+.51&&Math.abs(b.z-a.z)<b.d+.51:Math.hypot(b.x-a.x,b.z-a.z)<b.r+.51),'Entrada bloqueada em '+id+' '+JSON.stringify(a));
+   caminhos(altura,obst,[...portas,...marcos,...tesouros.map(([x,z])=>({x,z}))],id);
    const vila=selva?[[-5,7],[5,7],[-16,-24]]:[[-8.54,9.45],[9,7.39],[-15.9,-18]];
    for(const [x,z] of [...fixos,...vila,...tesouros,...feras]){
       const colisao=obst.some(a=>a.w?Math.abs(x-a.x)<a.w+.53&&Math.abs(z-a.z)<a.d+.53:Math.hypot(a.x-x,a.z-z)<a.r+.53);

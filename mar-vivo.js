@@ -91,36 +91,32 @@ window.MarVivo=(()=>{
          rumo({x:barco.x<2800?2630:2970,y:1720});
       }else rumo(p);Era.som('mapa');
    }
-   function mergulhar(){
-      const pos=barco.x<2800?0:1,rotas=pos?['direita','esquerda','esquerda']:['esquerda','direita','esquerda'];
-      const chave=pos+'-'+ciclo;
-      if(B.estado().grutas?.includes(chave))return $('eco').textContent='Você já visitou esta gruta nesta hora.';
-      let profundidade=0,ar=5;
-      const pistas=['O reflexo azul corta a pedra à ','Uma corrente de bolhas puxa à ','O coral dourado aponta à '];
-      function decidir(lado){
-         if(lado===rotas[profundidade])profundidade++;
-         if(lado)ar--;
-         if(profundidade===3){
-            const s=B.estado();if(s.grutas?.includes(chave))return;
-            if(!B.ganhar({nome:pos?'Coral noturno':'Pérola de luz',tipo:'tesouros',raridade:'Raro'}))return $('eco').textContent='Mochila cheia.';
-            B.mudar({grutas:[...(s.grutas||[]).slice(-3),chave],materia:s.materia+2,proximaPesca:Date.now()+20000});Era.som('premio');
-            $('eco').textContent='Tesouro encontrado! Você recuperou dois lingotes e '+(pos?'um coral noturno.':'uma pérola de luz.');return
-         }
-         if(ar<=0)return $('eco').textContent='O ar acabou e você precisou voltar à superfície.';
-         $('eco').innerHTML='Gruta · '+(profundidade+1)+'/3 · Ar '+ar+'<br>'+pistas[profundidade]+rotas[profundidade]+'.<br><button data-gruta="esquerda">← Esquerda</button><button data-gruta="direita">Direita →</button>';
-         $('eco').querySelectorAll('button').forEach(b=>b.onclick=()=>decidir(b.dataset.gruta))
-      }
-      decidir();
+   function mergulhar(profundo){
+      const pos=barco.x<2800?0:1,chave=pos+'-'+ciclo;
+      if(profundo&&B.estado().grutas?.includes(chave))return $('eco').textContent='Você já visitou esta gruta nesta hora.';
+      Mergulho(profundo,pos,resultado=>{
+         if(resultado==='ar')return $('eco').textContent='O ar acabou e a equipe de resgate trouxe você de volta.';
+         if(resultado!=='tesouro')return;
+         if(!profundo)return atividade('mergulho',true);
+         const s=B.estado();if(s.grutas?.includes(chave)||s.fruta||s.poderOnline)return;
+         if(!B.ganhar({nome:pos?'Coral noturno':'Pérola de luz',tipo:'tesouros',raridade:'Raro'}))return $('eco').textContent='Mochila cheia.';
+         B.mudar({grutas:[...(s.grutas||[]).slice(-3),chave],materia:s.materia+2,proximaPesca:Date.now()+20000});Era.som('premio');
+         $('eco').textContent='Tesouro encontrado! Você recuperou dois lingotes e '+(pos?'um coral noturno.':'uma pérola de luz.')
+      })
    }
-   function atividade(op){
+   function atividade(op,concluida=false){
       const s=B.estado(),tesouro=eventos.find(e=>e.id===0&&perto(e)<140),agora=Date.now();
       const aviso=t=>$('eco').textContent=t;
       if(op==='patrulha'&&alerta){menu.close();Era.navegar('batalha.html?origem=mundo&chefe=almirante&rank=B');return}
       if(op==='patrulha')return aviso('A fragata já se afastou.');
       if(op==='fantasma'){menu.close();Era.navegar('batalha.html?chefe=espectro&origem=mundo&rank=A');return}
       if((op==='mergulho'||op==='gruta')&&(s.fruta||s.poderOnline))return aviso('O mar tira suas forças. Use o guincho sobre um naufrágio.');
-      if(s.proximaPesca>agora)return aviso('Recolhendo a linha. Aguarde '+Math.ceil((s.proximaPesca-agora)/1000)+' s.');
-      if(op==='gruta')return mergulhar();
+      if(s.proximaPesca>agora)return aviso('Aguarde '+Math.ceil((s.proximaPesca-agora)/1000)+' s.');
+      if(!concluida){
+         if(op==='gruta'||op==='mergulho')return mergulhar(op==='gruta');
+         if(op==='guincho'&&!tesouro)return aviso('Aproxime o navio de um naufrágio.');
+         return Expedicao.habilidade(op==='pesca'?'Puxar a linha':'Içar o baú',op==='pesca'?2:3,()=>atividade(op,true))
+      }
       if(op==='pesca'){
          const r=s.recursos||{};
          B.mudar({recursos:{...r,'Peixe-lanterna':(r['Peixe-lanterna']||0)+1},proximaPesca:agora+12000});

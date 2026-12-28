@@ -4,12 +4,15 @@
   "description": "",
   "main": "banco-personagens.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node verificar-costa.cjs && node tools/testar-expedicao.cjs && node tools/testar-nuvem.cjs",
+    "test:rede": "node tools/testar-banco.cjs",
+    "test:jogo": "node tools/testar-jogabilidade.cjs && node tools/testar-jogabilidade.cjs mar && node tools/testar-jogabilidade.cjs naval"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "playwright": "^1.61.1"
+    "playwright": "^1.61.1",
+    "@electric-sql/pglite": "^0.6.4"
   }
 }

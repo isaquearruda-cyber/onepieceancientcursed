@@ -1,0 +1,60 @@
+#recinto{display:none}
+.dentro #recinto{display:grid;position:absolute;top:18px;left:50%;transform:translateX(-50%);width:min(490px,96%);padding:12px 86px 14px 19px;gap:3px;background:linear-gradient(100deg,#0e1c36f5,#12263edb);border-radius:6px;border:1px solid #edc5859c;border-left:4px solid #f0b654;box-shadow:0 8px 30px #03132166}
+#recinto small,.pericia small{color:#ffda8d;text-transform:uppercase;letter-spacing:.15em;font-size:12px}
+#recinto strong{font-size:23px}#recinto span{font-size:15px;color:#d0e8ed}
+#recinto button{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#ffda8d;border:1px solid #ffda8d6e;padding:.45em .7em;border-radius:6px}
+.dentro :is(#rosa,#destino,#placas,#rapido,#alvo,#util,#dados,#como,#equipe,#dano,#acoes [data-a]:not([data-a=salto])){display:none!important}
+.dentro #acoes [data-a=salto]{bottom:12px;right:5px;top:auto;left:auto}
+.pericia{font:700 18px Barlow,Arial,sans-serif;color:#faf0d8;background:#10243a;padding:24px;border:1px solid #dab777;border-radius:12px;width:min(430px,92vw);box-shadow:0 22px 65px #03080d99}
+.pericia h2{margin:7px 0;font-size:27px}.pericia::backdrop{background:#03101ac2}
+.pericia div{height:34px;position:relative;background:#050e21;margin:24px 0;border-radius:6px}
+.pericia i,.pericia b{position:absolute;top:0;bottom:0;background:#df9b3d;border-radius:4px}
+.pericia b{width:6px;background:white;box-shadow:0 0 8px white;top:-5px;bottom:-5px}
+.pericia button{font:inherit;padding:11px 15px;border-radius:5px;background:#284463;color:white;cursor:pointer;border:none}
+.pericia button:first-of-type{background:#ffce78;color:#10243a}
+#costa #postura{height:5px;background:#344256;border-radius:12px;margin-top:4px;overflow:hidden}
+#postura i{display:block;height:100%;background:#ffd56d;transition:width .1s}
+#costa #carga{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);color:#ffda94;font-size:15px;text-shadow:0 1px 5px black;pointer-events:none}
+.dentro #carga{display:none}
+#costa #equipe{max-height:40vh;overflow:auto}
+@media(max-width:800px),(pointer:coarse){#costa #carga{bottom:auto;top:9px;font-size:12px}#recinto strong{font-size:18px}#recinto span{font-size:13px}}
+@media(min-width:780px){
+  .dentro #recinto{left:18px;transform:none;width:330px}
+}
+@media(max-height:500px){
+  .dentro #recinto{top:6px;gap:0;padding:5px 72px 6px 10px}
+  #recinto strong{font-size:17px}
+  #recinto small{display:none}
+}
+.pericia{margin:auto}
+.oceano-fundo{margin:auto;width:min(800px,98vw,calc(150dvh - 156px));border:1px solid #6ccee3;padding:10px;background:#0a1c36;color:#d4f6ff;border-radius:13px;font:16px Arial,sans-serif}
+.oceano-fundo::backdrop{background:#061322cc}
+.oceano-fundo canvas{display:block;touch-action:none;width:100%;height:auto;border-radius:7px}
+.oceano-fundo header{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:9px;font-size:clamp(12px,2vw,18px)}
+.oceano-fundo header span{color:#ffcc72}
+.oceano-fundo p{font-size:13px;margin:8px 0 0}
+.oceano-fundo header button{padding:1px 9px;color:white;background:#24597e;border:0;border-radius:6px;font-size:24px}
+#jornada .em-batalha :is(.world-hud,.world-card,.world-zone,.world-actionbar,.world-objectives,.world-prompt,.world-log,#sonar,#encontro,#atracar){display:none!important}
+#duelo-navio{position:absolute;inset:0;z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:12px;color:#fff;font:700 17px "Barlow Condensed",Arial,sans-serif}
+#duelo-navio header,#duelo-navio div{display:flex;align-items:center;justify-content:space-between;width:min(405px,97%);padding:7px 12px;background:linear-gradient(115deg,#091b35f7,#0f3457e6);box-sizing:border-box}
+#duelo-navio header{border-radius:12px 12px 0 0;border-top:2px solid #ffcd7b}
+#duelo-navio div{border-radius:0 0 12px 12px;color:#fff1be;font-size:15px}
+#duelo-navio strong{font-size:22px;font-style:italic}
+#duelo-navio meter{width:min(405px,97%);height:10px;appearance:none;background:#0a1b31;border:0}
+#duelo-navio meter::-webkit-meter-bar{background:#432739;border:none;height:100%}
+#duelo-navio meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#e04939,#ff8859)}
+#duelo-navio meter::-moz-meter-bar{background:#ff8554}
+#duelo-navio footer{margin-top:auto;align-self:flex-end;display:flex;gap:6px;padding:5px;background:#06152cad;border-radius:12px}
+#jornada #duelo-navio button{pointer-events:auto;min-height:44px;padding:8px 16px;border:1px solid #dbbb83;border-radius:9px;touch-action:none;color:white;background:linear-gradient(#1e4d70,#0c213e);font:inherit;user-select:none}
+#jornada #duelo-navio button:disabled{opacity:.55}
+#jornada #duelo-navio footer button:first-child{color:#43200c;background:linear-gradient(#fff1ae,#ffa534)}
+#jornada #duelo-navio header button{min-height:30px;font-size:13px;padding:4px 9px}
+#jornada .em-batalha .world-touch button[data-dir=action]{visibility:hidden}
+@media(max-width:700px),(max-height:465px){
+ #duelo-navio{padding:4px;font-size:14px}
+ #duelo-navio div{font-size:13px;padding:3px 9px}
+ #duelo-navio header{padding:3px 9px}
+ #duelo-navio strong{font-size:17px}
+ #duelo-navio footer{flex-direction:column;gap:4px}
+ #jornada #duelo-navio footer button{padding:8px 11px;min-height:40px}
+}

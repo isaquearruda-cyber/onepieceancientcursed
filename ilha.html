@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Costa Livre · Ancient Cursed</title>
-<link rel="stylesheet" href="costa.css?v=aura1">
+<link rel="stylesheet" href="costa.css?v=terra2"><link rel="stylesheet" href="expedicao.css?v=terra2">
 <script src="era.js?v=aura1"></script><script src="supabase-config.js"></script><script src="frota.js?v=1"></script>
-<script src="linhagens.js?v=aura1"></script><script src="bordo.js?v=vento1"></script><script src="onda.js?v=saga1"></script>
-<script src="contratos.js?v=vento1"></script><script src="rpg-sistemas.js?v=20260626-sync1"></script><script src="mares-dados.js?v=vento1"></script>
+<script src="linhagens.js?v=aura1"></script><script src="bordo.js?v=vento1"></script><script src="onda.js?v=terra2"></script>
+<script src="contratos.js?v=terra2"></script><script src="rpg-sistemas.js?v=20260626-sync1"></script><script src="mares-dados.js?v=vento1"></script>
 <script src="poderes.js?v=saga1"></script><script src="assets/vendor/three.min.js"></script><script src="modelo.js?v=aura1"></script>
 </head>
 <body id="costa">
@@ -18,7 +18,7 @@
 <nav id="rapido"><button data-menu="tarefas" aria-label="Diário de missões" title="Missões"></button><button data-menu="bolsa" aria-label="Mochila" title="Mochila"></button><button data-menu="pessoas" aria-label="Multiplayer" title="Multiplayer"></button><button data-menu="opcoes" aria-label="Menu" title="Menu"></button></nav>
 <button id="destino"><small></small><b></b><span></span></button>
 <div id="placas"></div>
-<div id="alvo" hidden><small></small><strong></strong><meter min="0" max="100" value="100"></meter></div>
+<div id="alvo" hidden><small></small><strong></strong><meter min="0" max="100" value="100"></meter><div id="postura"><i></i></div></div><div id="carga"></div>
 <aside hidden id="equipe"></aside><div id="mensagem" role="status"></div><div id="dano"></div>
 <button id="usar" hidden></button>
 <section id="dados"><strong></strong><span></span><div class="barra"><i></i></div><div class="barra folego"><i></i></div></section>
@@ -26,10 +26,10 @@
 <div id="acoes"></div>
 <div id="util"><button data-util="mira" title="Travar alvo · F">◎</button><button data-util="forte" title="Ataque pesado · R">⚔</button><button data-util="haki" title="Haki · H">覇</button><button data-util="cura" title="Usar provisão · 1">✚</button></div>
 <section id="fotografo" hidden><label>Altura<input type="range" min=".2" max="11" step=".1" value="1.4" id="altura-foto"></label><label>Zoom<input type="range" min=".29" max="2.9" step=".01" value="1" id="zoom-foto"></label><button data-foto="salvar">Salvar PNG</button><button data-foto="fechar">Voltar</button></section>
-<aside id="como">WASD · mover 　 Arraste · câmera 　 Shift · correr 　 Espaço · pular</aside>
+<aside id="como">WASD · mover 　 Arraste · câmera 　 E · entrar e interagir 　 M · trilhas</aside>
 <div id="chegando"><small></small><h1></h1><span></span></div>
 <div id="falha" hidden><h2>Modo de exploração clássico</h2><p>O cenário 3D precisa de aceleração gráfica. A ilha também está disponível pelo mapa.</p><a href="cidade.html">Abrir cidade</a> <a href="lobby.html">Voltar ao porto</a></div>
 </main>
 <dialog id="livro"><header><small></small><button aria-label="Fechar" id="fechar">×</button></header><section></section></dialog>
-<script src="trilhas.js?v=aura1"></script><script src="lente.js?v=aura1"></script><script src="materiais.js?v=aura1"></script><script src="costa-arte.js?v=aura1"></script><script src="costa.js?v=aura1"></script>
+<script src="trilhas.js?v=terra2"></script><script src="lente.js?v=aura1"></script><script src="materiais.js?v=aura1"></script><script src="regioes.js?v=terra2"></script><script src="expedicao.js?v=terra2"></script><script src="interiores.js?v=terra2"></script><script src="costa-arte.js?v=terra2"></script><script src="guardioes.js?v=terra2"></script><script src="costa.js?v=terra2"></script>
 </body></html>

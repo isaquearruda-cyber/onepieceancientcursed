@@ -25,17 +25,34 @@ window.Onda=(()=>{
    conectar();return ()=>{parado=true;clearTimeout(timer);clearInterval(batida);sock?.close()};
  }
  const dados=()=>Object.fromEntries(Object.entries(chaves).map(([a,c])=>[a,localStorage.getItem(c)]));
- let salvando=false,anterior=JSON.stringify(dados()),erro='';
+ // Manter apenas a revisão pendente. A ficha já existe no armazenamento local.
+ const pendente='envio_pendente_'+nome;
+ let envio=null,anterior=JSON.stringify(dados()),erro='';
  async function salvar(manual=false,final=false){
-    if(salvando||!Frota.inscrito()||(!manual&&!localStorage.getItem(otp))||nome!==Era.ler("ultimoPersonagem",{}).nome)return;
-    const pacote=dados(),str=JSON.stringify(pacote);
-    if(!manual&&anterior===str)return;
-    salvando=true;
+    if(!Frota.inscrito()||(!manual&&!localStorage.getItem(otp))||nome!==Era.ler('ultimoPersonagem',{}).nome)return;
+    if(envio){
+       if(!manual)return;
+       await envio
+    }
+    const pacote=dados(),str=JSON.stringify(pacote),revisao=Number(localStorage.getItem(rev)||0);
+    const fila=localStorage.getItem(pendente);
+    if(!manual&&anterior===str&&fila===null)return;
+    if(fila!==null&&Number(fila)!==revisao){
+       erro='O salvamento mudou em outra sessão. Confira a versão na Nuvem.';
+       if(manual)throw Error(erro);
+       return
+    }
+    if(localStorage.getItem(otp))localStorage.setItem(pendente,revisao);
+    const sessao=localStorage.getItem(chave);
+    envio=pedir('salvar',{dados:pacote,revisao},sessao,final&&str.length<36000);
     try{
-      const r=await pedir('salvar',{dados:pacote,revisao:Number(localStorage.getItem(rev)||0)},undefined,final&&str.length<36000);
+      const r=await envio;
+      if(localStorage.getItem(chave)!==sessao||Number(localStorage.getItem(rev)||0)!==revisao)return;
       anterior=str;localStorage.setItem(rev,r.revisao);localStorage.setItem(otp,'sim');erro='';
+      if(str===JSON.stringify(dados()))localStorage.removeItem(pendente);
+      else localStorage.setItem(pendente,r.revisao)
     }catch(e){erro=e.message;if(manual)throw e}
-    finally{salvando=false}
+    finally{envio=null}
  }
  function aplicar(r){
    if(!r.dados)throw Error("Nenhum salvamento nesta versão.");
@@ -47,11 +64,12 @@ window.Onda=(()=>{
    const ativo=Era.ler('ultimoPersonagem',{});ativo.progressoRpg=Era.ler(chaves.progresso,ativo.progressoRpg||{});
    localStorage.setItem('ultimoPersonagem',JSON.stringify(ativo));
    if(r.credencial){localStorage.setItem(id,r.id);localStorage.setItem(chave,r.credencial)}
-   localStorage.setItem(rev,r.revisao);localStorage.setItem(otp,'sim');anterior=JSON.stringify(dados());location.reload();
+   localStorage.removeItem(pendente);localStorage.setItem(rev,r.revisao);localStorage.setItem(otp,'sim');anterior=JSON.stringify(dados());location.reload();
  }
  if(nome){
    setInterval(()=>{if(!document.hidden)salvar()},12000);
-   addEventListener('pagehide',()=>salvar(false,true));
+   addEventListener('online',()=>salvar());
+   addEventListener('load',()=>addEventListener('pagehide',()=>salvar(false,true)),{once:true});
  }
- return {pedir,extra:(acao,args)=>pedir(acao,args,undefined,false,"horizonte"),ouvir,salvar,aplicar,rev,otp,erro:()=>erro};
+ return {pedir,extra:(acao,args)=>pedir(acao,args,undefined,false,"horizonte"),ouvir,salvar,aplicar,rev,otp,pendencia:()=>localStorage.getItem(pendente)!==null,erro:()=>erro};
 })();

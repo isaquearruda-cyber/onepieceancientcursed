@@ -5,11 +5,11 @@ window.Contratos=(()=>{
    taverna:["Ouvir a taberneira","cidade.html?ilha=east-foosha","Na Vila Foosha, visite a taverna."],
    pescar:["Pescar um peixe","mundo.html","Lance a linha no pesqueiro do cais ou pelo radar no mar."],
    grelhar:["Preparar atum grelhado","navio.html#tripulacao","Na cozinha, grelhe o peixe que você pescou."],
-   ervas:["Colher ervas","aventuras.html#oficio","Use Coletar ervas na oficina."],
+   ervas:["Colher ervas","aventuras.html#oficio","Encontre ervas na ilha e colha no tempo certo."],
    doar:["Ajudar os moradores","aventuras.html#oficio","Doe uma erva na oficina da ilha."],
-   mina:["Extrair minério","aventuras.html#oficio","Use a ferramenta de mineração."],
+   mina:["Extrair minério","aventuras.html#oficio","Encontre um veio na ilha e acerte a faixa dourada."],
    forja:["Fundir um lingote","aventuras.html#oficio","Funda dois minérios na oficina."],
-   buscar:["Procurar vestígios","aventuras.html","Investigue uma área de exploração."],
+   buscar:["Procurar vestígios","aventuras.html","Alcance um cristal na trilha da ilha."],
    plantar:["Colher trigo","aventuras.html#oficio","Plante trigo, espere crescer e colha."],
    pao:["Assar pão","aventuras.html#oficio","Use dois trigos para assar pão."],
    mercado:["Visitar o mercado","cidade.html?ilha=east-shells","Visite a loja em Shells Town."],
@@ -17,8 +17,8 @@ window.Contratos=(()=>{
    tesouro:["Abrir baú de naufrágio","mundo.html","No radar, navegue até um naufrágio. Ao chegar, ice o baú pelo radar."],
    treino:["Treinar no convés","navio.html#tripulacao","Use Treinar no convés."],
    cauda:["Seguir pegadas em Little Garden","cidade.html?ilha=paraiso-little-garden","Visite a mata dos brontossauros."],
-   baleia:["Investigar a mata de Zou","cidade.html?ilha=novo-zou","Toque no primeiro ponto da ilha."],
-   inscricao:["Decifrar o mapa","aventuras.html","Investigue a ilha e resolva o enigma."],
+   baleia:["Investigar a mata de Zou","cidade.html?ilha=novo-zou","Encontre o terceiro marco na floresta."],
+   inscricao:["Decifrar o mapa","aventuras.html","Visite os três marcos e desvende a câmara do terceiro."],
    oficio:["Trabalhar no seu ofício","navio.html#tripulacao","Use Exercer profissão a bordo."],
    luta:["Vencer um duelo","batalha.html","Derrote o adversário e salve a vitória."],
    tirano:["Derrotar o tirano","batalha.html?chefe=dinossauro","Salve a vitória sobre o tirano."],
@@ -91,6 +91,11 @@ window.Contratos=(()=>{
       const ilha=t[1].split('=')[1];
       if((Era.diario().ultima||'east-foosha')!==ilha)return 'navio.html?para='+encodeURIComponent(ilha);
     }
+    const etapa=c.passos[c.etapa];
+    const ilha=Era.diario().ultima||'east-foosha';
+    const local={tirano:'paraiso-little-garden',fantasma:'paraiso-thriller-bark-grand'}[etapa];
+    if(local&&local!==ilha)return 'navio.html?para='+local;
+    if(['taverna','pescar','mina','ervas','forja','buscar','inscricao','mercado','cauda','baleia','tirano','guardiao','fantasma'].includes(etapa))return 'ilha.html?missao='+etapa;
     return t[1].startsWith('batalha')?t[1]+(t[1].includes('?')?'&':'?')+'rank='+c.rank+'&contratoRota='+encodeURIComponent(c.id):t[1]
  }
  function registrar(tipo,detalhe){

@@ -75,12 +75,12 @@
         }
     </style>
     <link rel="stylesheet" href="viagem.css?v=1">
-    <script src="viagem.js?v=vento1" defer></script>
+    <script src="viagem.js?v=terra2" defer></script>
     <link rel="stylesheet" href="acao.css?v=1">
     <link rel="stylesheet" href="era.css?v=1">
     <script src="era.js?v=aura1"></script>
     <link rel="stylesheet" href="rumo.css?v=1">
-    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=vento1"></script><link rel="stylesheet" href="onda.css?v=saga1"><script src="onda.js?v=saga1"></script><script src="contratos.js?v=vento1"></script>
+    <script src="supabase-config.js"></script><script src="frota.js?v=1"></script><script src="bordo.js?v=vento1"></script><link rel="stylesheet" href="onda.css?v=saga1"><script src="onda.js?v=terra2"></script><script src="contratos.js?v=terra2"></script>
 </head>
 <body id="jornada" data-tela="mundo" class="mundo-jogavel">
     <audio id="musica-fundo" loop preload="auto"><source src="assets/audio/mares/east.mp3" type="audio/mpeg"></audio>
@@ -101,7 +101,7 @@
         <section class="world-frame" aria-label="Cena jogável do mundo">
             <div id="world-canvas"></div>
             <canvas id="atmosfera" aria-hidden="true"></canvas>
-            <div id="encontro" hidden><button id="enfrentar" class="primary">Combater</button><button id="desviar">Desviar</button></div>
+            <div id="encontro" hidden><button id="enfrentar" class="primary">Combater</button><button id="desviar">Desviar</button><button id="por-turnos">Por turnos</button></div>
             <a hidden id="atracar"></a>
             <div class="world-loading" id="world-loading">Içando as velas…</div>
             <aside class="world-hud">
@@ -147,7 +147,7 @@
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     
     
-    <script src="oceano.js?v=onda1"></script><script src="mar-vivo.js?v=saga1"></script>
+    <script src="regioes.js?v=terra2"></script><script src="combate-naval.js?v=terra2"></script><script src="oceano.js?v=terra2"></script><link rel="stylesheet" href="expedicao.css?v=terra2"><script src="expedicao.js?v=terra2"></script><script src="mergulho.js?v=terra2"></script><script src="mar-vivo.js?v=terra2"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
         const sistemas = window.RpgSistemas || {
@@ -242,7 +242,7 @@
                         marNome: mar.nome,
                         nome: ilha.nome,
                         subtitulo: ilha.tipo,
-                        locais: ilha.locais || [],
+                        locais: Regioes.ler(ilha.id).locais,
                         x: Math.round(x),
                         y: Math.round(y),
                         w: 184,
@@ -268,6 +268,7 @@
         }
         const rotas = mapaCadastrado.rotas;
         const zonas = mapaCadastrado.zonas;
+        if(Expedicao.reconhecer(estadoMundo))localStorage.setItem("rpg_world_"+nomeNormalizado,JSON.stringify(estadoMundo));
         document.getElementById("world-name").textContent = personagem?.nome || "Sem personagem";
         document.getElementById("world-level").textContent = progresso.nivel || 1;
         document.getElementById("world-berris").textContent = Number(progresso.berris || 0).toLocaleString("pt-BR");
@@ -531,9 +532,12 @@
                     const localNode = this.add.image(ilha.x + Math.cos(angulo) * ilha.w * .43, ilha.y + Math.sin(angulo) * ilha.h * .48, "worldLocal").setDisplaySize(21,21).setDepth(8);
                     localNode.tipoInteracao = "local";
                     localNode.nomeLocal = local;
+                    localNode.ilha = ilha.id;
+                    localNode.indice = indiceLocal;
                     localNode.nomeIlha = ilha.nome;
                     localNode.nomeMar = ilha.marNome;
                     localNode.idMundo = ilha.id + "-local-" + indiceLocal;
+                    if(estadoMundo.locais.includes(localNode.idMundo))localNode.setTint(0xffce58);
                     this.physics.add.existing(localNode, true);
                     locaisGrupo.add(localNode);
                 });
@@ -596,7 +600,18 @@
                 targetMarker.setPosition(moveTarget.x, moveTarget.y).setVisible(true);
                 if (efeitos) this.tweens.add({ targets: targetMarker, scale: { from: 1.35, to: .8 }, alpha: { from: 1, to: .55 }, duration: 220, yoyo: true });
             });
-            Oceano.iniciar(this, player, artes.encontros);
+            Oceano.iniciar(this, player, artes.encontros,()=>{
+                moveTarget=null;targetMarker.setVisible(false);teclasMobile.action=false;
+            },(mensagem,venceu)=>{
+                if(venceu){
+                    estadoMundo.battles++;
+                    const ficha=Era.ler('ultimoPersonagem',personagem);
+                    const atual=sistemas.obterProgresso(ficha);
+                    document.getElementById('world-level').textContent=atual.nivel;
+                    document.getElementById('world-berris').textContent=Number(atual.berris).toLocaleString('pt-BR')
+                }
+                atualizarObjetivo(mensagem);log(mensagem);atualizarObjetivosHud();salvarMundo()
+            });
             MarVivo.iniciar(this,player,ilhas,worldSize,alvo=>{
                 moveTarget=alvo;targetMarker.setVisible(!!alvo);
                 if(alvo)targetMarker.setPosition(alvo.x,alvo.y);
@@ -631,13 +646,16 @@
                     log(personagem?.nome ? "Mochila cheia. Libere espaço para abrir o baú." : "Escolha um personagem no lobby.");
                     return;
                 }
-                estadoMundo.chests.push(item.idMundo);
-                item.destroy();
-                recompensar("bau", 3);
-                document.dispatchEvent(new Event("jogo:premio"));
-                if (!document.body.classList.contains("quieto")) scene.cameras.main.flash(180, 255, 226, 138);
-                log("Tesouro coletado: item raro enviado ao inventário.");
-                setPrompt("");
+                Expedicao.habilidade('Solte as duas travas do baú',2,()=>{
+                    if(!item.active||estadoMundo.chests.includes(item.idMundo))return;
+                    if(Era.inventario().length>=120)return log('Abra espaço na mochila.');
+                    estadoMundo.chests.push(item.idMundo);
+                    item.destroy();recompensar('bau',3);
+                    salvarMundo();
+                    document.dispatchEvent(new Event('jogo:premio'));
+                    if(Era.mov)scene.cameras.main.flash(180,255,226,138);
+                    log('Baú de rota marítima guardado no inventário.');setPrompt('')
+                });
                 return;
             }
             if (item.tipoInteracao === "npc") {
@@ -659,25 +677,14 @@
                     log("Rota segura: " + item.nomePorto + " já está no mapa.");
                 }
                 atualizarObjetivosHud();
-                atualizarObjetivo("Porto registrado. Use Visitar para explorar a cidade.");
+                atualizarObjetivo("Porto registrado. Siga até um marco e desembarque para explorá-lo a pé.");
                 if (!document.body.classList.contains("quieto")) scene.cameras.main.flash(120, 144, 255, 0);
                 salvarMundo();
                 return;
             }
             if (item.tipoInteracao === "local") {
-                if (!estadoMundo.locais.includes(item.idMundo)) {
-                    estadoMundo.locais.push(item.idMundo);
-                    estadoMundo.fame += 2;
-                    document.getElementById("world-fame").textContent = estadoMundo.fame;
-                    item.setTint(0xffce58);
-                    log("Local explorado: " + item.nomeLocal + " em " + item.nomeIlha + ".");
-                    if (!document.body.classList.contains("quieto")) scene.cameras.main.flash(100, 255, 226, 138);
-                } else {
-                    log("Local já explorado: " + item.nomeLocal + ".");
-                }
-                atualizarObjetivosHud();
-                atualizarObjetivo(item.nomeLocal + " registrado em " + item.nomeIlha + ". Continue explorando locais cadastrados.");
                 salvarMundo();
+                Era.navegar(Expedicao.rota(item.ilha,item.indice));
                 return;
             }
             if (item.tipoInteracao === "ameaca") {
@@ -692,16 +699,16 @@
             }
         }
 
-        function update() {
+        function update(ms,delta) {
             if (!player) return;
             if (document.querySelector("dialog[open],.rpg-comando-overlay:not([hidden])")) {
                 player.setVelocity(0);
                 return;
             }
-            Oceano.atualizar(this.time.now);
+            Oceano.atualizar(this.time.now,delta);
             const calmo=Oceano.calmo(player.y);
             const tempestade=document.getElementById("clima").textContent.includes("Tempestade");
-            const speed = MarVivo.velocidade()*((keys.SHIFT.isDown ? 335 : 235)+vantagemNaval)*(calmo?.52:tempestade?.78:1);
+            const speed = Oceano.impulso()*MarVivo.velocidade()*((keys.SHIFT.isDown ? 335 : 235)+vantagemNaval)*(calmo?.52:tempestade?.78:1);
             if(Math.abs(player.x-2800)<88&&Math.abs(player.y-1330)>80&&Math.abs(player.y-1720)>80){
                 player.setX(player.x<2800?2710:2890);moveTarget=null;
                 log("Red Line · Use Red Port ou a passagem submarina na Ilha dos Homens-Peixe.");
@@ -734,7 +741,7 @@
                 player.wake.emitting = player.body.velocity.length() > 0;
                 player.wake.followOffset.set(-player.body.velocity.x * .13, 24 - player.body.velocity.y * .11);
             }
-            nearestInteractable = procurarInteracao();
+            nearestInteractable = Oceano.lutando()?null:procurarInteracao();
             Oceano.porto(nearestInteractable);
             if (nearestInteractable) {
                 const texto = nearestInteractable.tipoInteracao === "bau"
@@ -744,14 +751,14 @@
                         : nearestInteractable.tipoInteracao === "porto"
                             ? "Registrar " + nearestInteractable.nomePorto
                             : nearestInteractable.tipoInteracao === "local"
-                                ? "Explorar " + nearestInteractable.nomeLocal
+                                ? (nearestInteractable.ilha===Rumos.atual()?"Seguir trilha · ":"Viajar · ") + nearestInteractable.nomeLocal
                                 : "Marcar batalha rank " + nearestInteractable.rank;
                 setPrompt(texto);
             } else {
                 setPrompt("");
             }
             if (Phaser.Input.Keyboard.JustDown(keys.E) || Phaser.Input.Keyboard.JustDown(keys.SPACE) || teclasMobile.action) {
-                usarInteracao(this, nearestInteractable);
+                if(Oceano.lutando())Oceano.disparar();else usarInteracao(this, nearestInteractable);
                 teclasMobile.action = false;
             }
             player.aura.setPosition(player.x, player.y);
@@ -779,7 +786,7 @@
         });
 
         document.getElementById("world-reset").onclick = () => {
-            if (!confirm("Reiniciar a exploração? Isso apaga a posição, fama, rotas e descobertas deste personagem no mundo.")) return;
+            if (!confirm("Reiniciar a exploração? O mapa perde posição, fama naval e rotas. Os marcos descobertos a pé ficam no diário e voltam ao mapa.")) return;
             reiniciando = true;
             localStorage.removeItem("rpg_world_" + nomeNormalizado);
             location.reload();

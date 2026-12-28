@@ -67,20 +67,31 @@
      if($('jogadas'))$('jogadas').innerHTML='<small>'+r.faltam+'s restantes</small>'+(r.jogadas||[]).map(i=>'<p>'+(i.atual?'':'Anterior · ')+E(i.nome)+' · '+i.jogo+' '+i.valor+'</p>').join('');
    }catch{falar("Mesa desconectada")}finally{jogando=false}
  }
- function fazer(k){
+ function fazer(k,concluido=false){
+   if(!concluido){
+     if(!sala&&['floresta','mina','pesca','caca'].includes(k)){
+        const destino={floresta:'ervas',mina:'mina',pesca:'pescar',caca:'caca'}[k];
+        return location.href='ilha.html?missao='+destino
+     }
+     if(sala&&k==='treinar')return document.querySelector('[data-palco=defesa]').click();
+     if(sala&&k==='pesca')return Turno.iniciar(1);
+     if(['trabalhar','plantar','forja','grelhar','pao','assado','remedio','elixir','restaurar'].includes(k)){
+        const rotulo=document.querySelector('[data-vida="'+k+'"]')?.textContent||'Ofício';
+        return Expedicao.habilidade(rotulo,2,()=>fazer(k,true))
+     }
+   }
    if(['Dados','Cartas'].includes(k))return mesa(k);
    const s=dados(),r=s.recursos||{},tool=Era.inventario().find(i=>i.oficio===Era.p.profissao&&i.equipado&&i.durabilidade!==0);
    const soma=(tool?2:1)+(s.especialidade==='Rendimento'?1:0);
    const tempo=Date.now();
-   const atividades={mina:'Minério',floresta:'Ervas',caca:'Carne',pesca:'Peixe-lanterna',trabalhar:atividade[1]};
+   const atividades={trabalhar:atividade[1]};
    const receitas={grelhar:['Peixe-lanterna',1,'Atum grelhado',110],pao:['Trigo',2,'Pão de alho',85],remedio:['Ervas',2],forja:['Minério',2],assado:['Carne',1,'Pernil assado',220],elixir:['Ervas',3,'Elixir do cirurgião',420],doar:['Ervas',1]};
-   if(atividades[k]||k==='treinar'){
+   if(atividades[k]){
       if(s.trabalho>tempo)return falar('Nova ação em '+Math.ceil((s.trabalho-tempo)/1000)+'s');
-      if(k!=='pesca'&&Math.min(s.descanso,s.sede,s.comida)<4)return falar('Coma, beba e descanse antes de continuar.');
-      if(k!=='treinar')bolsa(atividades[k],soma);
-      B.mudar({trabalho:tempo+9000,oficio:(s.oficio||0)+(k==='trabalhar'?2:1),sede:Math.max(0,s.sede-4),comida:Math.max(0,s.comida-3),descanso:Math.max(0,s.descanso-3),
-         passos:(s.passos||0)+(k==='treinar'?1:0)});
-      falar(k==='treinar'?'Treino concluído. Três treinos valem um ponto.':'+'+soma+' '+atividades[k]);
+      if(Math.min(s.descanso,s.sede,s.comida)<4)return falar('Coma, beba e descanse antes de continuar.');
+      bolsa(atividades[k],soma);
+      B.mudar({trabalho:tempo+9000,oficio:(s.oficio||0)+2,sede:Math.max(0,s.sede-4),comida:Math.max(0,s.comida-3),descanso:Math.max(0,s.descanso-3)});
+      falar('+'+soma+' '+atividades[k]);
    }else if(k==='plantar'){
      if(!s.colheita)B.mudar({colheita:tempo+45000});
      else if(s.colheita>tempo)return falar("Colheita em "+Math.ceil((s.colheita-tempo)/1000)+"s");

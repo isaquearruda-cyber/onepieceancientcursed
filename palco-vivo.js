@@ -18,11 +18,11 @@
    }
  });
  function entrar(d,modo){
-   const treino=modo==='treino',lobby=modo==='bando',visita=modo==='navio',s=B.estado();
+   const defesa=modo==='defesa',treino=modo==='treino'||defesa,lobby=modo==='bando',visita=modo==='navio',s=B.estado();
    const nivel=Number(localStorage.onda_grafico||(localStorage.onda_leve==='1'?'0':'2'));
-   d.innerHTML=`<div class="pc-fita"><div><small>${treino?'Arena · treino sem perdas':lobby?'Reunião do bando':'A bordo · convés'}</small><strong></strong><div class="pc-barras" ${treino?'':'style="display:none"'}>Você <meter max="100" value="100"></meter><meter max="100" value="100"></meter>Rival</div><p role="status"></p></div><div class="pc-ponte"><button aria-label="Alternar câmera" data-camera>◎</button><button aria-label="Fechar convés" data-sair>×</button></div></div>
+   d.innerHTML=`<div class="pc-fita"><div><small>${defesa?'Abordagem · defenda o convés':treino?'Arena · treino sem perdas':lobby?'Reunião do bando':'A bordo · convés'}</small><strong></strong><div class="pc-barras" ${treino?'':'style="display:none"'}>Você <meter max="100" value="100"></meter><meter max="100" value="100"></meter>Rival</div><p role="status"></p></div><div class="pc-ponte"><button aria-label="Alternar câmera" data-camera>◎</button><button aria-label="Fechar convés" data-sair>×</button></div></div>
    <div class="pc-base"><div class="pc-mover">${[...'wasd'].map((k,i)=>'<button data-mover="'+k+'">'+[...'↑←↓→'][i]+'</button>').join('')}</div>
-   <div class="pc-comandos">${treino?'<button data-luta="aparar">Aparar</button><button data-luta="esquiva">Esquiva</button><button data-luta="haki">Haki</button><button class="pc-acao" data-luta="golpe">Golpe</button>':'<button data-ir class="pc-acao">Explorar</button>'}</div></div>`;
+   <div class="pc-comandos">${treino?'<button data-luta="aparar">Aparar</button><button data-luta="esquiva">Esquiva</button><button data-luta="haki">Haki</button><button class="pc-acao" data-luta="golpe">Golpe</button>':(visita?'<button data-servicos hidden>Serviços</button>':'')+'<button data-ir class="pc-acao">Explorar</button>'}</div></div>`;
    const $=q=>d.querySelector(q),titulo=$('strong'),aviso=$('p'),medidas=d.querySelectorAll('meter');
    const tempo=()=>performance.now()/1000;
    let falaAte=0;
@@ -228,7 +228,14 @@
      if(treino)return;
      if(lobby){sair();location.href="navio.html";return}
      if(!perto){const [x,z]=xy(sala);alvo={x,z};return}
-     sair();const b=document.querySelector('[data-sala="'+sala+'"]');b.click();document.getElementById('ordens').scrollIntoView({block:'center'})
+     teclas.clear();alvo=null;
+     document.querySelector('[data-sala="'+sala+'"]').click();
+     Turno.iniciar(sala)
+   }
+   if(visita)$('[data-servicos]').onclick=()=>{
+     if(!perto)return;
+     sair();document.querySelector('[data-sala="'+sala+'"]').click();
+     document.getElementById('ordens').scrollIntoView({block:'center'})
    }
    if(!treino)$('[data-ir]').onclick=usar;
    for(const b of d.querySelectorAll('[data-mover]')){
@@ -237,6 +244,7 @@
    }
    d.querySelectorAll('[data-luta]').forEach(b=>b.onclick=()=>lutar(b.dataset.luta));
    on(window,'keydown',e=>{
+      if(document.querySelector('#turno[open]'))return;
       const k=e.key.toLowerCase(),m=direcionais[k]||k;
       if(!['a','s','d','w','e',...Object.keys(acoes)].includes(m))return;
       e.preventDefault();e.stopPropagation();
@@ -269,11 +277,17 @@
      titulo.textContent='Haki  '+('◆'.repeat(energia)+'◇'.repeat(3-energia));
      if(eu.vida<=0||rival.vida<=0){
         fim=true;zoom=true;
-        const ganhou=rival.vida<=0;titulo.textContent=ganhou?'Vitória no convés':'Treino encerrado';
-        dizer('Treino livre · seu HP e inventário foram preservados.',9999);
+        const ganhou=rival.vida<=0;titulo.textContent=ganhou?'Vitória no convés':defesa?'Convés tomado':'Treino encerrado';
+        const atual=B.estado();
+        if(defesa&&ganhou&&!(atual.proximaDefesa>Date.now())&&Era.ler('ultimoPersonagem',{}).nome===Era.nome){
+           B.mudar({proximaDefesa:Date.now()+300000,materia:atual.materia+1,passos:(atual.passos||0)+1,defesas:(atual.defesas||0)+1});
+           Contratos.registrar('treino');document.dispatchEvent(new Event('banquete'));
+           dizer('Invasor repelido · +1 lingote de salvamento. Nova recompensa em 5 minutos.',9999)
+        }else dizer(defesa?(ganhou?'Convés protegido. Espere a próxima recompensa.':'Apare o golpe no instante do aviso vermelho.'):'Treino livre · seu HP e inventário foram preservados.',9999);
         (ganhou?rival:eu).p.rotation.z=1.15;Era.som(ganhou?'premio':'onda');
         $('.pc-comandos').innerHTML='<button class="pc-acao">Treinar de novo</button>';
-        $('.pc-comandos button').onclick=()=>{sair();setTimeout(()=>document.querySelector('[data-palco=treino]').click(),80)};
+        if(defesa)$('.pc-comandos button').textContent='Defender novamente';
+        $('.pc-comandos button').onclick=()=>{sair();setTimeout(()=>document.querySelector('[data-palco='+modo+']').click(),80)};
      }
    }
    function virar(a,alvo,dt){
@@ -340,7 +354,8 @@
           d.dataset.total=String(membros.size);
           anteriorSala=sala;perto=junto;
           titulo.textContent=lobby?(Era.p.grupoSocial?.nome||'Seu bando')+' · '+(1+[...membros.values()].filter(m=>m.p.visible).length):salas[sala];
-          $('[data-ir]').textContent=lobby?'Meu navio ›':(junto?'Usar ':'Ir para ')+salas[sala]+' ›'
+          if(visita)$('[data-servicos]').hidden=!junto;
+          $('[data-ir]').textContent=lobby?'Meu navio ›':(junto?Turno.salas[sala][0]+' · E':'Ir para '+salas[sala]+' ›')
         }
         anel.position.set(sx,.04,sz);
      }else anel.position.set(p.x,.044,p.z);

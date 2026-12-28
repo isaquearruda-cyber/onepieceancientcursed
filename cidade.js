@@ -25,7 +25,7 @@
        $("quem").textContent=ilha.tipo;$("lugar").textContent=ilha.nome;
        $("dialogo").textContent=["Zunesha caminha pelo oceano. Suba pela perna para alcançar Mokomo.","Pegadas de brontossauros cortam a mata. Dois gigantes duelam sob o vulcão.","Do alto do continente vermelho, avistam-se os dois lados da Grand Line.","Nenhum vento. Há algo enorme sob o casco."][especial]||"Investigue os vestígios desta região.";
     }
-    $("escolhas").innerHTML='<a href="ilha.html">Ilha 3D ›</a><a href="aventuras.html">Explorar ›</a><a href="navio.html">Meu navio ›</a>';
+    $("escolhas").innerHTML='<a href="ilha.html">Ilha 3D ›</a><a href="ilha.html?explorar">Seguir trilha ›</a><a href="navio.html">Meu navio ›</a>';
     if(!Bordo.ler()&&!d.descobertas?.includes(ref)){
       d.descobertas=[...(d.descobertas||[]),ref];Era.gravar(d);
       Bordo.cena("Descoberta · "+ilha.mar,ilha.nome,ilha.tipo,especial);
@@ -76,7 +76,7 @@
             const i=["loja","forte","taverna"].indexOf(local);
             $("lugar").textContent=ilha.locais[i];
             $("dialogo").textContent=especial===1?["Siga a trilha sem assustar a manada.","A erupção revelou minério para a forja.","O duelo dos gigantes abalou a floresta."][i]:especial===0?["A mata guarda um mapa perdido.","Os minks protegem sua cidade sobre o elefante.","A água sobe pela tromba. Segure firme!"][i]:"Pistas levam a uma nova expedição.";
-            $("escolhas").innerHTML='<a href="aventuras.html?local='+[1,0,3][i]+'">Investigar ›</a>';
+            $("escolhas").innerHTML='<a href="ilha.html?marco='+i+'">Investigar ›</a>';
             return;
         }
         if(ref==='east-foosha'&&local==='taverna')Contratos.registrar('taverna');
@@ -104,7 +104,7 @@
         escolha.replaceChildren();
         const links=forte?[["Desafiar","batalha.html?chefe=almirante&rank=B&origem=cidade&ilha="+ref],["Guerra","gazeta.html#guerra"]]:
             mercado?[["Loja","loja.html"],["Mercado","gazeta.html#mercado"]]:
-            [["Explorar","aventuras.html"],["Caçar","batalha.html?chefe="+(["tritao","wotan","sereiano"][ordem%3])+"&origem=cidade&rank=C"],["Ouvir histórias","gazeta.html"]];
+            [["Explorar","ilha.html?explorar"],["Caçar","batalha.html?chefe="+(["tritao","wotan","sereiano"][ordem%3])+"&origem=cidade&rank=C"],["Ouvir histórias","gazeta.html"]];
         for(const [label,href] of links){const a=document.createElement("a");a.textContent=label+" ›";a.href=href;escolha.append(a)}
     }
     campo.onclick=e=>{

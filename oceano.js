@@ -3,7 +3,7 @@ window.Oceano=(()=>{
     const $=id=>document.getElementById(id);
     let cena,barco,efeito,anterior=0,ultimoX,ultimoY,trecho=0,monstro,proximidade,proximo=580;
     const operadores=new Map();
-    let enviando=false;
+    let enviando=false,combate=null;
     const tempo=$("atmosfera"),ctx=tempo.getContext("2d");
     const vagas=Array.from({length:95},()=>[Math.random(),Math.random(),Math.random()]);
     function atmosfera(ms){
@@ -65,7 +65,7 @@ window.Oceano=(()=>{
             operadores.forEach(o=>o.destroy());operadores.clear();
         }finally{enviando=false}
     }
-    function iniciar(scene,player,imagem){
+    function iniciar(scene,player,imagem,ancorar,anunciar){
         cena=scene;barco=player;ultimoX=player.x;ultimoY=player.y;
         cena.textures.addSpriteSheet("criaturas",imagem,{frameWidth:512,frameHeight:512});
         $("radar").onclick=()=>{
@@ -80,6 +80,27 @@ window.Oceano=(()=>{
             }
         };
         $("enfrentar").onclick=()=>{
+            if(!monstro||combate)return;
+            const tipo=monstro.tipo;
+            ancorar();$("encontro").hidden=true;
+            combate=CombateNaval.iniciar(cena,barco,monstro,(resultado,nome)=>{
+                combate=null;dispensar();ancorar();
+                if(resultado==='recuo')return anunciar('Você deixou a área de combate.',false);
+                if(resultado==='derrota')return anunciar('Tripulação resgatada. Use K quando o anel amarelo alcançar a borda vermelha.',false);
+                const ficha=Era.ler('ultimoPersonagem',{});
+                if(ficha.nome!==Era.nome||Bordo.ler())return;
+                const s=Bordo.estado(),rank=tipo==='rei'?'B':'C',lingotes=rank==='B'?3:1;
+                Bordo.mudar({vitorias:s.vitorias+1,materia:s.materia+lingotes,vitoriasNavais:(s.vitoriasNavais||0)+1});
+                Contratos.registrar('luta',rank);
+                if(tipo==='rei')Contratos.registrar('rei');
+                const recompensas=RpgSistemas.recompensasAtividade('batalha',rank,'diarias');
+                RpgSistemas.concluirAtividade(ficha,{tipo:'batalha',titulo:nome,rank,periodo:'diarias',recompensas})
+                  .catch(()=>anunciar('Confira o registro da vitória naval no diário.',false));
+                Era.som('premio');
+                anunciar('Vitória sobre '+nome+' · +'+lingotes+' lingote'+(lingotes===1?'':'s')+' · +'+recompensas.exp+' EXP',true)
+            })
+        };
+        $("por-turnos").onclick=()=>{
             if(!monstro)return;
             Era.navegar("batalha.html?origem=mundo&rank=C&chefe="+monstro.tipo);
         };
@@ -91,9 +112,10 @@ window.Oceano=(()=>{
     function dispensar(){
         monstro?.destroy();monstro=null;trecho=0;proximo=500+Math.random()*900;$("encontro").hidden=true;
     }
-    function atualizar(ms){
+    function atualizar(ms,delta){
         if(!barco)return;
         if(ms-anterior>(Era.mov?50:700)){atmosfera(ms);anterior=ms}
+        if(combate){combate.quadro(delta);return}
         trecho+=Math.hypot(barco.x-ultimoX,barco.y-ultimoY)*(calmo(barco.y)?2.4:1);ultimoX=barco.x;ultimoY=barco.y;
         if(trecho>=proximo&&!monstro && !document.querySelector("dialog[open]")){
             const n=calmo(barco.y)&&Math.random()<.68?5:Math.floor(Math.random()*6);
@@ -109,15 +131,16 @@ window.Oceano=(()=>{
     }
     function porto(item){
         const a=$("atracar");
-        const perto=item?.tipoInteracao==="porto"?item.idMundo:null;
-        if(proximidade===perto)return;
-        proximidade=perto;
-        a.hidden=!perto;
-        if(perto){
-            a.textContent="Visitar "+item.nomePorto+" ›";
-            a.href="cidade.html?ilha="+encodeURIComponent(perto);
-        }
+        const local=item?.tipoInteracao==='local';
+        const ref=local?item.ilha:item?.tipoInteracao==='porto'?item.idMundo:null;
+        const id=ref?item.idMundo:null;
+        if(proximidade===id)return;
+        proximidade=id;a.hidden=!ref;
+        if(!ref)return;
+        const aqui=ref===Rumos.atual();
+        a.textContent=(aqui?(local?'Seguir trilha · ':'Desembarcar em '):'Planejar viagem · ')+(local?item.nomeLocal:item.nomePorto)+' ›';
+        a.href=Expedicao.rota(ref,item.indice)
     }
     function calmo(y){return Math.abs(y-1140)<=105||Math.abs(y-2290)<=105}
-    return {iniciar,atualizar,porto,calmo};
+    return {iniciar,atualizar,porto,calmo,lutando:()=>!!combate,impulso:()=>combate?.velocidade()||1,disparar:()=>combate?.disparar()};
 })();

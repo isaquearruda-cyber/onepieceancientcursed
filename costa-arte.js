@@ -68,7 +68,8 @@ window.CostaArte=(()=>{
     return geo
  }
  function criar(cena,camera,renderer,ref,qualidade){
-   const neve=/flevance|minion|drum|lvneel|spider/.test(ref),seco=/alabasta|whisky|kano|briss/.test(ref);
+   const neve=/minion|drum/.test(ref),seco=ref==='paraiso-alabasta',portas=[];
+   const estilo=Regioes.ler(Portos[ref].id).estilo;
    const vulcao=/little-garden|punk-hazard/.test(ref),alto=ref.startsWith('skypiea'),zou=ref==='novo-zou';
    const selva=/little-garden|rusukaina|ninho-reis|calm-cintura/.test(ref);
    const coral=/fishman|sabaody|whole-cake|angel-island/.test(ref);
@@ -141,6 +142,12 @@ window.CostaArte=(()=>{
       let c=cor(costa).lerp(cor(pasto),clamp(.44+.32*sin(x*.21+f)*cos(z*.13)+.21*sin(z*.23)+rnd()*.13,0,1));
       c.lerp(cor(neve?0x98acbd:0xe8c280),1-rampa(1.6,2.46+rnd()*.29,t));
       c.lerp(cor(neve?0xc4d9ec:0xfbe0a6),1-rampa(.83,1.48,y));c.multiplyScalar(.89+rnd()*.16);
+      if(estilo==='dual')c.lerp(cor(x<0?0xff541d:0x9cdeff),.73);
+      if(estilo==='branca')c.lerp(cor(0xf3eee2),.89);
+      if(estilo==='tumulo')c.lerp(cor(0x483956),.66);
+      if(estilo==='doce')c.lerp(cor(0xef8cbc),.5);
+      if(estilo==='coral')c.lerp(cor(0x2e96ac),.55);
+      if(ref==='east-baratie')c.lerp(cor(Math.floor(z*2)%2?0xb17a45:0x996438),.87);
       colores.push(c.r,c.g,c.b)
    }
    terreno.setAttribute('color',new T.Float32BufferAttribute(colores,3));terreno.computeVertexNormals();
@@ -224,6 +231,8 @@ window.CostaArte=(()=>{
       bloco(pared,x,y+h/2-.3,z,w,h+.6,d);
       bloco(0x776050,x,y-.28,z,w+.28,1.24,d+.25);
       const frente=z+d/2;
+      portas.push({x,z:frente+1.33});
+      clareiras.push([x,frente+1.33]);
       for(const k of [-1,1]){
         for(const l of [-1,1])bloco(vigas,x+k*(w*.5-.07),y+h*.5,z+l*d*.495,.21,h,.22);
         for(const o of [.23,.9]){
@@ -314,6 +323,7 @@ window.CostaArte=(()=>{
      bloco(vela,58,17.3,z+1.05,.134,1.11,2.21)
    }
    obst.push({x:58,z:14,w:3.86,d:8.26});
+   if(selva)clareiras.push([-7,7.1],[7,7.1],[10,-8.5],[-12,-6.9]);
    const limiteRua=selva?3:4;
    const paleta=ref==='novo-wano'?[0xdf8b9c,0xf7a9c8,0xeac1dd,0xffd5da]:neve?[0xdaefff,0x73949c,0x4d836c]:coral?[0xe77873,0xf8b9bf,0xaf789e]:seco?[0x8eac50,0x849341,0x66854b]:[0x59974b,0x85ba43,0x367748,0x408b46,0xa5c94a];
    function arvore(x,z,h){
@@ -471,6 +481,7 @@ window.CostaArte=(()=>{
    if(selva){
       for(const [x,z] of [[-7,4],[7,4],[10,-11.6],[-12,-10]]){
         const y=nivel(x,z);
+        portas.push({x,z:z+3.1});
         for(const k of [-1,1]){
           bloco(k===1?0xf0c578:0xd38846,x+k*.97,y+1.16,z,.118,3.69,4.47,0,0,k*.67);
           poste(madeira,x,y+1.48,z+k*2,.082,3.25)
@@ -504,6 +515,11 @@ window.CostaArte=(()=>{
       fixo('bola',0x766d79,66,-12,18,24,21,28);
       for(let j=0;j<13;j++)fixo('bola',0x726975,85+j*2.3,-3+.126*j*j,18,7-j*.26,6.5-j*.24,6.7-j*.26);
       mar.position.y=-35;mar.material.uniforms.nuvem.value=.85
+   }
+   if(ref==='west-kano')for(let j=0;j<11;j++){
+     const x=-70+j*9.4,z=-61+9*sin(j),h=17+9*cos(3*j);
+     fixo('tronco',0x857675,x,h*.52,z,3.7,h,3.7);
+     fixo('bola',0x548862,x,h,z,3,1.2,3);
    }
    const aves=[];
    if(Era.mov)for(let j=0;j<(qualidade?8:3);j++){
@@ -547,9 +563,11 @@ window.CostaArte=(()=>{
    // O arco marca a entrada da trilha do guardião.
    for(const k of [-1,1]){
      const y=nivel(k*3,-39);
+     obst.push({x:k*3,z:-39,w:.74,d:.74});
      poste(pedra,k*3,y+3.28,-39,.677,7.14);bloco(0xc7b8a0,k*3,y+6.43,-39,1.97,1.07,1.73)
    }
    bloco(0x988875,0,nivel(0,-39)+7.14,-39,9,.88,1.44);
+   const marcos=Regioes.construir({ref,fixo,bloco,poste,nivel,obst,ocupado,seed:semente});
    tintas.sombras(obst);agrupar();
    let chuva,clima='Céu limpo',ciclo=-1,ultimoSol=-99;
    if(qualidade&&Era.mov){
@@ -559,7 +577,7 @@ window.CostaArte=(()=>{
    }
    let ultimaChuva=0;
    function animar(t,p){
-     const hora=(Date.now()/120000+9)%24,dia=.28+.72*rampa(-.38,.33,sin((hora-6)*pi/12)),calor=1-abs(.5-dia)*2;
+     const hora=ref==='paraiso-enies-lobby'?12:estilo==='tumulo'?22:(Date.now()/120000+9)%24,dia=.28+.72*rampa(-.38,.33,sin((hora-6)*pi/12)),calor=1-abs(.5-dia)*2;
      if(~~(t*2)!==ciclo){
        ciclo=~~(t*2);
        clima=neve?'Neve':seco?'Tempo seco':vulcao?'Cinzas':(Math.floor(Date.now()/360000)+f)%6===0?'Chuva':'Céu limpo';
@@ -584,7 +602,7 @@ window.CostaArte=(()=>{
      tintas.atualizar(Era.mov?t:0,dia);ambiente(t,dia);
      return [hora,clima]
    }
-   return {altura,nivel,forma,obst,tesouros,feras,animar,selva,zou,neve,vulcao,alto,coral,solto,rnd}
+   return {portas,marcos,altura,nivel,forma,obst,tesouros,feras,animar,selva,zou,neve,vulcao,alto,coral,solto,rnd}
  }
  return {criar,estilizar}
 })();

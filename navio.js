@@ -101,7 +101,8 @@
      if(nivel>s.nivel||origem!==Rumos.atual())throw Error('Reabra a rota no atlas.');
      const cobrar=conferir(d*450);
      const plano={origem,alvo,nivel,cor:s.cor,simbolo:s.simbolo};
-     const rota={destinoFinal:etapas.length>2?destino:null};
+     const parada=/^[012]$/.test(q.get('marco'))?{ref:destino,i:Number(q.get('marco'))}:null;
+     const rota={destinoFinal:etapas.length>2?destino:null,parada};
      if(id==='preparar'){await Frota.entrar();await B.baixar('preparar',plano);B.mudar(rota)}
      else{
        if(!confirm('Zarpar agora? Você ficará a bordo por '+horas+' horas reais, sem saída antecipada.'))return;

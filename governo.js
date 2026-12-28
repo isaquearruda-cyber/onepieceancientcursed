@@ -1,6 +1,6 @@
 (()=>{
  const $=i=>document.getElementById(i),E=Era.escapar,B=Bordo,O=Onda,api=O.pedir;
- const secoes={politica:'Política',arena:'Arena ao vivo',bolsa:'Banco e leilões',frutos:'Frutas e relíquias',nuvem:'Nuvem'};
+ const secoes={politica:'Política',tripulacoes:'Tripulações',arena:'Arena ao vivo',bolsa:'Banco e leilões',frutos:'Frutas e relíquias',nuvem:'Nuvem'};
  const local=Era.diario().ultima||"east-foosha";
  const pagina=()=>Object.hasOwn(secoes,location.hash.slice(1))?location.hash.slice(1):'politica';
  const data=d=>d?new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
@@ -63,15 +63,18 @@
        return painel(f.ativo?'Poder ativo':minha?'Fruta desconhecida':'Mercado de frutas',minha?'Sua coleção':'Capitão #'+f.dono,
        `<details ${f.ativo?'open':''}><summary>Identificar fruta</summary>${B.icone({nome:'Fruta de '+f.nome,fruta:f.nome})}<h3>${E(f.nome)}</h3><p>+4 de dano na arena. Cuidado com a água e com as balas de Kairouseki que causam 6 de dano adicional em usuários.</p></details>${f.ativo?`<p>Maestria ${d.campanha.dominio} · ${d.campanha.dominio>=10?'Despertou! Supremo +17':'Desperta após dez vitórias com o poder'}</p>${d.campanha.dominio?['Impacto','Regeneração','Resistência'].map((r,i)=>botao((d.campanha.ramo===r?'✓ ':'')+r+' · '+['+3 dano','+25 HP no supremo','+4 HP ao atacar'][i],'especializar',r)).join(''):'Vença uma disputa com cinco ou mais ações para escolher um ramo.'}`:minha?botao('Comer','comer',f.nome)+campo(f.preco||25)+botao('Oferecer','oferecer',f.nome)+(f.preco?botao('Retirar da venda','retirar',f.nome):''):botao('Comprar · '+f.preco,'comprar',f.nome,f.dono)+`<input hidden type="number" value="${f.preco}">`}`)
     });
-    return painel('Expedição de caça',porto(local),'<p>Uma unidade de cada fruta na frota online. A campanha solo usa seu próprio inventário. Explore uma vez a cada cinco minutos. A primeira busca encontra uma fruta se houver alguma disponível.</p>'+botao('Vasculhar a ilha','investigar','','','principal')+rel('Pistas',d.campanha.indicios.length+' ilhas')+fila(d.tesouros?.map(t=>rel('Relíquia única',porto(t.ilha))),'Procure uma relíquia por ilha.'))+'<div class="convite-mar">'+itens.join('')+'</div>';
+    return painel('Expedição de caça',porto(local),'<p>Uma unidade de cada fruta na frota online. A campanha solo usa seu próprio inventário. Explore uma vez a cada cinco minutos. A primeira busca encontra uma fruta se houver alguma disponível.</p>'+'<a class="principal" href="ilha.html?caca">Investigar no terceiro marco ›</a>'+rel('Pistas',d.campanha.indicios.length+' ilhas')+fila(d.tesouros?.map(t=>rel('Relíquia única',porto(t.ilha))),'Procure uma relíquia por ilha.'))+'<div class="convite-mar">'+itens.join('')+'</div>';
  }
  function nuvem(){
-   return (d?painel('Backup da campanha','Revisão local '+(localStorage.getItem(O.rev)||0),`<p>Salve a mochila, HP, progresso, diário, evolução, visual e mapa. O primeiro envio ativa o salvamento automático. Faça um envio manual antes de trocar de dispositivo. Ao restaurar, substituímos o progresso deste navegador.</p>${botao("Salvar agora","salvar","","","principal")}${botao("Restaurar última versão","restaurar")}${botao("Restaurar anterior","restaurar","anterior")}${botao('Gerar código privado','codigo')}<div id="chave"></div><p>${E(O.erro())}</p>`):ligar())+
+   return (d?painel('Backup da campanha','Revisão local '+(localStorage.getItem(O.rev)||0),`<p>Salve a mochila, HP, progresso, diário, evolução, visual e mapa. O primeiro envio ativa o salvamento automático. Faça um envio manual antes de trocar de dispositivo. Ao restaurar, substituímos o progresso deste navegador.</p>${O.pendencia()?'<p role="status">'+E(O.erro()||'Envio pendente. A sincronização tentará de novo quando a conexão voltar.')+'</p>':''}${botao("Salvar agora","salvar","","","principal")}${botao("Restaurar última versão","restaurar")}${botao("Restaurar anterior","restaurar","anterior")}${botao('Gerar código privado','codigo')}<div id="chave"></div><p>${E(O.erro())}</p>`):ligar())+
     painel("Outro dispositivo","Vincular esta sessão",'<p>Entre no mesmo personagem e cole o código de uso único gerado no dispositivo original. Ele dá acesso à sua conta da frota e expira em cinco minutos. Nunca compartilhe.</p><input id="parear" autocomplete="off" type="password" placeholder="Código de pareamento">'+botao('Vincular e restaurar','vincular'));
  }
  function render(){
    $('sinal').textContent=d?'#'+d.eu+' · '+d.saldo+' dobrões · '+d.campanha.merito+' mérito':'Campanha individual';
    $('secoes').innerHTML=Object.entries(secoes).map(([k,v])=>`<a class="${pagina()===k?'principal':''}" href="#${k}">${v}</a>`).join('')+botao('Atualizar','listar');
+   if(d&&pagina()==='tripulacoes')return Tripulacoes.montar($('atual'),saldo=>{
+      d.saldo=saldo;$('sinal').textContent='#'+d.eu+' · '+saldo+' dobrões · '+d.campanha.merito+' mérito'
+   });
    $('atual').innerHTML=pagina()==='nuvem'?nuvem():!d?ligar():({arena,politica,bolsa,frutos})[pagina()]();
  }
  async function acao(a,b,auto=false){
@@ -104,10 +107,6 @@
       const poderOnline=(r.frutas||[]).some(f=>f.ativo&&f.dono===r.eu);
       if(r.campanha&&B.estado().poderOnline!==poderOnline)B.mudar({poderOnline});
       if(a==='comer')B.cena("Poder da frota",op,"Fruta única consumida para a arena.");
-      if(a==='investigar'&&r.campanha.indicios.length>=5&&new Set(r.campanha.indicios.map(t=>t.split('-')[0])).size>=5&&!B.estado().farol){
-         B.mudar({farol:true,ilhas:[...(B.estado().ilhas||[]),{nome:"Farol do Horizonte",id:"farol",descricao:"O último guardião esconde um mapa sob a torre."}]});
-         B.cena("Jornada final","Farol do Horizonte","O atlas revela o destino das pistas de cinco mares.");
-      }
       const igual=d&&JSON.stringify(r.lutas)===JSON.stringify(d.lutas);
       d=r;
       if(!ouvindo)ouvindo=O.ouvir(()=>{if(pagina()==='arena'&&Date.now()-ultimo>350)acao('listar',null,true)});

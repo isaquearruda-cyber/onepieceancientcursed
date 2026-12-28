@@ -19,7 +19,7 @@ window.Trilhas=(()=>{
  ['Entre os dentes','chefe','A sentinela antiga acorda. Derrube o guardião da ilha para recuperar a lente do farol.'],
  ['A cor da noite','lar','Na parede do alojamento, a lente projeta os nomes de quem apagou os faróis.'],
  ['O juramento','guia','Nara reconhece na lista o mestre que lhe ensinou a navegar.'],
- ['O depósito','trilha2','Para entrar sem chamar atenção, aproxime-se da placa sem correr.','Queimar os livros de dívidas','Guardar os livros como prova'],
+ ['O depósito','trilha2','Para entrar sem chamar atenção, aproxime-se do cristal sem correr.','Queimar os livros de dívidas','Guardar os livros como prova'],
  ['Passos atrás de nós','fera','Alguém soltou as feras no caminho de volta. Proteja a testemunha.'],
  ['Caminho de volta','correio','Ivo confirma a autenticidade dos documentos. A vila está dividida.'],
  ['A última travessia','porto','Embaixo do cais repousa uma caixa que só pode ser aberta ao amanhecer de uma nova era.'],
@@ -74,10 +74,10 @@ window.Trilhas=(()=>{
        const s=estado(),id=ref+'-'+i;
        if(!s.marcas.includes(id)){
           salvar({marcas:[...s.marcas,id],pistas:[...new Set([...s.pistas,i])]});
-          Contratos.registrar('buscar');efeito();
+          efeito();
        }
        const confidencia=(Linhagens.atual().escala>1.4?'Do alto, você enxerga pegadas entre as pedras.':Era.p.profissao==='Arqueologo'?'Um trecho em dialeto antigo revela a posição do próximo marco.':'Um desenho na pedra indica o caminho entre duas enseadas.');
-       abrir(local.nome,local.locais[i],'<p>'+E([confidencia,'Alguém gravou na madeira uma carta da região de '+local.mar+'.','O símbolo de um farol partido confirma a última coordenada.'][i])+'</p>'+f(['mapa','Abrir fragmentos','destaque'])+f(['grupo','Companheiros'])+f(['diario','Crônica']))
+       abrir(local.nome,sitio('trilha'+i).nome,'<p>'+E([confidencia,'Alguém gravou na madeira uma carta da região de '+local.mar+'.','O símbolo de um farol partido confirma a última coordenada.'][i])+'</p>'+(i===2&&Expedicao.registro(ref).visitados.length===3?acao('camara','Entrar na câmara','destaque'):acao('rumo','Seguir trilha','destaque'))+(i===2&&Frota.inscrito()?acao('frotaBusca','Rastrear fruta online'):'')+f(['mapa','Abrir fragmentos'])+f(['grupo','Companheiros'])+f(['diario','Crônica']))
     }
     function agir(k){
        const s=estado(),b=B.estado(),c=capitulos[s.etapa];
