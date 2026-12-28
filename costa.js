@@ -193,6 +193,7 @@
       for(const o of b.olhos)o.scale.y=.095+.905*min(1,Math.abs(t%4-2.2)*14);
       for(const [m,ang] of b.mechas)m.rotation.z=ang+sin(t*6)*(.04+v*.07)
     }
+    b.mover?.(Era.mov?t:0);
     const chao=solo??ilha.altura(q.x,q.z);
     q.y=chao+a.y;a.sombra.position.set(q.x,chao+.055,q.z);
     if(solo!=null)return;
@@ -848,7 +849,7 @@
     if(emDuelo()||livro.open||tempo<aura||energia<32)return dizer('É preciso recuperar o fôlego.');
     const s=B.estado(),n=s.haki||[0,0,0];
     aura=tempo+6;instinto=tempo+9;temor=tempo+2;
-    energia-=32;eu.b.bracos.forEach(br=>br.traverse(o=>{if(o.isMesh){o.userData.original=o.material;o.material=acoHaki}}));
+    energia-=32;eu.b.haki?.(true);eu.b.bracos.forEach(br=>br.traverse(o=>{if(o.isMesh){o.userData.original=o.material;o.material=acoHaki}}));
     if(n[2]||s.desperta)for(const m of monstros)if(!m.chefe&&distancia(p,m.p)<10)m.preso=tempo+4;
     aro(p,0xac73ff,9);dizer(n[2]||s.desperta?'Haki do Rei · inimigos atordoados':'Haki · armamento e observação')
  }
@@ -860,6 +861,7 @@
     }
     if(aura&&tempo>=aura){
        aura=0;
+       eu.b.haki?.(false);
        for(const a of eu.b.bracos)a.traverse(o=>{if(o.userData.original){o.material=o.userData.original;delete o.userData.original}})
     }
     if(temor>tempo&&Era.mov&&Math.random()<.34)emitir(p,0x882fff,.54,3,3.6,true);
@@ -1164,7 +1166,7 @@
  const tecnicas={golpe:'Ataque',poder:'Supremo',aparar:'Contra-ataque',esquivar:'Esquiva'};
  function removerPiloto(a){
     cena.remove(a.o,a.sombra);a.placa.el.remove();
-    a.o.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
+    if(a.b.liberar)a.b.liberar();else a.o.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
     criados.splice(criados.indexOf(a),1);marcas.splice(marcas.indexOf(a.placa),1);pilotos.delete(a.id)
  }
  function pessoas(lista){
@@ -1528,5 +1530,6 @@
  else if(caminho.has('explorar'))marcar(proxima().chave);
  else if(caminho.has('missao'))marcar(destinoTarefa(caminho.get('missao'))||'');
  else if(/^[012]$/.test(caminho.get('marco')))marcar('rota'+caminho.get('marco'));
+ window.Mare?.cenario(cena);
  atualizarMissao();barras();requestAnimationFrame(quadro);
 })();

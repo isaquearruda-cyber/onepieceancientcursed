@@ -24,6 +24,7 @@ window.CostaArte=(()=>{
  });
  // Agrupar as peças rígidas de cada osso sem perder as articulações.
  function estilizar(b,longe=false,qualidade=1){
+   if(b.mare){b.malha.castShadow=!longe&&qualidade>=2;return b}
    const vivos=new Set([b.raiz,b.cabeca,b.tronco,b.echarpe,...b.pernas,...b.bracos,...b.joelhos,...b.cotovelos,b.cauda,...b.capas,...b.asas,...b.olhos]);
    if(!longe)for(const [m] of b.mechas)vivos.add(m);
    const grupos=new Map();
@@ -195,7 +196,10 @@ window.CostaArte=(()=>{
        float reflexo=pow(1.-max(dot(obs,normalOnda),0.),4.);
        float brilho=pow(max(0.,dot(reflect(-obs,normalOnda),normalize(vec3(-.49,.36,-.78)))),86.);
        c=mix(c,vec3(.57,.81,.96),reflexo*.76);
-       c+=.052*v+.19*smoothstep(1.04,1.24,v+ondas.x*.47)+vec3(1.,.85,.49)*brilho;
+       float brilhoTinta=smoothstep(.29,.42,brilho);
+       c+=.034*v+.21*smoothstep(1.05,1.11,v+ondas.x*.47)+vec3(1.,.89,.56)*(.31*brilho+.67*brilhoTinta);
+       float fio=abs(dist-.978+.019*ondas.x+.004*sin(tempo*1.85+p.x*.51+p.z*.34));
+       c=mix(c,vec3(.67,.96,.92),.64*(1.-smoothstep(.002,.008,fio)));
        c+=.57*(1.-smoothstep(.003,.017,abs(dist-.941+ondas.x*.043+v*.011)));
        c+=.4*(1.-smoothstep(.013,.029,abs(dist-.943+v*.018)));
        c=mix(c,vec3(.84,.95,1.),max(nuvem*.86,smoothstep(84.,232.,length(p-cameraPosition))));
@@ -259,6 +263,18 @@ window.CostaArte=(()=>{
          bloco(vigas,x,y+1.26,frente+.1,1.62,2.65,.19);
          for(let k=-2;k<=2;k++)bloco(k%2?madeira:0xb36238,x+k*.261,y+1.21,frente+.22,.245,2.33,.12);
          fixo('bola',ouro,x+.416,y+1.12,frente+.35,.09,.09,.09);
+         for(const a of [.55,1.92]){
+            bloco(0x393443,x-.4,y+a,frente+.293,.53,.083,.041);
+            fixo('bola',ouro,x-.231,y+a,frente+.319,.029,.029,.022)
+         }
+         for(const k of [-1,1]){
+            const dx=x+k*1.087;
+            bloco(vigas,dx,y+2.09,frente+.265,.105,.089,.57);
+            poste(0x282c40,dx,y+1.91,frente+.53,.037,.34);
+            poste(0xffca63,dx,y+1.67,frente+.53,.108,.27);
+            for(const h of [1.52,1.82])poste(0x30394c,dx,y+h,frente+.53,.148,.062);
+            luzes.push(vet(dx,y+1.67,frente+.61))
+         }
          bloco(0xc69571,x,y+.096,frente+.56,2.1,.27,1.07);
       }
       poste(0x845546,x+w*.29,y+h+.63,z-.64,.36,2.44);
@@ -272,6 +288,11 @@ window.CostaArte=(()=>{
             fixo('bola',c,u,y+2.25,frente+2.14,.23,.137,.061)
          }
          for(const k of [-1,1])poste(madeira,x+k*2.45,y+1.33,frente+1.97,.067,2.79);
+         // Caixa de feira, frutas, ferragens e folhagem sob o toldo.
+         bloco(vigas,x-1.92,y+.267,frente+.731,1.22,.51,.856);
+         for(let i=0;i<3;i++)bloco(madeira,x-1.92,y+.116+.18*i,frente+1.172,1.28,.148,.046);
+         for(let i=0;i<12;i++)fixo('bola',[0xd8452a,0x91ae42,0xffb42f][i%3],x-2.36+.293*(i%4),y+.598+.11*(i%3===1),frente+.49+.238*Math.floor(i/4),.146,.131,.134);
+         for(const k of [-1,1])for(const v of [.21,2.136])poste(ouro,x+k*2.45,y+v,frente+1.97,.083,.074);
          barril(x+2.91,y,frente+1.03);barril(x+1.87,y,frente+1.36)
       }
    }

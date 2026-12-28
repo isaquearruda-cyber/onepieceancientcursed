@@ -14,6 +14,9 @@ window.Mergulho=(profundo,leste,retorno)=>{
  const teclas=new Set(),lim=(v,a,b)=>Math.max(a,Math.min(v,b)),dist=q=>Math.hypot(p.x-q.x,p.y-q.y);
  let tempo=0,ar=profundo?40:28,levou=false,anterior=0,frame,toque,ferido=-1,ativo=false;
  const mar=ctx.createLinearGradient(0,0,0,480);mar.addColorStop(0,'#44cbd2');mar.addColorStop(.33,'#13638a');mar.addColorStop(1,'#06132e');
+ const visual=Bordo.estado().modelo||Era.p?.modelo||{};
+ const corSegura=(hex,padrao)=>/^#[a-f0-9]{6}$/i.test(hex)?hex:padrao;
+ const traje=corSegura(visual.roupa,'#172437'),lenco=corSegura(visual.faixa,'#ffb642');
  const corrente=()=>sentido*(profundo?32:14)*Math.sin(tempo*1.6);
  function livre(x,y){
    return paredes.every(([u,v,w,h])=>Math.hypot(lim(x,u-w,u+w)-x,lim(y,v-h,v+h)-y)>13)
@@ -46,7 +49,30 @@ window.Mergulho=(profundo,leste,retorno)=>{
  function desenhar(){
    const c=ctx;
    c.setTransform(1.5,0,0,1.5,0,0);c.fillStyle=mar;c.fillRect(0,0,720,480);
-   for(let j=0;j<8;j++)linha(j*106,0,j*106-190,420,26+j%3*11,'#8ae9f212');
+   const relogio=Era.mov?tempo:0;
+   for(let j=0;j<3;j++){
+     c.fillStyle=['#1341654f','#092e5466','#09193388'][j];
+     c.beginPath();c.moveTo(0,480);
+     for(let i=0;i<=60;i++){
+       const y=244+j*83+37*Math.cos(i*.42+j)+18*Math.sin(i*.96+j*4);
+       c.lineTo(i*12,y);
+     }
+     c.lineTo(720,480);c.closePath();c.fill()
+   }
+   for(let j=0;j<8;j++){
+     const x=j*119+Math.sin(relogio*.38+j)*12;
+     c.fillStyle='#96ffef12';c.beginPath();c.moveTo(x,0);c.lineTo(x+27,0);
+     c.lineTo(x-119,430);c.lineTo(x-204,430);c.closePath();c.fill()
+   }
+   for(let j=0;j<36;j++){
+     const x=j*21,y=8+4*Math.sin(j*.49+relogio*1.7);
+     linha(x,y,x+14,y-2,1.7,'#a8fff698');
+     linha(x+7,y+8,x+25,y+6,1.1,'#7effe973')
+   }
+   for(let i=0;i<14;i++){
+     const x=(i*67+relogio*18)%841-50,y=269+39*Math.sin(i+relogio*.43)+i%3*23;
+     oval(x,y,9,3,'#8ce6df38');linha(x-11,y-3,x-11,y+3,4,'#8ce6df38')
+   }
    for(let j=0;j<53;j++){
       const x=(j*97+800+Math.cos(tempo+j)*6)%720,y=480-(j*23+tempo*(Era.mov?13:0))%480;
       oval(x,y,1+j%3,1+j%3,'#bdffff45')
@@ -63,7 +89,7 @@ window.Mergulho=(profundo,leste,retorno)=>{
       c.fillStyle='#13203a';c.fillRect(x-w,y-h,w*2,h*2);
       for(let j=-w+8;j<w;j+=16){
         oval(x+j,y,13,h+3,'#213b57',j);
-        oval(x+j,y-h,10,4,'#3ba6a7')
+        oval(x+j,y-h,10,4,'#3ba6a7');oval(x+j,y-h-2,9,1.3,'#88e7c1')
       }
    }
    for(const b of agua)if(!b.usada){
@@ -86,7 +112,9 @@ window.Mergulho=(profundo,leste,retorno)=>{
       linha(-9,k*4,-24,k*(6+passo*8),5,'#172437');
       oval(-27,k*(6+passo*8),7,3,'#ffb642',k*passo)
    }
-   oval(0,0,16,9,'#172437');oval(12,0,10,9,tempo<ferido?'#ff816d':'#ffc86b');
+   oval(-2,0,18,10,'#071528');oval(0,0,16,9,traje);
+   linha(-8,-7,-8,7,3,lenco);linha(-13,-7,3,-7,2,'#91cbeb');
+   oval(12,0,11,10,'#0d1d36');oval(12,0,10,9,tempo<ferido?'#ff816d':'#f2b854');
    oval(16,0,5,7,'#0a3745');oval(17,-1,3,4,'#a4f6ff');c.restore();
    const txt=(levou?'Volte ao barco':'Pegue a pérola')+' · '+Math.ceil(ar)+' s';
    if(aviso.textContent!==txt)aviso.textContent=txt

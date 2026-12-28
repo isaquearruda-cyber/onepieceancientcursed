@@ -15,7 +15,7 @@
 #costa #postura{height:5px;background:#344256;border-radius:12px;margin-top:4px;overflow:hidden}
 #postura i{display:block;height:100%;background:#ffd56d;transition:width .1s}
 #costa #carga{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);color:#ffda94;font-size:15px;text-shadow:0 1px 5px black;pointer-events:none}
-.dentro #carga{display:none}
+.dentro #carga,.dentro #chegando{display:none}
 #costa #equipe{max-height:40vh;overflow:auto}
 @media(max-width:800px),(pointer:coarse){#costa #carga{bottom:auto;top:9px;font-size:12px}#recinto strong{font-size:18px}#recinto span{font-size:13px}}
 @media(min-width:780px){

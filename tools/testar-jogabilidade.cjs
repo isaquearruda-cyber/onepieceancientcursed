@@ -8,6 +8,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const p=await browser.newPage({viewport:{width:1160,height:740},reducedMotion:'reduce',serviceWorkers:'block'});
    p.setDefaultTimeout(22000);
    const errors=[];
+   p.on('console',msg=>{
+     if(msg.type()==='error'&&/shader|WebGLProgram|GLSL/i.test(msg.text())){
+       console.error(msg.text().slice(0,1100));errors.push('Falha de shader')
+     }
+   });
    p.on('pageerror',e=>{console.error(e.message,e.stack?.slice(0,240));errors.push(e.message)});
    await p.route('**/*',r=>{
      const url=new URL(r.request().url()),f=path.resolve('.'+decodeURIComponent(url.pathname));
@@ -34,7 +39,33 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      localStorage.aventura_Teste=JSON.stringify({costa:{ref:'east-foosha',x:-8.6,z:8.1,eixo:0},recursos:{'Minério':3}})
    });
    const pronto=async()=>{await p.waitForSelector('#paisagem[data-pronto=sim]');await p.waitForTimeout(2100)};
-   if(process.argv[2]==='naval'){
+   if(process.argv[2]==='mare'){
+      await abrir('lobby.html');
+      p.setDefaultTimeout(40000);
+      await p.waitForSelector('#modelo-porto canvas',{state:'attached'});
+      await p.evaluate(()=>{
+        document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+        document.querySelector('#abrir-editor').click()
+      });
+      await p.waitForSelector('#editor-porto canvas');
+      await p.getByRole('button',{name:'Atlas',exact:true}).click();
+      await p.getByRole('button',{name:'Rosto',exact:true}).click();
+      await p.selectOption('#camarim [name=barba]','4');
+      await p.selectOption('#camarim [name=penteado]','2');
+      await p.waitForTimeout(600);await ver('mare-editor');
+      await p.click('#salvar-modelo');
+      assert.equal(await p.evaluate(()=>Bordo.estado().modelo?.barba),4);
+      await p.reload({waitUntil:'domcontentloaded'});
+      assert.deepEqual(await p.evaluate(()=>{
+         const m=Estaleiro.aparencia();return [m.porte,m.penteado,m.barba,Linhagens.atual().id]
+      }),[2,2,4,'humano']);
+      await p.evaluate(()=>{
+        document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+        document.querySelector('[data-palco=bando]').click()
+      });
+      await p.waitForSelector('#palco-vivo canvas');await p.waitForTimeout(1000);await ver('mare-conves');
+      console.log('Visual salvo e preservado no lobby e no convés.');
+   }else if(process.argv[2]==='naval'){
       await abrir('mundo.html');await p.waitForSelector('#cartinha');
       await p.waitForFunction(()=>typeof locaisGrupo!=='undefined'&&locaisGrupo?.getChildren().length===156);
       const navegar=ref=>p.evaluate(ref=>{

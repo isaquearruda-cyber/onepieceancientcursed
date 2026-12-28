@@ -74,8 +74,8 @@
       Bordo.mudar({modelo,cabelo:modelo.cabelo,roupa:modelo.roupa,adereco:modelo.acessorio===1?2:modelo.chapeu===1?1:0});
       localStorage.removeItem(pintura);cena?.mudar(modelo);exibir();atualizarTripulacao();
    });
-   let salvar=false;
-   $("salvar-modelo").onclick=()=>{salvar=true;dialogo.close()};
-   dialogo.onclose=()=>{concluir(salvar);$("editor-porto").replaceChildren()};
+   let salvo=false;
+   $("salvar-modelo").onclick=()=>{concluir(true);salvo=true;dialogo.close()};
+   dialogo.onclose=()=>{if(!salvo)concluir(false);$("editor-porto").replaceChildren()};
  };
 })();

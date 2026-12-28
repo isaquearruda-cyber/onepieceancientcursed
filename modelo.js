@@ -9,10 +9,10 @@ const paletas={
  roupa:['#203c6a','#9f2338','#0a6365','#392758','#282833','#dcbd85','#faf8ea'],
  faixa:['#d7363e','#50bfc1','#ffad2f','#462050','#e9edf7','#56803f']
 };
-const tipos={rosto:['Angular','Suave','Quadrado'],nariz:['Curto','Reto','Fino'],boca:['Sorriso','Neutra','Séria'],especie:['Padrão','Variante II','Variante III'],altura:['Média','Baixa','Alta','Muito baixa','Muito alta'],musculos:['Leve','Definida','Forte','Máxima'],ombros:['Naturais','Estreitos','Largos'],cintura:['Natural','Fina','Larga'],quadris:['Naturais','Estreitos','Largos'],pernas:['Médias','Curtas','Longas'],bracos:['Médios','Curtos','Longos'],tronco:['Médio','Curto','Longo'],tatuagem:['Sem marca','Tinta tribal','Três cortes'],porte:['Esguio','Atlético','Robusto','Corpulento','Ampulheta','Titã'],penteado:['Rebelde','Cacheado','Coque','Longo','Raspado'],olhar:['Firme','Gentil','Sério'],traje:['Capitão','Corsário','Viajante','Almirante'],acessorio:['Brincos','Tapa-olho','Óculos','Cicatriz','Barba'],chapeu:['Livre','Bandana','Tricórnio','Boina']};
-const rotulos={rosto:'Rosto',nariz:'Nariz',boca:'Boca',especie:'Subtipo',altura:'Altura',musculos:'Musculatura',tatuagem:'Marca',pele:'Pele',cabelo:'Cor do cabelo',olhos:'Íris',roupa:'Casaco',faixa:'Lenço',porte:'Tipo de corpo',ombros:'Ombros',quadris:'Quadril',cintura:'Cintura',pernas:'Pernas',bracos:'Braços',tronco:'Tronco',penteado:'Cabelo',olhar:'Expressão',traje:'Traje',acessorio:'Detalhe',chapeu:'Cabeça'};
+const tipos={barba:['Rosto liso','Bigode','Cavanhaque','Barba curta','Barba longa'],rosto:['Angular','Suave','Quadrado'],nariz:['Curto','Reto','Fino'],boca:['Sorriso','Neutra','Séria'],especie:['Padrão','Variante II','Variante III'],altura:['Média','Baixa','Alta','Muito baixa','Muito alta'],musculos:['Leve','Definida','Forte','Máxima'],ombros:['Naturais','Estreitos','Largos'],cintura:['Natural','Fina','Larga'],quadris:['Naturais','Estreitos','Largos'],pernas:['Médias','Curtas','Longas'],bracos:['Médios','Curtos','Longos'],tronco:['Médio','Curto','Longo'],tatuagem:['Sem marca','Tinta tribal','Três cortes'],porte:['Esguio','Atlético','Robusto','Corpulento','Ampulheta','Titã'],penteado:['Rebelde','Curto','Coque','Longo','Raspado'],olhar:['Firme','Gentil','Sério'],traje:['Capitão','Corsário','Viajante','Almirante'],acessorio:['Brincos','Tapa-olho','Óculos','Cicatriz','Sem acessório'],chapeu:['Livre','Bandana','Tricórnio','Boina']};
+const rotulos={barba:'Barba',rosto:'Rosto',nariz:'Nariz',boca:'Boca',especie:'Subtipo',altura:'Altura',musculos:'Musculatura',tatuagem:'Marca',pele:'Pele',cabelo:'Cor do cabelo',olhos:'Íris',roupa:'Tecido',faixa:'Faixa',porte:'Tipo de corpo',ombros:'Ombros',quadris:'Quadril',cintura:'Cintura',pernas:'Pernas',bracos:'Braços',tronco:'Tronco',penteado:'Cabelo',olhar:'Expressão',traje:'Traje',acessorio:'Detalhe',chapeu:'Cabeça'};
 let dados=window.Bordo?.estado().modelo||atual?.modelo||{};
-const limpar=modelo=>Object.fromEntries(Object.entries({...paletas,...tipos}).map(([k,arr])=>[k,paletas[k]?arr.includes(modelo[k])?modelo[k]:arr[0]:Number.isInteger(modelo[k])&&arr[modelo[k]]?modelo[k]:0]));
+const limpar=(modelo={})=>Object.fromEntries(Object.entries({...paletas,...tipos}).map(([k,arr])=>[k,paletas[k]?arr.includes(modelo[k])?modelo[k]:arr[0]:Number.isInteger(modelo[k])&&arr[modelo[k]]?modelo[k]:k==='barba'&&modelo.acessorio===4?3:k==='porte'?1:0]));
 dados=limpar(dados);
 // Ombro, tórax, abdômen, pelve, profundidade, coxa, braço e proporção das pernas.
 const moldes=[
@@ -50,7 +50,9 @@ function medidas(c,info){
    abertura:.124+Math.max(0,(quadril+biceps-ombro)*.87,(cintura+biceps-ombro)*1.16)}
 }
 function criar(config,roupa=[],info=Linhagens.atual()){
- config=Linhagens.fixar(limpar(config),info);const olhosVivos=[],mechas=[];
+ config=Linhagens.fixar(limpar(config),info);
+ if(window.Mare&&window.MareDados)return Mare.criar(config,roupa,info,medidas(config,info));
+ const olhosVivos=[],mechas=[];
  const grupo=(pai,x=0,y=0,z=0)=>{const g=new T.Group();pai?.add(g);g.position.set(x,y,z);return g};
  const joelhos=[],cotovelos=[],capas=[];
  const raiz=grupo(),tronco=grupo(raiz,0,1.58),cabeca=grupo(tronco,0,1.67),bracos=[],pernas=[];
@@ -391,7 +393,7 @@ function palco(el,config,op={}){
    if(linhagem!==atual.id){
       if(anterior){
          cena.remove(anterior.raiz);
-         anterior.raiz.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+         if(anterior.liberar)anterior.liberar();else anterior.raiz.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
       }
       anterior=criar(origem,op.itens,atual);linhagem=atual.id;cena.add(anterior.raiz)
    }
@@ -399,7 +401,7 @@ function palco(el,config,op={}){
  }
  let boneco,alvo=op.combate?.58:-.28,passo=0,zoom=false,ultimo=0,frame,visivel=true;
  function mudar(conf,itens=op.itens){
-   if(boneco){ancora.remove(boneco.raiz);boneco.raiz.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})}
+   if(boneco){ancora.remove(boneco.raiz);if(boneco.liberar)boneco.liberar();else boneco.raiz.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})}
    boneco=criar(limpar(conf),itens,op.especie);ancora.add(boneco.raiz);passo=2;ajustar();
  }
  mudar(config);
@@ -572,10 +574,12 @@ function palco(el,config,op={}){
       }
    }
    if(op.combate)animarLuta(ms,parado);
+   boneco.mover?.(t*.5);if(comparando)anterior.mover?.(t*.5);
    render.render(cena,camera)
  }
+ window.Mare?.cenario(local);
  animar(50);
- return {mudar,agir,destruir(){cancelAnimationFrame(frame);ro.disconnect();document.removeEventListener('forma',forma);removeEventListener('qualidade',qualidade);io.disconnect();render.dispose();render.forceContextLoss();el.replaceChildren()}};
+ return {mudar,agir,destruir(){cancelAnimationFrame(frame);boneco?.liberar?.();anterior?.liberar?.();ro.disconnect();document.removeEventListener('forma',forma);removeEventListener('qualidade',qualidade);io.disconnect();render.dispose();render.forceContextLoss();el.replaceChildren()}};
 }
 function editor(el,salvar){
  const inicio={...dados};
@@ -592,8 +596,8 @@ function editor(el,salvar){
  }
  function atualizar(){
    const info=Linhagens.atual();
-   selo.textContent=info.nome+' · '+info.escala.toLocaleString("pt-BR")+'× · '+info.descricao;
-   const travas=info.id==='lunar'?['pele','cabelo']:info.id==='sombra'?['olhos']:info.id==='cogumelo'?['chapeu']:info.id==='olho'?['chapeu','penteado']:[];
+   selo.textContent=info.nome+' · '+info.escala.toLocaleString("pt-BR")+'× · '+info.descricao+' · Traços permanentes';
+   const travas=Linhagens.travas(info);
    const final=Linhagens.fixar(dados,info);
    el.dataset.porte=tipos.porte[final.porte];
    modelo?.mudar(final);
@@ -605,13 +609,35 @@ function editor(el,salvar){
       const campo=caixa.querySelector('[name="'+k+'"]');
       if(campo){
          campo.value=final[k];campo.disabled=travas.includes(k);
-         if(k==='chapeu')campo.options[2].disabled=Linhagens.fixar({...dados,chapeu:2},info).chapeu!==2;
+         campo.title=campo.disabled?'Traço permanente de '+info.nome:'';
+         for(const [i,opt] of Array.from(campo.options).entries())opt.disabled=Linhagens.fixar({...dados,[k]:i},info)[k]!==i;
       }
-      else caixa.querySelectorAll('[data-cor="'+k+'"]').forEach(b=>{b.disabled=travas.includes(k);b.setAttribute('aria-pressed',final[k]===b.dataset.valor)});
+      else caixa.querySelectorAll('[data-cor="'+k+'"]').forEach((b,i)=>{
+         b.disabled=travas.includes(k);
+         b.title=b.disabled?'Traço permanente de '+info.nome:'';
+         const valor=b.disabled&&i===0&&!op.includes(final[k])?final[k]:b.dataset.valor;
+         b.style.background=valor;b.setAttribute('aria-pressed',final[k]===valor)
+      });
    }
  }
- const secoes={Físico:['porte','altura','musculos','ombros','cintura','quadris','tronco','pernas','bracos'],Rosto:['especie','rosto','olhar','nariz','boca','penteado','pele','cabelo','olhos'],Traje:['traje','chapeu','acessorio','tatuagem','roupa','faixa']};
- const abas=document.createElement('nav');abas.className='guias-corpo';
+ const secoes={Físico:['porte','altura','musculos','ombros','cintura','quadris','tronco','pernas','bracos'],Rosto:['especie','rosto','olhar','nariz','boca','penteado','barba','pele','cabelo','olhos'],Traje:['traje','chapeu','acessorio','tatuagem','roupa','faixa']};
+ const moldesBase=document.createElement('div');moldesBase.className='base-mare';moldesBase.dataset.grupo='Físico';
+ const estilos=[
+   ['Rio',{porte:0,musculos:0,penteado:2,pele:0,cabelo:0,roupa:2,olhos:0,faixa:1,barba:0,acessorio:0}],
+   ['Kael',{porte:1,musculos:1,penteado:0,pele:2,cabelo:0,roupa:0,olhos:3,faixa:0,barba:0,acessorio:4}],
+   ['Atlas',{porte:2,musculos:2,penteado:1,pele:3,cabelo:1,roupa:4,olhos:3,faixa:0,barba:2,acessorio:3}]
+ ];
+ for(const [nome,estilo] of estilos){
+   const b=document.createElement('button');b.type='button';b.textContent=nome;
+   b.title='Aplicar o visual de '+nome+' e manter a raça';
+   b.onclick=()=>{
+     for(const [k,n] of Object.entries(estilo))dados[k]=paletas[k]?.[n]??n;
+     Object.assign(dados,{altura:0,ombros:0,cintura:0,quadris:0,pernas:0,bracos:0,tronco:0,chapeu:0,traje:0,tatuagem:0});
+     atualizar();
+   };
+   moldesBase.append(b);
+ }
+ const abas=document.createElement("nav");abas.className='guias-corpo';
  for(const [nome,campos] of Object.entries(secoes)){
     const b=document.createElement('button');b.type='button';b.textContent=nome;b.setAttribute('aria-pressed',nome==='Físico');abas.append(b);
     b.onclick=()=>{
@@ -619,7 +645,7 @@ function editor(el,salvar){
        for(const item of caixa.querySelectorAll('[data-grupo]'))item.style.display=item.dataset.grupo===nome?'':'none'
     };
  }
- caixa.append(abas);
+ caixa.append(abas,moldesBase);
  for(const k of Object.values(secoes).flat()){
    const op=tipos[k]||paletas[k];
    const div=document.createElement('div');div.textContent=rotulos[k];

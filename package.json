@@ -4,15 +4,18 @@
   "description": "",
   "main": "banco-personagens.js",
   "scripts": {
-    "test": "node verificar-costa.cjs && node tools/testar-expedicao.cjs && node tools/testar-nuvem.cjs",
+    "test": "node verificar-costa.cjs && node tools/testar-expedicao.cjs && node tools/testar-nuvem.cjs && node tools/testar-mare.cjs",
     "test:rede": "node tools/testar-banco.cjs",
-    "test:jogo": "node tools/testar-jogabilidade.cjs && node tools/testar-jogabilidade.cjs mar && node tools/testar-jogabilidade.cjs naval"
+    "test:jogo": "node tools/testar-jogabilidade.cjs && node tools/testar-jogabilidade.cjs mar && node tools/testar-jogabilidade.cjs naval",
+    "test:mare": "node tools/testar-jogabilidade.cjs mare",
+    "preparar:mare": "node tools/preparar-mare.cjs",
+    "provador:mare": "node tools/provador-mare.cjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "playwright": "^1.61.1",
-    "@electric-sql/pglite": "^0.6.4"
+    "@electric-sql/pglite": "^0.6.4",
+    "playwright": "^1.61.1"
   }
 }

@@ -11,6 +11,10 @@ begin
   insert into expedicao.atelie(jogador,raca,modelo) values(c,'Humano','{}');
   insert into expedicao.costa(jogador,ilha,x,z,giro,em) values(c,'east-foosha',0,-38,0,now());
  end loop;
+ perform public.horizonte(k[1],'grupo','{"raca":"Oni","modelo":{"barba":4,"rosto":1,"asas":true}}');
+ assert (select raca='Humano' and modelo='{"barba":4,"rosto":1}'::jsonb from expedicao.atelie where jogador=ids[1]);
+ perform public.horizonte(k[1],'grupo','{"raca":"Humano","modelo":{"barba":5,"penteado":2}}');
+ assert (select modelo='{"penteado":2}'::jsonb from expedicao.atelie where jogador=ids[1]);
  r:=public.tripulacoes(k[1],'criar','{"nome":"Maré de teste"}');
  t:=(r#>>'{grupo,id}')::bigint;
  assert r->>'cargo'='Capitão';

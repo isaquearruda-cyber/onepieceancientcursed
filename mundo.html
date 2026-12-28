@@ -147,7 +147,7 @@
     <script src="rpg-sistemas.js?v=20260626-sync1"></script>
     
     
-    <script src="regioes.js?v=terra2"></script><script src="combate-naval.js?v=terra2"></script><script src="oceano.js?v=terra2"></script><link rel="stylesheet" href="expedicao.css?v=terra2"><script src="expedicao.js?v=terra2"></script><script src="mergulho.js?v=terra2"></script><script src="mar-vivo.js?v=terra2"></script>
+    <script src="regioes.js?v=terra2"></script><script src="combate-naval.js?v=terra2"></script><script src="oceano.js?v=mare1"></script><link rel="stylesheet" href="expedicao.css?v=mare1"><script src="expedicao.js?v=terra2"></script><script src="mergulho.js?v=mare1"></script><script src="mar-vivo.js?v=terra2"></script>
     <script>
         const personagem = JSON.parse(localStorage.getItem("ultimoPersonagem") || "null");
         const sistemas = window.RpgSistemas || {
@@ -412,7 +412,20 @@
                 for(let x=360;x<5200;x+=830)this.add.text(x,y-95,"CALM BELT  ·  REIS DOS MARES",{fontFamily:"Barlow",color:"#8cf5fb",fontSize:"21px"}).setDepth(2);
             }
             for(const [x,w] of [[2800,175],[25,50],[5175,50]]){
-               this.add.rectangle(x,1700,w,3400,0x851e20,.88).setStrokeStyle(12,0xff9855,.76);
+               this.add.rectangle(x,1700,w,3400,0x812f30,.94).setStrokeStyle(10,0xff9855,.76);
+               const falésias=this.add.graphics();
+               for(let j=0;j<111;j++){
+                 const y=j*31,onda=Math.sin(j*3.91);
+                 for(const lado of [-1,1]){
+                   const borda=x+lado*w*.5,recuo=lado*(w*.19+onda*w*.07);
+                   falésias.fillStyle(j%3===1?0xc75940:0xaa4136,1);
+                   falésias.fillTriangle(borda,y,borda-recuo,y+13,borda,y+38);
+                   falésias.lineStyle(3,0xffcf79,.66);
+                   falésias.lineBetween(borda,y,borda-recuo,y+13);
+                   falésias.lineStyle(2,0xd3fffa,.55);
+                   falésias.lineBetween(borda+lado*(12+onda*3),y,borda+lado*9,y+18)
+                 }
+               }
             }
             for(const y of [300,2700])this.add.text(2800,y,"RED LINE",{fontFamily:"Barlow",fontSize:"32px"}).setAngle(90);
             for(const y of [1330,1720])this.add.rectangle(2800,y,204,160,0x116681,.95);
@@ -443,7 +456,14 @@
             localTexture.strokeCircle(18, 18, 14);
             localTexture.generateTexture("worldLocal", 36, 36);
             localTexture.destroy();
+            const recifes=this.add.graphics().setDepth(1);
             ilhas.forEach(ilha => {
+                // Linhas rasas sob a arte e as rotas. Não alteram os limites de atracação.
+                const raio=ilha.id==='novo-zou'?192:166;
+                recifes.fillStyle(0x0e4f67,.45);recifes.fillEllipse(ilha.x+4,ilha.y+21,raio+11,85);
+                recifes.fillStyle(0x48dfcd,.23);recifes.fillEllipse(ilha.x,ilha.y+14,raio+19,91);
+                recifes.lineStyle(2,0xc7fff0,.59);recifes.strokeEllipse(ilha.x,ilha.y+12,raio+16,87);
+                recifes.lineStyle(1.6,0xb9eff7,.39);recifes.strokeEllipse(ilha.x,ilha.y+14,raio+29,101);
                 const especial=({"novo-zou":0,"paraiso-little-garden":1,"red-mariejois":2,"calm-ninho-reis":3})[ilha.id];
                 if(especial!==undefined)this.add.image(ilha.x,ilha.y-8,"terras",especial).setDisplaySize(206,158).setDepth(4);
                 else this.add.image(ilha.x, ilha.y - 14, "ilhas", arteDaIlha(ilha.marId, ilha.ilhaId))

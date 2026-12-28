@@ -138,14 +138,18 @@ window.Linhagens=(()=>{
    corpo.asas=asas;corpo.altura=f;corpo.base=base;corpo.centro=f*2.13;
    return corpo;
  }
+ const travas=({id})=>({lunar:['pele','cabelo'],sombra:['olhos'],cogumelo:['chapeu'],olho:['chapeu','penteado'],yetao:['cabelo']})[id]||[];
  function fixar(dados,info){
    let v={...dados};
    if(info.id==='lunar'){v.cabelo='#f4e9d0';v.pele='#945132'}
+   if(info.id==='yetao')v.cabelo='#f4e9d0';
+   if(['gigante','ancestral','numan','yetao'].includes(info.id)&&[1,3].includes(v.altura))v.altura=0;
+   if(info.id==='tontatta'&&[2,4].includes(v.altura))v.altura=0;
    if(info.id==='cogumelo'||info.id==='olho')v.chapeu=0;
    if(info.id==='olho')v.penteado=4;
    if(info.id==='sombra')v.olhos='#6eecff';
    if(['mink','oni','ancestral','numan','ceu','coral'].includes(info.id)&&v.chapeu===2)v.chapeu=0;
    return v;
  }
- return {lista,atual,ler,montar,fixar}
+ return {lista,atual,ler,montar,fixar,travas}
 })();

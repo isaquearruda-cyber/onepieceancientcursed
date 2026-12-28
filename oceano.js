@@ -17,6 +17,9 @@ window.Oceano=(()=>{
         if($("clima").textContent!==label)$("clima").textContent=label;
         ctx.clearRect(0,0,w,h);
         ctx.fillStyle="rgba(5,9,48,"+(.39*noite+(clima==="Tempestade"?.16:0))+")";ctx.fillRect(0,0,w,h);
+        const vinheta=ctx.createRadialGradient(w*.5,h*.48,Math.min(w,h)*.26,w*.5,h*.48,Math.hypot(w,h)*.57);
+        vinheta.addColorStop(0,"#11325300");vinheta.addColorStop(1,"#0315327d");
+        ctx.fillStyle=vinheta;ctx.fillRect(0,0,w,h);
         ctx.lineWidth=1.1;
         const cam=cena.cameras.main;
         for(const [a,b,c] of vagas){
@@ -24,6 +27,13 @@ window.Oceano=(()=>{
             const y=((b*h-cam.scrollY*.55+Math.cos(t+c*8)*3)%h+h)%h;
             ctx.strokeStyle="rgba(166,248,255,"+(.18+.15*Math.sin(t*2+c*20))+")";
             ctx.beginPath();ctx.moveTo(x-12,y);ctx.quadraticCurveTo(x,y-4-c*5,x+14,y);ctx.stroke();
+            if(c>.72){
+                const s=1.2+2.1*(1+Math.cos(t*2.8+50*a));
+                ctx.fillStyle="#fff8cc98";ctx.beginPath();ctx.moveTo(x,y-s*1.6);
+                ctx.lineTo(x+s*.23,y-s*.21);ctx.lineTo(x+s,y);ctx.lineTo(x+s*.23,y+s*.21);
+                ctx.lineTo(x,y+s*1.6);ctx.lineTo(x-s*.23,y+s*.21);ctx.lineTo(x-s,y);
+                ctx.lineTo(x-s*.23,y-s*.21);ctx.closePath();ctx.fill()
+            }
             if(clima==="Tempestade"){
                 const px=((a*w-t*174)%w+w)%w, py=(b*h+t*720)%h;
                 ctx.strokeStyle="rgba(216,240,255,.53)";ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-6,py+22);ctx.stroke();

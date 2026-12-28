@@ -174,3 +174,9 @@
 .comparacao-corpos span:last-child{color:#ffdf87}
 .vitrine-modelo.duplo::before,.vitrine-modelo.duplo::after{display:none}
 .vitrine-modelo.duplo .girar [hidden]{display:none!important}
+
+/* Provador de Maré */
+:is(#abertura,#porto) .op-modelo .base-mare{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+:is(#abertura,#porto) .op-modelo .base-mare button{padding:9px 4px;min-width:0;border:1px solid #c4aa7066;border-radius:5px;background:linear-gradient(120deg,#234154,#10233b);color:#ffedc2;font:700 16px Barlow,sans-serif;letter-spacing:.05em;cursor:pointer}
+:is(#abertura,#porto) .op-modelo .base-mare button:hover,:is(#abertura,#porto) .op-modelo .base-mare button:focus-visible{background:#24546a;border-color:#f6ca7a;color:white}
+:is(#abertura,#porto) .vitrine-modelo,#confirmar-modelo{background:radial-gradient(ellipse at 50% 88%,#d4a25433,transparent 36%),linear-gradient(180deg,#0a172bde,#205067bd 68%,#0c1e36e6),url(assets/img/porto/enseada.webp) center/cover}

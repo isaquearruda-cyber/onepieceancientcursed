@@ -28,7 +28,7 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
    const tipo=dest.chave;
    const taverna=tipo==='taverna',oficina=tipo==='forja',lar=tipo==='lar';
    a??=ator();a.p.set(0,0,3.7);a.vel.setScalar(0);a.y=a.vy=0;a.o.rotation.y=Math.PI;
-   a.o.scale.setScalar(Math.min(.474,.6/a.tam));
+   a.o.scale.setScalar((a.b?.escalaRacial||1)*Math.min(.474,.68/a.tam));
    cena=new T.Scene();cam=new T.PerspectiveCamera(51,1,.05,64);
    cena.background=new T.Color(gruta?0x0a1120:0x181828);
    cena.add(a.o,a.sombra);
@@ -51,7 +51,8 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
    const sol=new T.DirectionalLight(0xffe7bd,1.64);sol.position.set(-3,8,4);cena.add(sol);
    for(let i=0;i<24;i++){
      const c=gruta?[0x383849,0x393b51]:[0xa06a48,0x945f40,0x895938];
-     bloco(c[i%c.length],0,-.16,i*.5-5.75,15,.31,.48);
+     const piso=bloco(c[i%c.length],0,-.16,i*.5-5.75,15,.31,.48);
+     if(!gruta)window.Mare?.superficie(piso,'sala');
    }
    for(const k of [-1,1]){
      bloco(madeira,k*7.5,1.2,0,.24,2.6,12);
@@ -184,6 +185,8 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
      meta=item('cristal',0xffdf6a,1.35,2.14,-3.26,.23,.46,.23,true);
      ponto(0,-2.42,dest.servico,()=>servico(dest),2.12)
    }
+   if(!gruta)window.Mare?.contatos(cena,[-1,1].flatMap(k=>[3.84,.54,-2.76].map(z=>[k*6.22,z,1.75,1.77])).concat([[0,-3.46,3.26,1.32]]));
+   window.Mare?.cenario(cena);
    card.querySelector('small').textContent=gruta?'Câmara selada':'Interior';
    card.querySelector('strong').textContent=dest.nome;
    detalhe.textContent=gruta?'Pise no cristal dourado. Pule os feixes.':'Caminhe até o balcão dourado · E para usar';

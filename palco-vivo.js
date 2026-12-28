@@ -49,6 +49,7 @@
    const negro=0x213450,roble=0x753c31,oro=0xffc558,hueso=0xffedc0;
    const agua=objeto(new T.PlaneGeometry(145,145,64,64),0x138ea6,0,-1.4,0);
    agua.rotation.x=-Math.PI/2;
+   const mare={value:0};window.Mare?.superficie(agua,'mar',mare);
    const ondas=agua.geometry.attributes.position;
    const espuma=Array.from({length:nivel?58:18},(_,j)=>cubo(j%3?0x75ded2:0xfff7d5,Math.random()*54-27,-1.1,Math.random()*34-27,.4+Math.random()*2,.044,.08));
    for(const a of [-1,1]){
@@ -58,7 +59,8 @@
    for(let j=0;j<22;j++){
      const z=(j-10.5)*.46;
      const larg=18-Math.pow(Math.abs(z)*.252,4);
-     cubo([0xbb6d43,0xc47a4f,0xb86a43,0xd58852][j%4],0,-.16,z,larg,.32,.453);
+     const prancha=cubo([0xbb6d43,0xc47a4f,0xb86a43,0xd58852][j%4],0,-.16,z,larg,.32,.453);
+     window.Mare?.superficie(prancha,'deck');
      for(let k=-1;k<=1;k++)cubo(0x824835,k*5+(j%3-1)*1.38,.001,z,.035,.008,.453)
    }
    for(const k of [-1,1]){
@@ -79,6 +81,12 @@
      for(let i=0;i<10;i++){
        const dx=i*.6-2.7;
        cubo(i===2||i===7?s.cor:hueso,3.6*k+dx,4,-4.5+Math.cos(dx*.48)*.45,.608,2.4,.075).rotation.y=Math.sin(dx*.48)*.2
+     }
+     for(let lado of [-1,1]){
+       const x=3.6*k+lado*2.88;
+       tubo(oro,x,4.11,-4.41,.043,2.66);
+       tubo(negro,x,2.73,-4.41,.089,.23);
+       for(let i=0;i<5;i++)tubo(hueso,x,2.22+i*.098,-4.41,.053,.084);
      }
      const corda=tubo(hueso,5.6*k,2.77,-4.55,.035,6.25);corda.rotation.z=k*.7
    }
@@ -107,9 +115,14 @@
      }
      for(let i=0;i<Math.min(4,s.vitorias||0);i++)tubo(oro,-7+i*.5,2.06,-4.12,.047,.61,.21);
      cubo(0x116578,0,.77,-4.07,3.85,1.54,.6);
+     for(const k of [-1,1]){
+       cubo(oro,k*1.84,.86,-3.67,.053,1.39,.049);
+       for(let j=0;j<4;j++)cubo(j%2?0x19a18e:0x53cdad,k*(1.09+.17*j),.426,-3.711,.09,.61+.2*Math.cos(j),.046).rotation.z=.29*Math.sin(j*2)
+     }
+     for(let i=0;i<8;i++)bola(0x71e5ff,Math.sin(i*1.7)*1.51,.52+i*.115,-3.69,.018+i%3*.016);
      for(const y of [.14,1.54])cubo(mastil,0,y,-4.13,4,.175,1.24);
      for(let j=0;j<6;j++){
-       const peixe=new T.Group();cena.add(peixe);peixe.position.set(0,.44+j*.16,-3.56);
+       const peixe=new T.Group();cena.add(peixe);peixe.position.set(1.39*Math.cos(2.4*j),.44+j*.16,-3.56);
        const cor=[oro,0xff7347,acu][j%3];
        bola(cor,0,0,0,.124,peixe).scale.x=1.65;
        tubo(cor,-.24,0,0,.134,.15,.022,peixe).rotation.z=-1.57;
@@ -133,7 +146,7 @@
       const b=Estaleiro.criar(Estaleiro.limpar(modelo||{}),principal?Era.inventario():[],Linhagens.ler(raca));
       const p=b.raiz;p.scale.multiplyScalar(.52);p.position.set(x,0,z);cena.add(p);
       const sombra=tubo(0x68342a,x,.022,z,.48*b.altura,.02);sombra.scale.z=.74;
-      const l=etiqueta(p,nome,b.altura*2.31,principal);
+      const l=etiqueta(p,nome,b.altura*2.43,principal);
       return {p,b,l,sombra,x,z,vida:100,anim:0,pisada:0,ataque:0,defesa:0,esquiva:0,efeito:0}
    }
    const eu=pessoa(Era.nome,Estaleiro.aparencia(),Linhagens.atual().nome,treino?-2.1:0,.1,true);
@@ -164,7 +177,7 @@
             if(antigo){
                cena.remove(antigo.p,antigo.sombra);antigo.l.remove();
                const indice=rotulos.findIndex(o=>o.p===antigo.p);if(indice!==-1)rotulos.splice(indice,1);
-               const pecas=new Set();antigo.p.traverse(o=>{if(o.isMesh){pecas.add(o.geometry);pecas.add(o.material)}});pecas.forEach(o=>o.dispose())
+               antigo.b.malha?.skeleton.dispose();const pecas=new Set();antigo.p.traverse(o=>{if(o.isMesh){pecas.add(o.geometry);pecas.add(o.material)}});pecas.forEach(o=>o.dispose())
             }
             const novo=pessoa(a.nome,a.modelo,a.raca,x,z);novo.visual=visual;membros.set(a.id,novo)
          }
@@ -319,6 +332,7 @@
        for(const olho of b.olhos)olho.scale.y=.09+.91*Math.min(1,Math.abs(t%4-2)*13);
        b.asas.forEach((asa,i)=>asa.rotation.y=Math.sin(t*3)*.23*(i===0?-1:1))
      }
+     b.mover?.(Era.mov?t:0);
      p.position.y+=(Number(a.esquiva>t)*.22-p.position.y)*taxa;
      a.sombra.position.set(p.position.x,.022,p.position.z)
    }
@@ -330,6 +344,7 @@
      const dt=Math.min(.065,(ms-anterior)/1000),t=ms/1000;
      anterior=ms;
      if(Era.mov){
+       mare.value=t;
        if(nivel)for(let i=0;i<ondas.count;i++)ondas.setZ(i,.29*Math.sin(t+ondas.getX(i))+.23*Math.sin(ondas.getY(i)*1.32+t*1.83));
        ondas.needsUpdate=true;
        espuma.forEach((o,i)=>{o.position.x-=dt*(.7+i%4*.4);if(o.position.x<-27)o.position.x=27;o.position.y=-1.02+.17*Math.sin(t*2+i)});
@@ -386,12 +401,15 @@
        if(!l.hidden){l.style.left=((1+puntoEtiqueta.x)*50)+'%';l.style.top=((1-puntoEtiqueta.y)*50)+'%'}
      }
    }
+   window.Mare?.contatos(cena,treino?cajas.map(o=>[o.position.x,o.position.z,1.21,.98]):
+     [[-6.17,-4,2,1.26],[0,-4,2.82,1.39],[6.32,-4,2.3,1.56],...[-6,0,6].map(x=>[x,4.16,2.16,1.12])]);
+   window.Mare?.cenario(cena);
    const puntoEtiqueta=new T.Vector3();
    dizer('Toque no piso ou use WASD e as setas para andar.');
    frame=requestAnimationFrame(renderizar);
    d.addEventListener('close',()=>{
      cancelAnimationFrame(frame);clearInterval(rolar);controle.abort();
-     const descartar=new Set();cena.traverse(o=>{if(o.isMesh){descartar.add(o.geometry);descartar.add(o.material)}});
+     const descartar=new Set();cena.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.isMesh){descartar.add(o.geometry);descartar.add(o.material)}});
      descartar.forEach(a=>a.dispose());render.dispose();render.forceContextLoss()
    },{once:true})
  }

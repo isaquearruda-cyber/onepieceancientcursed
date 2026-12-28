@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provador de personagens · Maré</title>
+<link rel="stylesheet" href="../../inicio.css?v=mare1">
+<style>
+*{box-sizing:border-box}body{min-height:100dvh;margin:0;background:radial-gradient(ellipse at 22% 24%,#204464,#0b1d32 53%,#071124);color:#fff3d2;font:700 18px Barlow,sans-serif}
+main{max-width:1070px;margin:auto;padding:24px min(4vw,42px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:19px;border-bottom:1px solid #ffda8438;padding-bottom:15px}
+h1{font:italic 800 clamp(32px,4vw,49px)/1 Barlow,sans-serif;margin:5px 0 0}header small{letter-spacing:.17em;color:#ffd07b;font-size:14px}
+header p{font:15px/1.55 system-ui,sans-serif;color:#bbd3e7;margin:0;text-align:right}
+button,select{cursor:pointer}select{font:700 16px Barlow,sans-serif;color:#f2f7ff;background:#0b2036;border:1px solid #928464;padding:8px;border-radius:6px;width:100%;min-width:0}
+button:focus-visible,select:focus-visible{outline:3px solid #54dcc8;outline-offset:2px}
+#porto #criador{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr);gap:12px 22px}
+#porto #criador .definir-raca label{font-size:19px;color:#ffd689}
+#porto #criador .vitrine-modelo{height:clamp(440px,68dvh,700px);border:1px solid #e8c78563}
+#porto .op-modelo{gap:12px}#porto .guias-corpo button{flex:1}
+#porto .op-modelo select{padding:9px;font-size:16px}#porto .tintas button{width:26px}
+#porto .girar{bottom:8px}#porto .fig3d button{min-width:41px;min-height:41px}
+@media(max-width:720px){
+ main{padding:16px 12px 36px}header p{font-size:12px;max-width:44%}
+ #porto #criador{grid-template-columns:minmax(0,1fr);gap:8px}
+ #porto #criador .vitrine-modelo{position:sticky;top:0;z-index:5;height:clamp(276px,43dvh,400px)}
+ #porto .op-modelo{gap:7px}#porto .tintas button{width:23px}
+}
+</style>
+</head>
+<body id="porto">
+<main>
+<header><div><small>MARÉ ・ 27 LINHAGENS</small><h1>Provador 3D</h1></div>
+<p>Arraste para girar o personagem.<br>As mudanças ficam só nesta prévia.</p></header>
+<div><label for="raca">Raça</label><select id="raca"></select></div>
+<section id="criador" aria-label="Personalização do personagem"></section>
+</main>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../linhagens.js?v=mare1"></script>
+<script src="../../assets/characters/mare/elenco.js?v=mare1"></script>
+<script src="../../mare.js?v=mare1"></script>
+<script src="../../modelo.js?v=mare1"></script>
+<script>
+const seletor=document.getElementById('raca');
+for(const info of Linhagens.lista)seletor.add(new Option(info.nome,info.nome));
+Estaleiro.editor(document.getElementById('criador'));
+document.querySelector('label[for=raca]').textContent='Escolha a linhagem';
+</script>
+</body>
+</html>
