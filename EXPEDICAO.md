@@ -1,5 +1,13 @@
 # Expedições em Ancient Cursed
 
+## Testar movimento e equipamento
+
+Abra o [provador portátil](previas/mare/Provador.html) no navegador. Ele funciona offline. Experimente Punhos livres e acione Atacar quatro vezes em sequência. Depois compare com Tridente, Pistola dupla ou Martelo de guerra. Arraste o personagem para ver o alcance de lado. As escolhas no provador ficam separadas da ficha.
+
+No jogo, equipe uma peça no [inventário](inventario.html) e use Inspecionar em 3D. As peças do armazém usam as mesmas malhas no provador e nas mãos, ombros, torso ou cinto do personagem. Para falar com os moradores, aproxime-se, pressione **E** e escolha um destino.
+
+A migração `20261229010000_visual_equipado.sql` habilita a exibição das peças catalogadas para os outros jogadores no convés e na costa. O servidor recebe somente os índices dos visuais equipados, sem usar esses campos para calcular bônus.
+
 ## Uma volta por Foosha
 
 1. Com uma ficha ativa, abra [Explorar ilha](ilha.html?explorar). Use **WASD** ou as setas para andar, arraste para girar a câmera e use **Shift** para correr. No celular, arraste o controle de movimento e toque na ação que aparece perto de cada lugar.
@@ -34,6 +42,6 @@ Em um ambiente com Node.js, execute `npm ci` para instalar as dependências de d
 - `npm run test:rede` cria um banco temporário em memória, aplica as migrações e simula 21 contas. A transmissão em tempo real é simulada.
 - `npm run test:jogo` usa Playwright em uma origem local interceptada, sem tocar nas fichas reais. A variável `CHROME_BIN` indica o executável do Chrome. Para salvar as capturas, defina `PREVIAS` com uma pasta existente.
 
-- `npm run test:mare` verifica se a personalização sobrevive à recarga do lobby e se o convés abre com a ficha salva. O [provador 3D](Estudio-Mare/Anime/Provador.html) funciona sem cadastro.
+- `npm run test:mare` verifica se a personalização sobrevive à recarga do lobby e se o convés abre com a ficha salva. Também confere a inspeção no armazém, o inventário e a aparência que outros jogadores recebem. O [provador 3D](Estudio-Mare/Anime/Provador.html) funciona sem cadastro.
 
-Para atualizar um servidor que já recebeu as migrações de 27 de dezembro, aplique [tripulações](supabase/migrations/20261228000000_tripulacoes.sql), [incursão de 20](supabase/migrations/20261228010000_incursao_vinte.sql) e [barba no multiplayer](supabase/migrations/20261228020000_barba_mare.sql), nessa ordem. As migrações anteriores são necessárias em um banco novo. Publique os arquivos do jogo junto com o service worker da versão 60. As validações locais não medem latência ou capacidade simultânea de um servidor público.
+Para atualizar um servidor que já recebeu as migrações de 27 de dezembro, aplique [tripulações](supabase/migrations/20261228000000_tripulacoes.sql), [incursão de 20](supabase/migrations/20261228010000_incursao_vinte.sql), [barba no multiplayer](supabase/migrations/20261228020000_barba_mare.sql) e [equipamentos visíveis](supabase/migrations/20261229010000_visual_equipado.sql), nessa ordem. As migrações anteriores são necessárias em um banco novo. Publique os arquivos do jogo junto com o service worker da versão 61. As validações locais não medem latência ou capacidade simultânea de um servidor público.

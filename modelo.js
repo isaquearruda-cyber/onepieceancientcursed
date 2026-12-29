@@ -435,16 +435,20 @@ function palco(el,config,op={}){
    }
  }
  function agir(tipo){
-   if(!op.combate)return;
+   if(!op.combate&&!op.teste)return;
    passo=2;
    if(tipo==='quebra'){quebrar();return}
    if(tipo==='reiniciar')abrigos.forEach(a=>a.visible=true);
-   inicio=performance.now();gesto=tipo;duracao=tipo==='vitoria'?1600:tipo==='impacto'?310:480;
+   inicio=performance.now();gesto=tipo;
+   if(['ataque','especial','pesado'].includes(tipo)){
+     const golpe=Movimento.iniciar(boneco,inicio/1000,tipo==='especial'?'poder':tipo==='pesado'?'pesado':'leve');
+     duracao=golpe?golpe.duracao*1000:480
+   }else duracao=tipo==='vitoria'?1600:tipo==='impacto'?310:480;
  }
  function animarLuta(ms,parado){
    const f=parado||!duracao?1:Math.min(1,Math.max(0,(ms-inicio)/duracao));
    const pulso=Math.sin(f*Math.PI),ataque=gesto==='ataque'||gesto==='especial',salto=gesto==='especial'||gesto==='vitoria';
-   const arma=ataque?pulso:0,def=gesto==='defesa'?pulso:0,recuo=gesto==='impacto'?pulso:0;
+   const arma=ataque&&!boneco.mare?pulso:0,def=gesto==='defesa'?pulso:0,recuo=gesto==='impacto'?pulso:0;
    const levantar=salto?pulso:0;
    const {bracos,pernas,tronco,cabeca,raiz}=boneco;
    raiz.position.x=arma*.62-recuo*.29;raiz.position.y=levantar*.52-def*.09;
@@ -542,8 +546,8 @@ function palco(el,config,op={}){
  ajustar();
  function animar(ms){
    frame=requestAnimationFrame(animar);
-   if(!visivel||document.hidden||ms-ultimo<[49,32,16,8][nivel()])return;
-   const parado=localStorage.porto_movimento==='nao'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+   if(!visivel||document.hidden||ms-ultimo<(op.combate||op.teste&&ms-inicio<duracao+100?15:[49,32,16,8][nivel()]))return;
+   const parado=!(op.teste&&duracao&&ms-inicio<=duracao+130)&&(localStorage.porto_movimento==='nao'||matchMedia('(prefers-reduced-motion: reduce)').matches);
    if(parado&&passo<=0&&Math.abs(alvo-ancora.rotation.y)<.002)return;
    const delta=Math.min(.12,(ms-ultimo)/1000);ultimo=ms;passo--;
    const t=parado?0:ms*.002;
@@ -573,7 +577,13 @@ function palco(el,config,op={}){
         anterior.cotovelos[i].rotation.x=boneco.cotovelos[i].rotation.x
       }
    }
-   if(op.combate)animarLuta(ms,parado);
+   if(op.combate||op.teste&&duracao){
+     animarLuta(ms,parado);
+     if(boneco.mare&&(!parado||op.teste)){
+       boneco.joelhos.forEach(j=>j.rotation.x=0);
+       Movimento.passos(boneco,0,0,0,0,0,0);Movimento.pose(boneco,ms*.001)
+     }
+   }
    boneco.mover?.(t*.5);if(comparando)anterior.mover?.(t*.5);
    render.render(cena,camera)
  }
@@ -581,10 +591,11 @@ function palco(el,config,op={}){
  animar(50);
  return {mudar,agir,destruir(){cancelAnimationFrame(frame);boneco?.liberar?.();anterior?.liberar?.();ro.disconnect();document.removeEventListener('forma',forma);removeEventListener('qualidade',qualidade);io.disconnect();render.dispose();render.forceContextLoss();el.replaceChildren()}};
 }
-function editor(el,salvar){
+function editor(el,salvar,teste=null){
  const inicio={...dados};
  el.innerHTML='<div class="vitrine-modelo"></div><div class="op-modelo"><button type="button" class="surpresa">✦ Sortear visual</button></div>';
- const caixa=el.lastElementChild,modelo=palco(el.firstElementChild,dados,{editor:true,itens:window.Era?.inventario()||[]});
+ const caixa=el.lastElementChild,modelo=palco(el.firstElementChild,dados,{editor:true,teste:!!teste,itens:teste?teste.itens():window.Era?.inventario()||[]});
+ if(teste&&modelo)teste.conectar(()=>atualizar(),modelo.agir);
  if(!modelo)el.firstElementChild.innerHTML='<p>Prévia 3D indisponível neste dispositivo. As escolhas ainda serão salvas.</p>';
  const selo=document.createElement("small");selo.className="selo-raca";el.prepend(selo);
  const escolha=document.getElementById('raca');
@@ -600,7 +611,7 @@ function editor(el,salvar){
    const travas=Linhagens.travas(info);
    const final=Linhagens.fixar(dados,info);
    el.dataset.porte=tipos.porte[final.porte];
-   modelo?.mudar(final);
+   modelo?.mudar(final,teste?.itens());
    const sub=caixa.querySelector('[name=especie]');
    const animais=info.id==='mink'?['Felino','Coelho','Tigre']:['Recife','Tubarão','Coral'];
    sub.parentElement.hidden=!['peixe','wotan','sereia','mink'].includes(info.id);

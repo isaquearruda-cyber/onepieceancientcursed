@@ -12,3 +12,6 @@
 #mercadorias button[data-ver]{min-height:37px;padding:2px 3px;font-size:13px;color:#ffe196;grid-column:1;margin:0}
 #mercadorias button[data-ver]+button{grid-column:2;margin:0;padding:4px 6px}
 #detalhe-item .ver-item{background:linear-gradient(110deg,#254b71,#143555);color:#fff;border:1px solid var(--detalhe-cor);min-height:38px}
+#relicario .referencia-item{display:flex;align-items:center;gap:12px;margin:10px 0}
+#relicario .referencia-item h2{margin:0}
+#relicario .referencia-item .saque{display:block;width:65px;height:65px;background-size:500% 500%;flex:none}

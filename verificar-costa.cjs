@@ -44,14 +44,21 @@ for(const id of ilhas){
    assert.deepEqual(obst,criar(2).obst,'Obstáculos divergentes em '+id);
    assert.ok(portas.length>=4 && marcos.length===3,id);
    for(const a of [...portas,...marcos])assert.ok(altura(a.x,a.z)>.19&&!obst.some(b=>b.w?Math.abs(b.x-a.x)<b.w+.51&&Math.abs(b.z-a.z)<b.d+.51:Math.hypot(b.x-a.x,b.z-a.z)<b.r+.51),'Entrada bloqueada em '+id+' '+JSON.stringify(a));
-   caminhos(altura,obst,[...portas,...marcos,...tesouros.map(([x,z])=>({x,z}))],id);
+   const perfil=Regioes.cotidiano(Portos[id].id);
+   const pontos=[...portas,...marcos,...tesouros.map(([x,z])=>({x,z})),...fixos.map(([x,z])=>({x,z}))];
+   const livre=(x,z,r)=>altura(x,z)>.19&&!obst.some(b=>b.w?Math.abs(b.x-x)<b.w+r&&Math.abs(b.z-z)<b.d+r:Math.hypot(x-b.x,z-b.z)<r+b.r);
+   const ocupada=(x,z)=>pontos.some(p=>Math.hypot(p.x-x,p.z-z)<2.34)||feras.some(([a,b])=>Math.hypot(x-a,z-b)<5);
+   const vizinhos=Regioes.moradores(Portos[id].id,portas,marcos,livre,ocupada);
+   assert.equal(vizinhos.length,perfil.campo?3:9,id);
+   assert(vizinhos.every(v=>v.oficio&&v.raca&&v.dica&&v.destino),id);
+   caminhos(altura,obst,[...portas,...marcos,...vizinhos,...tesouros.map(([x,z])=>({x,z}))],id);
    const vila=selva?[[-5,7],[5,7],[-16,-24]]:[[-8.54,9.45],[9,7.39],[-15.9,-18]];
    for(const [x,z] of [...fixos,...vila,...tesouros,...feras]){
       const colisao=obst.some(a=>a.w?Math.abs(x-a.x)<a.w+.53&&Math.abs(z-a.z)<a.d+.53:Math.hypot(a.x-x,a.z-z)<a.r+.53);
       assert.ok(!colisao&&altura(x,z)>.19,`Ponto bloqueado em ${id} (${x}, ${z})`)
    }
 }
-console.log(ilhas.length+' ilhas com rotas e pontos de interação verificados em duas qualidades gráficas.');
+console.log(ilhas.length+' destinos com rotas, moradores e pontos de interação verificados em duas qualidades gráficas.');
 
 // Os controles de físico deformam regiões e articulações independentes.
 // Não permitir a regressão para seis escalas diferentes de uma única malha.

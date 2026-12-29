@@ -17,7 +17,7 @@ window.Era = (() => {
         d.feitos.length = Math.min(d.feitos.length, 60);
         gravar(d);
     }
-    const inventario = () => ler("inventario_"+nome,[]);
+    const inventario = () => {const itens=ler("inventario_"+nome,[]);return window.Equipagem?Equipagem.normalizar(itens):itens};
     const raridades = ["Comum","Incomum","Raro","Épico","Lendário"];
     const atributos = {arma:["Ataque",4],roupa:["Defesa",6],acessorio:["Vitalidade",5],reliquia:["Energia",5],naval:["Velocidade",7]};
     function poder(item,slot) {

@@ -143,7 +143,7 @@
    }
    if(treino){for(const x of [-4.6,4.6])for(const z of [-2,2])caixote(x,z);caixote(0,-1.4);caixote(0,1.4)}
    function pessoa(nome,modelo,raca,x,z,principal=false){
-      const b=Estaleiro.criar(Estaleiro.limpar(modelo||{}),principal?Era.inventario():[],Linhagens.ler(raca));
+      const b=Estaleiro.criar(Estaleiro.limpar(modelo||{}),principal?Era.inventario():Equipagem.observar(modelo),Linhagens.ler(raca));
       const p=b.raiz;p.scale.multiplyScalar(.52);p.position.set(x,0,z);cena.add(p);
       const sombra=tubo(0x68342a,x,.022,z,.48*b.altura,.02);sombra.scale.z=.74;
       const l=etiqueta(p,nome,b.altura*2.43,principal);
@@ -167,7 +167,7 @@
      if(treino||sincronizando||document.hidden||!Frota.inscrito()||visita&&!B.ler()?.rede)return;
      sincronizando=true;
      try{
-       const lista=await Onda.extra('grupo',{raca:Linhagens.atual().nome,modelo:Estaleiro.aparencia()});
+       const lista=await Onda.extra('grupo',{raca:Linhagens.atual().nome,modelo:Equipagem.compartilhar(Estaleiro.aparencia(),Era.inventario())});
        if(!d.open)return;
        for(const [id,m] of membros)if(!lista.some(a=>a.id===id)){m.l.hidden=true;m.sombra.visible=m.p.visible=false}
        lista.forEach((a,i)=>{
@@ -226,16 +226,20 @@
      if(haki&&energia<3)return dizer('Acerte três golpes para carregar o Haki.',1.2);
      combo=t-eu.ataque<1.05&&combo<3?combo+1:1;
      eu.ataque=t;eu.anim=t+.32;
+     const acao=Movimento.iniciar(eu.b,t,haki?'poder':'leve');
+     eu.contato=contato=>{
      if(haki)energia=0;
-     const raio=haki?4.65:1.87;
+     const raio=haki?4.65:eu.b.kit?.perfil.longo?8:eu.b.kit?.perfil.haste?3.24:1.87;
      const caixas=cajas.filter(c=>c.visible&&dist(p,c.position)<raio);
      caixas.forEach(c=>c.visible=false);
      onda(p,raio,haki?oro:hueso);Era.som(haki?'raio':'metal');
      if(dist(p,q)>raio){combo=0;dizer(caixas.length?'Cobertura quebrada!':'Chegue mais perto.',.8);return}
      energia=Math.min(3,energia+(haki?0:1));
-     rival.vida-=haki?31:6+combo*2;rival.efeito=t+.24;
+     rival.vida-=haki?31:6+combo*2;rival.efeito=contato+.24;
      dizer(haki?'Haki · onda de impacto':'Sequência ×'+combo,.86);
      mover(rival,q.x+(q.x-p.x)*.29,q.z+(q.z-p.z)*.29)
+     };
+     eu.instante=acao?.contato??t;
    }
    function usar(){
      if(treino)return;
@@ -276,7 +280,7 @@
        else dizer('Evitou o ataque!',.8);
        Era.som('metal')
      }else if(!perigo&&t>=limiteIA){
-       if(delta<1.64){perigo=t+.84;rival.l.textContent='⚠ Golpe à vista';dizer('Apare ou esquive!',.81)}
+       if(delta<1.64){perigo=t+.84;Movimento.iniciar(rival.b,perigo-.14);rival.l.textContent='⚠ Golpe à vista';dizer('Apare ou esquive!',.81)}
        else{
          const v=2.42*dt/delta,x=q.x,z=q.z;
          mover(rival,q.x+dx*v,q.z+dz*v);
@@ -314,7 +318,7 @@
      const taxa=1-Math.exp(-14*dt);
      a.ritmo=(a.ritmo||0)+(Number(andar)-(a.ritmo||0))*taxa;
      a.fase=(a.fase||0)+dt*9.6*a.ritmo/Math.pow(b.altura,.28);
-     const v=a.ritmo,f=a.fase,golpe=Math.sin(Math.PI*limite((a.anim-t)/.34,0,1)),def=Number(a.defesa>t);
+     const v=a.ritmo,f=a.fase,golpe=b.mare?0:Math.sin(Math.PI*limite((a.anim-t)/.34,0,1)),def=b.mare?0:Number(a.defesa>t);
      for(let j=0;j<2;j++){
         const k=j?1:-1,passo=Math.sin(f)*k*v,dobra=.064+Math.max(0,-Math.cos(f)*k)*v*.84;
         b.joelhos[j].rotation.x=dobra;
@@ -332,6 +336,11 @@
        for(const olho of b.olhos)olho.scale.y=.09+.91*Math.min(1,Math.abs(t%4-2)*13);
        b.asas.forEach((asa,i)=>asa.rotation.y=Math.sin(t*3)*.23*(i===0?-1:1))
      }
+     if(b.mare){
+       for(const [j,br] of b.bracos.entries())br.rotation.z=(j?1:-1)*.106;
+       Movimento.passos(b,f,v,1,Math.sin(p.rotation.y),Math.cos(p.rotation.y),p.rotation.y);
+       Movimento.pose(b,t,Number(a.defesa>t))
+     }
      b.mover?.(Era.mov?t:0);
      p.position.y+=(Number(a.esquiva>t)*.22-p.position.y)*taxa;
      a.sombra.position.set(p.position.x,.022,p.position.z)
@@ -340,7 +349,7 @@
    const mira=new T.Vector3(),destinoCam=new T.Vector3();
    function renderizar(ms){
      frame=requestAnimationFrame(renderizar);
-     if(document.hidden||ms-anterior<[55,39,32,16][nivel])return;
+     if(document.hidden||ms-anterior<[16,15,11,7][nivel])return;
      const dt=Math.min(.065,(ms-anterior)/1000),t=ms/1000;
      anterior=ms;
      if(Era.mov){
@@ -361,7 +370,7 @@
           document.dispatchEvent(new CustomEvent('passo3d',{detail:[50+p.x*5.8,p.z<0?39:72]}));ultimoEnvio=t+.15
         }
      }else{arranque=0;eu.pisada=0;alvo=null}
-     if(!fim&&treino){ia(t,dt);animar(rival,t,dt)}
+     if(!fim&&treino){if(eu.contato&&t>=eu.instante){eu.contato(t);eu.contato=null}ia(t,dt);animar(rival,t,dt)}
      if(!treino){
         sala=(p.z>0?3:0)+(p.x<-2.62?0:p.x>2.62?2:1);
         const [sx,sz]=xy(sala),junto=Math.hypot(sx-p.x,sz-p.z)<1.86;

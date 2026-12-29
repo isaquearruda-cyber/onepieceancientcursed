@@ -18,6 +18,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      const url=new URL(r.request().url()),f=path.resolve('.'+decodeURIComponent(url.pathname));
      if(url.host!=='rpg.test'||!f.startsWith(process.cwd()+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();
      // Observar as coordenadas na versão de teste para esperar cada movimento.
+     if(url.pathname==='/regioes.js')return r.fulfill({
+        contentType:'application/javascript',
+        body:fs.readFileSync(f,'utf8')+'\nconst montarMoradores=Regioes.moradores; Regioes.moradores=(...a)=>window.moradoresTeste=montarMoradores(...a);'
+     });
      if(url.pathname==='/mergulho.js')return r.fulfill({
         contentType:'application/javascript',
         body:fs.readFileSync(f,'utf8').replace('function desenhar(){','function desenhar(){window.nadador={x:p.x,y:p.y};')
@@ -65,6 +69,30 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       });
       await p.waitForSelector('#palco-vivo canvas');await p.waitForTimeout(1000);await ver('mare-conves');
       console.log('Visual salvo e preservado no lobby e no convés.');
+      await abrir('loja.html');
+      assert.equal(await p.locator('#mercadorias [data-ver]').count(),84);
+      await p.click('[aria-label="Inspecionar Tridente em 3D"]');
+      await p.waitForSelector('#relicario[open] canvas');await ver('tridente');
+      await p.evaluate(()=>{
+        localStorage.inventario_Teste=JSON.stringify([
+           {nome:'Armadura de placas',tipo:'vestimentas',equipado:'arma',id:'a',quantidade:1},
+           {nome:'Tridente',tipo:'armamentos',id:'b',quantidade:1},
+           {nome:'Diadema solar',tipo:'equipamentos',id:'c',quantidade:1},
+           {nome:'Bússola polar',tipo:'navegacao',id:'d',quantidade:1}
+        ])
+      });
+      await abrir('inventario.html');await p.waitForSelector('#provador canvas');
+      for(const id of ['b','c','d']){
+         await p.click('.slot-jogo[data-id="'+id+'"]');
+         await p.click('[data-detalhe-equipar="'+id+'"]')
+      }
+      await p.reload();await p.waitForSelector('#provador canvas');await ver('equipado');
+      const itens=await p.evaluate(()=>{
+        const modelo=Equipagem.compartilhar(Estaleiro.aparencia(),Era.inventario());
+        return Equipagem.observar(modelo).map(i=>[i.nome,i.equipado]).sort()
+      });
+      assert.deepEqual(itens,[['Armadura de placas','roupa'],['Tridente','arma'],['Diadema solar','acessorio'],['Bússola polar','naval']].sort());
+      console.log('Armazém, inspeção 3D, troca de equipamento, recarga e visual compartilhado passaram.');
    }else if(process.argv[2]==='naval'){
       await abrir('mundo.html');await p.waitForSelector('#cartinha');
       await p.waitForFunction(()=>typeof locaisGrupo!=='undefined'&&locaisGrupo?.getChildren().length===156);
@@ -132,6 +160,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await ver('porta');await p.keyboard.press('m');await p.click('[data-op=rumo]');
    assert.match(await p.locator('#destino').textContent(),/Campo dos moinhos/);
    console.log('Entrada, balcão, decisão, saída e orientação no mapa passaram.');
+   await p.evaluate(()=>{
+      const m=moradoresTeste.find(a=>a.i===0);
+      sessionStorage.inicio=JSON.stringify({ref:'east-foosha',x:m.x,z:m.z+1,eixo:0})
+   });
+   await abrir('ilha.html');await pronto();
+   await p.waitForFunction(()=>document.querySelector('#usar').textContent==='Moleiro');
+   await p.keyboard.press('e');await p.click('[data-op="marcar/rota0"]');
+   assert.match(await p.locator('#destino').textContent(),/Campo dos moinhos/);
+   console.log('Conversa com morador e indicação do caminho passaram.');
    // Salva na terceira parada depois de descobrir as duas primeiras.
    await p.evaluate(()=>{
       const ref='east-foosha',t=CostaArte.criar(new THREE.Scene(),new THREE.PerspectiveCamera(),{shadowMap:{}},ref,0);

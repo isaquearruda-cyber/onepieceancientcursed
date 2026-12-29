@@ -23,11 +23,11 @@ window.Materiais=(()=>{
     t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;
     return t
  }
- function preparar(q){
+ function preparar(q,piso='terra'){
     const ruido={value:mapa()},reloj={value:0},iluminacao={value:1};
     const tintas=new Map();
     function pintar(mat,tipo){
-       mat.customProgramCacheKey=()=>tipo;
+       mat.customProgramCacheKey=()=>tipo==='terra'?tipo+piso:tipo;
        mat.onBeforeCompile=shader=>{
           Object.assign(shader.uniforms,{trama:ruido,vento:reloj,solAlto:iluminacao});
           const move=tipo==='folha'||tipo==='moita'||tipo==='copa';
@@ -43,6 +43,10 @@ window.Materiais=(()=>{
               transformed.x+=onda*${tipo==='copa'?'.023*(.85+position.y)':'.36*max(0.,position.y+.5)'};
               transformed.z+=.01*onda;`:''}
           `);
+          if(tipo==='terra'){
+             shader.vertexShader='attribute float trilho; varying float rua;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrua=trilho;');
+             shader.fragmentShader='varying float rua;\n'+shader.fragmentShader
+          }
           const textura=tipo==='terra'?`
              vec4 grama=texture2D(trama,praia.xz*.095);
              vec4 grao=texture2D(trama,praia.xz*.51);
@@ -53,6 +57,23 @@ window.Materiais=(()=>{
              diffuseColor.rgb*=mix(vec3(.64,.74,.88),vec3(1.),contato);
              diffuseColor.rgb+=mix(vec3(.026,.038,.004),vec3(.086,.056,.021),solo)*smoothstep(.58,.83,grao.g);
              diffuseColor.rgb*=mix(vec3(.57,.69,.79),vec3(1.),smoothstep(.08,1.4,praia.y));
+             ${piso==='tabuas'?`
+             vec2 tabua=praia.xz*vec2(.25,1.86);
+             tabua.x+=fract(floor(tabua.y)*.431);
+             vec2 sulco=abs(fract(tabua)-.5);
+             float madeira=1.-smoothstep(.464,.488,max(sulco.x,sulco.y));
+             diffuseColor.rgb*=.69+.36*madeira+.13*grao.g;
+             `:piso==='pedra'?`
+             vec2 ladrilho=praia.xz*vec2(1.46,2.39)+grama.rg*.095;
+             ladrilho.x+=.5*mod(floor(ladrilho.y),2.);
+             vec2 quina=abs(fract(ladrilho)-.5);
+             float distBorda=length(max(quina-.315,vec2(0.)));
+             float junta=smoothstep(.119,.172,distBorda);
+             float pedra=texture2D(trama,(floor(ladrilho)+.5)/256.).g;
+             float relevoPiso=.91+pedra*.15+.11*smoothstep(.054,.12,distBorda)-.42*junta;
+             float trilha=smoothstep(.25,.91,rua+grama.g*.27-.14)*(1.-smoothstep(10.,29.,length(praia.xz)));
+             diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*relevoPiso+vec3(.044,.045,.041)*(1.-junta),trilha);
+             `:''}
              diffuseColor.rgb*=.91+.18*smoothstep(.16,.63,texture2D(trama,praia.xz*.004+vento*.00065).r);
           `:tipo==='copa'?`
              vec2 uv=praia.xy*.35+vec2(.14,.23)*praia.z;
@@ -71,6 +92,9 @@ window.Materiais=(()=>{
              diffuseColor.rgb*=(.786+.15*gr.g+.21*fibra+.11*(gr.a-.5))*(.943+.13*gr.r);
              diffuseColor.rgb*=mix(.78,1.,smoothstep(-.5,.28,detalhe.y));
              ${tipo==='bloco'?`float vidro=step(diffuseColor.r,.04)*step(.101,diffuseColor.b)*step(diffuseColor.g,.164);
+             vec3 canto=smoothstep(vec3(.467),vec3(.499),abs(detalhe));
+             float aresta=max(0.,canto.x+canto.y+canto.z-1.);
+             diffuseColor.rgb*=1.+aresta*mix(-.115,.18,smoothstep(-.25,.3,detalhe.y));
              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.92,.81,.187)*(.8+.34*gr.r),vidro*(1.-smoothstep(.26,.74,solAlto)));`:''}
           `;
           shader.fragmentShader='varying vec3 praia; varying vec3 detalhe; uniform sampler2D trama; uniform sampler2D sombraSolo; uniform float vento; uniform float solAlto;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+textura);

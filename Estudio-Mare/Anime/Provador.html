@@ -19,6 +19,13 @@ button:focus-visible,select:focus-visible{outline:3px solid #54dcc8;outline-offs
 #porto .op-modelo{gap:12px}#porto .guias-corpo button{flex:1}
 #porto .op-modelo select{padding:9px;font-size:16px}#porto .tintas button{width:26px}
 #porto .girar{bottom:8px}#porto .fig3d button{min-width:41px;min-height:41px}
+#armario{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;margin-bottom:16px;align-items:end}
+#armario label{display:grid;gap:5px;min-width:0;color:#ffcf79;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+#armario button{background:#f0b853;color:#111e32;border:none;border-radius:6px;padding:10px 14px;font:800 16px Barlow,sans-serif}
+#armario button:last-child{background:#214761;color:#fff}
+#armario button:hover{filter:brightness(1.16)}
+#armario div{display:flex;gap:6px}
+@media(max-width:870px){#armario{grid-template-columns:repeat(2,minmax(0,1fr))}#armario div{grid-column:1/-1}#armario button{flex:1}}
 @media(max-width:720px){
  main{padding:16px 12px 36px}header p{font-size:12px;max-width:44%}
  #porto #criador{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -31,18 +38,43 @@ button:focus-visible,select:focus-visible{outline:3px solid #54dcc8;outline-offs
 <main>
 <header><div><small>MARÉ ・ 27 LINHAGENS</small><h1>Provador 3D</h1></div>
 <p>Arraste para girar o personagem.<br>As mudanças ficam só nesta prévia.</p></header>
+<section id="armario" aria-label="Equipamento de teste">
+<label>Arma<select name="arma"></select></label>
+<label>Roupa<select name="roupa"></select></label>
+<label>Acessório<select name="acessorio"></select></label>
+<label>Navegação<select name="naval"></select></label>
+<div><button type="button" data-gesto="ataque">Atacar</button><button type="button" data-gesto="pesado">Golpe forte</button></div>
+</section>
 <div><label for="raca">Raça</label><select id="raca"></select></div>
 <section id="criador" aria-label="Personalização do personagem"></section>
 </main>
-<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../equipagem.js?v=brisa1"></script>
+    <script src="../../movimento.js?v=brisa1"></script>
+    <script src="../../assets/vendor/three.min.js"></script>
 <script src="../../linhagens.js?v=mare1"></script>
 <script src="../../assets/characters/mare/elenco.js?v=mare1"></script>
-<script src="../../mare.js?v=mare1"></script>
-<script src="../../modelo.js?v=mare1"></script>
+<script src="../../mare.js?v=brisa1"></script>
+<script src="../../modelo.js?v=brisa1"></script>
 <script>
 const seletor=document.getElementById('raca');
 for(const info of Linhagens.lista)seletor.add(new Option(info.nome,info.nome));
-Estaleiro.editor(document.getElementById('criador'));
+const armario=document.getElementById('armario'),campos=[...armario.querySelectorAll('select')];
+for(const campo of campos)campo.add(new Option(campo.name==='arma'?'Punhos livres':'Nenhum',''));
+for(const [tipo,linha] of Equipagem.catalogo){
+ const campo=campos.find(c=>c.name===Equipagem.slot({tipo}));
+ const grupo=document.createElement('optgroup');
+ grupo.label=({tecnologicos:'Tecnologia',ferramentas:'Profissões',equipamentos:'Acessórios',navegacao:'Navegação',armamentos:'Armas',vestimentas:'Trajes'})[tipo];
+ for(const nome of linha.split('|'))grupo.append(new Option(nome,nome));
+ campo.append(grupo)
+}
+campos[0].value='Tridente';campos[1].value='Armadura de placas';
+Estaleiro.editor(document.getElementById('criador'),null,{
+ itens:()=>campos.filter(c=>c.value).map(c=>({equipado:c.name,nome:c.value})),
+ conectar:(trocar,agir)=>{
+   armario.onchange=trocar;
+   for(const b of armario.querySelectorAll('button'))b.onclick=()=>agir(b.dataset.gesto)
+ }
+});
 document.querySelector('label[for=raca]').textContent='Escolha a linhagem';
 </script>
 </body>

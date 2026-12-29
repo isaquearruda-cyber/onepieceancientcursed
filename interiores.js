@@ -5,7 +5,12 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
  card.id='recinto';card.innerHTML='<small></small><strong></strong><span></span><button aria-label="Sair do edifício">Sair ↗</button>';
  document.getElementById('paisagem').append(card);
  const detalhe=card.querySelector('span'),chao=0;
- const equipe=new Map();
+ const equipe=new Map(),clientes=[];
+ function pessoa(indice){
+    if(!equipe.has(indice))equipe.set(indice,atendente(indice));
+    const o=equipe.get(indice);cena.add(o.o,o.sombra);
+    o.o.scale.setScalar(.5*(o.b.escalaRacial||1));return o
+ }
  let npc,a,local,cena,cam,paredes,coisas,luzes,perto,tempo,selos,meta,perigos,placas,fechadura;
  const ponto=(x,z,nome,fn,raio=1.85)=>coisas.push({x,z,nome,fn,raio});
  function sair(){
@@ -14,6 +19,8 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
    usar.hidden=true;
    cena.remove(a.o,a.sombra);
    if(npc)cena.remove(npc.o,npc.sombra);npc=null;
+   for(const c of clientes)cena.remove(c.o,c.sombra);
+   clientes.length=0;
    const descarte=new Set();
    cena.traverse(o=>{if(o.geometry)descarte.add(o.geometry);if(o.material)descarte.add(o.material)});
    descarte.forEach(o=>o.dispose());cena.clear();local=null;perto=null;
@@ -100,9 +107,8 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
      bloco(ouro,0,.51,-4.1,.31,.39,.08);obst(0,-4.67,1.75,1);
      ponto(0,-3.87,'Abrir o cofre',()=>selos===3?servico(dest):dizer('Ative os três cristais primeiro.'))
    }else{
-     if(!equipe.has(indice%4))equipe.set(indice%4,atendente(indice%4));
-     npc=equipe.get(indice%4);
-     npc.p.set(-.38,0,-4.63);npc.o.scale.setScalar(.54);cena.add(npc.o,npc.sombra);
+     npc=pessoa(indice%4);
+     npc.p.set(-.38,0,-4.63);
      obst(-.38,-4.63,.8,.72);
      const madeiraClara=0xc18049;
      // Placas de madeira nos cantos e uma rosa dos ventos costurada no tapete.
@@ -168,7 +174,15 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
        const x=k*3.89,z=1+(k<0?1:-1)*(indice%2);
        poste(madeira,x,.47,z,.23,.94);poste(0xba8050,x,.96,z,1.08,.13);
        poste(0xffd990,x,1.21,z,.095,.39);item('cristal',0xffcf59,x,1.5,z,.095,.21,.095,true);
-       obst(x,z,2,2)
+       obst(x,z,2,2);
+       if(indice===0||indice===1&&k===1){
+         const c=pessoa(k<0?4:5);
+         c.p.set(x,0,z+1.54);c.o.rotation.y=Math.PI;clientes.push(c);
+         obst(x,z+1.54,.61,.53);
+         ponto(x,z+1.54,k<0?'Conversar com viajante':'Ouvir mercador',()=>dizer(k<0?
+            'O chão avisa onde o golpe vai cair. Saia do círculo antes de ficar vermelho.':
+            'Para trocar sua arma, abra o inventário, escolha a peça e use Equipar.',3400),1.74)
+       }
      }
      bloco(madeira,0,.61,-3.48,4.73,1.2,1.1);bloco(ouro,0,1.18,-3.48,5,.11,1.24);
      obst(0,-3.48,5,1.26);
@@ -199,7 +213,10 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
      !paredes.some(b=>Math.abs(x-b.x)<b.w+.32&&Math.abs(z-b.z)<b.d+.32);
    const v=correr?7:4.7;
    a.vel.set(dx*v,0,dz*v);
-   if(dx||dz)a.o.rotation.y=Math.atan2(dx,dz);
+   if(dx||dz){
+     const giro=Math.atan2(dx,dz)-a.o.rotation.y;
+     a.o.rotation.y+=Math.atan2(Math.sin(giro),Math.cos(giro))*(1-Math.exp(-19*dt))
+   }
    const n=Math.ceil(dt/.024)||1;
    for(let j=0;j<n;j++){
      const x=p.x+dx*v*dt/n,z=p.z+dz*v*dt/n;
@@ -235,7 +252,13 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
    }else{
      if(Era.mov)meta.rotation.y=tempo;
      npc.o.rotation.y=Math.atan2(p.x-npc.p.x,p.z-npc.p.z);
-     animar(npc,dt,tempo,0)
+     animar(npc,dt,tempo,0);
+     for(const c of clientes){
+       const ang=distancia(c.p)<2.6?Math.atan2(p.x-c.p.x,p.z-c.p.z):Math.PI;
+       const giro=ang-c.o.rotation.y;
+       c.o.rotation.y+=Math.atan2(Math.sin(giro),Math.cos(giro))*(1-Math.exp(-dt*6));
+       animar(c,dt,tempo,0)
+     }
    }
    if(Era.mov)luzes.forEach(l=>l.intensity=7.3+.66*Math.sin(tempo*6));
    cam.aspect=innerWidth/innerHeight;

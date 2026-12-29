@@ -54,6 +54,51 @@ window.Regioes=(()=>{
   'reverse-red':['canal','Rocha de subida','Cume da Red Line','Posto de observação','Eco Escarlate'],
   'red-port':['forte','Cais oficial','Praça dos viajantes','Estação da Bondola','Vigia da Fronteira']
  };
+ // Os moradores são personagens originais do RPG. As equipes temporárias evitam
+ // transformar ilhas desertas, ruínas e trechos de travessia em cidades habitadas.
+ const oficios={
+   foosha:'Moleiro|Pescadora|Pastor',shells:'Recruta|Cozinheira|Sentinela',orange:'Tratadora|Feirante|Pedreiro',
+   syrup:'Jardineira|Mordomo|Carpinteiro',baratie:'Chef|Garçom|Padeira',arlong:'Citricultora|Irrigador|Mergulhadora',
+   loguetown:'Espadeiro|Oficial|Leiloeira',flevance:'Pesquisador|Perita|Prospector',lvneel:'Expedicionária|Cronista|Arauto',
+   spider:'Soldadora|Sucateiro|Fundidor',minion:'Batedor|Socorrista|Alpinista',baterilla:'Trançadora|Pescador|Parteira',
+   karate:'Instrutora|Aprendiz|Árbitro',torino:'Botânica|Observador|Coletora',briss:'Construtor|Veleira|Explorador',
+   ohara:'Arquivista|Arqueóloga|Restaurador',ilusia:'Emissária|Escriba|Guarda real',thriller:'Vigia|Mergulhador|Perita',
+   kano:'Escultor|Arqueira|Mestre de armas','twin-cape':'Faroleira|Vigia|Socorrista','amazon-lily':'Arqueira|Guerreira|Sentinela',
+   rusukaina:'Rastreador|Batedora|Naturalista','ninho-reis':'Vigia|Observadora|Arpoeiro','whisky-peak':'Caçadora|Coveiro|Destilador',
+   'little-garden':'Paleontóloga|Batedor|Vulcanóloga',drum:'Cirurgiã|Alpinista|Enfermeiro',alabasta:'Caravaneiro|Tecelã|Guarda do deserto',
+   jaya:'Garimpeira|Lenhador|Mergulhadora','water-seven':'Calafate|Maquinista|Engenheira naval','enies-lobby':'Escrivã|Carcereiro|Agente',
+   'thriller-bark-grand':'Coveiro|Vigia|Pesquisadora',sabaody:'Revestidor|Guia do parque|Coletora de resina',
+   'angel-island':'Artesã de dials|Mensageiro|Vendedora','upper-yard':'Batedora|Guardião|Arqueóloga',weatheria:'Climatologista|Balonista|Meteorologista',
+   birka:'Observadora|Explorador|Cronista','fishman-island':'Coraleira|Batedor|Guarda do palácio','punk-hazard':'Vulcanólogo|Perita|Técnico',
+   dressrosa:'Gladiadora|Florista|Anão artesão',zou:'Mosqueteira|Guardião|Herborista','whole-cake':'Confeiteira|Chocolatier|Padeiro',
+   wano:'Samurai|Artesã|Ferreiro',egghead:'Mecânica|Inventor|Roboticista',elbaf:'Guerreira|Professor|Lenhador',
+   mariejois:'Diplomata|Escrivã|Guarda real','red-port':'Operador|Despachante|Fiscal'
+ };
+ const povos={
+    'fishman-island':['Sereianos','Homem Peixe','Wotan'],zou:['Minks'],elbaf:['Gigante'],'amazon-lily':['Kujas'],
+    'angel-island':['Skypeans'],'upper-yard':['Shandians'],birka:['Birka'],dressrosa:['Humano','Humano','Tontattas'],
+    'water-seven':['Humano','Humano','Ciborgues'],egghead:['Ciborgues','Humano'],arlong:['Humano','Humano','Homem Peixe']
+ };
+ const fachadas={
+   barco:['Salão do restaurante','Despensa','Camarote','Oficina de bordo','Mastro principal'],
+   forte:['Cantina do quartel','Armazém','Dormitório','Arsenal','Torre de vigia'],
+   agua:['Taverna dos canais','Mercado da doca','Pensão da ponte','Estaleiro','Torre das marés'],
+   neve:['Chalé da serra','Mercado de inverno','Refúgio','Oficina aquecida','Torre do vale'],
+   pagode:['Casa de chá','Feira de seda','Hospedaria','Forja de lâminas','Torre do sino'],
+   coral:['Salão das pérolas','Feira de corais','Pousada das conchas','Oficina da enseada','Torre de coral'],
+   baleia:['Cozinha de Mokomo','Feira dos Minks','Abrigo da copa','Oficina das raízes','Vigia de Mokomo'],
+   doce:['Confeitaria','Mercado de doces','Casa de biscoito','Oficina de açúcar','Torre de glacê'],
+   fabrica:['Refeitório','Almoxarifado','Alojamento','Laboratório','Chaminé'],
+   deserto:['Casa de especiarias','Bazar','Pensão do oásis','Ourivesaria','Torre do deserto']
+ };
+ function cotidiano(id){
+   const estilo=dados[id][0],racas=povos[id]||['Humano'];
+   const campo=estilo==='canal'||['flevance','minion','ohara','thriller','upper-yard','birka','punk-hazard','rusukaina','little-garden','ninho-reis'].includes(id);
+   const portas=campo?['Cozinha da expedição','Posto de trocas','Abrigo','Oficina de campo',estilo==='canal'?'Posto da corrente':'Observatório de campo']:
+      fachadas[estilo]||['Taverna da Enseada','Mercado','Alojamento','Oficina',id==='foosha'?'Moinho':'Torre de vigia'];
+   return {portas,campo,raca:i=>racas[i%racas.length],oficios:(oficios[id]||'Piloto do canal|Vigia da corrente|Cartógrafa').split('|')}
+ }
+
  function ler(id){
    const [estilo,...resto]=dados[id],chefe=resto.pop();
    return {estilo,locais:resto,chefe}
@@ -149,7 +194,7 @@ window.Regioes=(()=>{
        }
        if(estilo==='baleia'&&i===2){
          esfera(verde,0,14,0,8,4,3.5);
-         for(const k of [-1,1])fixo('bola',verde,8,15+k*1.7,0,3,1.7,2,0,0,k*.56);
+         for(const k of [-1,1])fixo('bola',verde,x+8,y+15+k*1.7,z,3,1.7,2,0,0,k*.56);
          esfera(0x17233a,-4,14,3,.54,.54,.54);
        }
      }else if(/ossos|tumulo/.test(estilo)){
@@ -192,5 +237,35 @@ window.Regioes=(()=>{
    }
    return pontos
  }
- return {ler,construir}
+ // Posições repetíveis em cada porto. A faixa de passeio inteira precisa estar
+ // livre para os maiores corpos e ficar fora das portas e pontos de coleta.
+ function moradores(id,portas,marcos,livre,ocupado){
+   const {campo,raca,oficios}=cotidiano(id),lista=[];
+   const base=portas.slice(0,4).concat([{x:36,z:22},{x:46,z:22}],marcos);
+   const convites=[
+     [0,oficios[0],'rota0','Leve alguns mantimentos para a primeira trilha.'],
+     [1,oficios[1],'rota1','O segundo marco rende pistas para a expedição.'],
+     [4,oficios[2],'rota2','Para abrir a câmara, visite os três marcos.'],
+     [2,'Mensageiro','correio','Ivo precisa de ajuda com as entregas no cais.'],
+     [3,'Aprendiz','forja','Leve minério à oficina para fundir lingotes.'],
+     [5,'Marisqueira','pesca','No fim do cais há um ponto de pesca.'],
+     [6,'Cartógrafa','rota1','Já registrou este marco? Posso apontar o próximo.'],
+     [7,'Batedor','rota2','A última descoberta dá acesso à câmara.'],
+     [8,'Socorrista','medica','Procure a Mina se estiver ferido.']
+   ];
+   for(const [i,[ancora,oficio,destino,dica]] of convites.entries()){
+     if(campo&&i>2)break;
+     const a=base[ancora],lado=i%2?-1:1;
+     for(let j=0;j<110;j++){
+       const ang=j?j*2.4:.72*lado,raio=3.14+.042*j;
+       const x=a.x+raio*Math.sin(ang),z=a.z+raio*Math.cos(ang),dx=lado*.82,dz=.47;
+       if(![-1,0,1].every(k=>livre(x+k*dx,z+k*dz,.75)&&!ocupado(x+k*dx,z+k*dz)))continue;
+       if(lista.some(v=>Math.hypot(v.x-x,v.z-z)<3.55))continue;
+       lista.push({x,z,dx,dz,i,raca:raca(i),oficio,dica,destino});break
+     }
+   }
+   return lista
+ }
+
+ return {ler,construir,cotidiano,moradores}
 })();

@@ -15,6 +15,18 @@ begin
  assert (select raca='Humano' and modelo='{"barba":4,"rosto":1}'::jsonb from expedicao.atelie where jogador=ids[1]);
  perform public.horizonte(k[1],'grupo','{"raca":"Humano","modelo":{"barba":5,"penteado":2}}');
  assert (select modelo='{"penteado":2}'::jsonb from expedicao.atelie where jogador=ids[1]);
+ perform public.horizonte(k[1],'grupo','{"raca":"Humano","modelo":{"vArma":112,"vRoupa":202,"vAcessorio":315,"vNaval":210,"vReliquia":401,"preco":299999}}');
+ assert (select modelo='{"vArma":112,"vRoupa":202,"vAcessorio":315,"vNaval":210,"vReliquia":401}'::jsonb from expedicao.atelie where jogador=ids[1]);
+ perform public.horizonte(k[1],'grupo','{"raca":"Humano","modelo":{"penteado":1,"vArma":"112","vRoupa":225,"vNaval":{},"vAcessorio":-1,"vReliquia":982}}');
+ assert (select modelo='{"penteado":1}'::jsonb from expedicao.atelie where jogador=ids[1]);
+ perform public.litoral(k[1],'entrar','{"ilha":"east-foosha","x":0,"z":-38,"giro":0,"raca":"Humano","modelo":{"vArma":112,"vRoupa":202}}');
+ perform public.litoral(k[1],'ver','{"ilha":"east-foosha","x":0,"z":-38,"giro":0,"gesto":"forte"}');
+ r:=public.litoral(k[2],'ver','{"ilha":"east-foosha","x":1,"z":-38,"giro":0}');
+ assert exists(select 1 from jsonb_array_elements(r->'pessoas') p where (p->>'id')::bigint=ids[1]
+    and p->>'gesto'='forte' and p->'modelo' @> '{"vArma":112,"vRoupa":202}'::jsonb);
+ perform public.litoral(k[1],'ver','{"ilha":"east-foosha","x":0,"z":-38,"giro":0,"gesto":"aparar"}');
+ r:=public.litoral(k[2],'ver','{"ilha":"east-foosha","x":0,"z":-38,"giro":0}');
+ assert exists(select 1 from jsonb_array_elements(r->'pessoas') p where (p->>'id')::bigint=ids[1] and p->>'gesto'='aparar');
  r:=public.tripulacoes(k[1],'criar','{"nome":"Maré de teste"}');
  t:=(r#>>'{grupo,id}')::bigint;
  assert r->>'cargo'='Capitão';

@@ -4,6 +4,19 @@ Os 52 destinos do RPG combinam portos, ilhas, cidades e estações de passagem. 
 
 O clima de neve não se aplica automaticamente ao North Blue. Flevance tem solo branco. Kano tem agulhas de rocha. Em Punk Hazard há uma divisão de fogo e gelo. Enies Lobby permanece iluminada. O ancoradouro de West Blue é um vestígio inventado, distinto do navio no Triângulo Florian. Os quatro canais da Reverse Mountain, a travessia principal e o cume compartilham uma referência. O Ninho dos Reis é uma área criada para o Calm Belt. Em locais pouco documentados como Briss, Lvneel e Ilusia, as instalações são interpretações de jogo. A antiga Birka e Ohara aparecem como ruínas. Fish-Man Island continua com a chave de rota existente para manter os salvamentos.
 
+## Da referência ao jogo
+
+| Destino | Elementos do lugar | Adaptação para jogar |
+| --- | --- | --- |
+| [Foosha](https://one-piecewiki.com/wiki/foosha-village/) | Vila portuária, moinhos e colinas | Um moleiro indica a trilha a partir da taverna. |
+| [Baratie](https://one-piecewiki.com/wiki/baratie/) | Restaurante flutuante, mastros e proa de peixe | Um convés circular reúne salão, despensa, oficina e acesso ao cais. |
+| [Little Garden](https://one-piecewiki.com/wiki/little-garden/) | Selva pré-histórica, vulcão e ossadas | Costelas gigantes flanqueiam a chegada. A expedição usa tendas. |
+| [Water Seven](https://onepiecewiki.org/locations/water-7) | Canais, terraços e construção naval | Oficinas e moradores orientam a visita às docas. |
+| [Zou](https://onepiecewiki.org/locations/zou) | Povos Mink, Mokomo e a árvore da baleia | A copa em forma de baleia fica sobre o terceiro marco. |
+| [Sabaody](https://onepiecewiki.org/locations/sabaody-archipelago) | Manguezais, resina e bolhas | Mangues gigantes delimitam a vila e os serviços de revestimento. |
+
+Os três companheiros da campanha acompanham o jogador. Cada área urbana tem mais nove personagens nos marcos, no cais e junto aos serviços. Nos acampamentos, a equipe é de três viajantes. Os ofícios, diálogos e indicações de rota são criações para o RPG. O jogo carrega os modelos conforme a distância e o nível gráfico.
+
 ## Referências consultadas por destino ou região
 
 - [Foosha Village](https://one-piecewiki.com/wiki/foosha-village/)

@@ -108,6 +108,10 @@ window.Expedicao=(()=>{
    el.showModal();proxima();raf=requestAnimationFrame(mover)
  }
  function especialidade(nome){
+   if(window.Equipagem){
+      const {longo,haste,pesado,classe}=Equipagem.perfil(nome?{nome}:null);
+      return longo?['Pontaria',4,1.8]:haste?['Estocada',3,1.62]:pesado?['Demolição',2,1.52]:classe==='punho'?['Punhos',4,2.08]:['Esgrima',3,1.76]
+   }
    if(/rifle|arco|pistola|canhão|besta|mosquete/i.test(nome))return ['Pontaria',4,1.8];
    if(/tridente|lança|arpão/i.test(nome))return ['Estocada',3,1.62];
    if(/martelo|machado|maça/i.test(nome))return ['Demolição',2,1.52];

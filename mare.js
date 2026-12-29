@@ -74,8 +74,9 @@ window.Mare=(()=>{
       y<pescoco?Y+(y-ombro)*.155/(pescoco-ombro):y<craneo?mix(Y+.155,H,(y-pescoco)/(craneo-pescoco)):H+(y-craneo)*S;
    const pelo=tem('mink','yet','yetao');
    const pele=pelo?cor(c.pele).lerp(cor(c.cabelo),id==='mink'?.25:.52):cor(c.pele);
+   itens=Equipagem.normalizar(itens);
    const roupa=itens.find(i=>i.equipado==='roupa'),arma=itens.find(i=>i.equipado==='arma');
-   const pano=cor(c.roupa),tintaCabelo=cor(c.cabelo);
+   const pano=cor(roupa?Equipagem.tecido(roupa)[0]:c.roupa),tintaCabelo=cor(c.cabelo);
    const paleta={Pele:pele,Cabelo:tintaCabelo,Mechas:tintaCabelo.clone().multiplyScalar(1.78).addScalar(.014),
      Íris:cor(c.olhos),Tecido:pano,Cetim:cor(c.faixa),Vivo:cor(c.faixa).multiplyScalar(1.7),
      Calça:cor(['#333e5b','#392233','#365451','#dae1e9'][c.traje]).lerp(pano,.11),
@@ -363,9 +364,9 @@ window.Mare=(()=>{
        for(let h=0;h<3;h++)arco(bracos[i],h===1?c.faixa:noite,k*.042,-.148-.049*h,0,r,.016).rotation.x=1.49
      }
      const aba=grupo(peito,k*m.cintura*.76,alturaCinto-pontos[3].y,-m.dorso*.42);capas.push(aba);
-     if(c.traje===1||c.traje===3||roupa){
-       const longa=c.traje===3||roupa;
-       const tecido=longa?(roupa?'#364765':'#fff2d8'):c.roupa;
+     if(!roupa&&(c.traje===1||c.traje===3)){
+       const longa=c.traje===3;
+       const tecido=longa?'#fff2d8':c.roupa;
        const casaca=oval(aba,tecido,0,-.29,-m.dorso*.77,m.quadril*.94,longa?.86:.51,.084);
        casaca.rotation.x=.23;
        linha(aba,ouro,[k*m.quadril*.65,.024,-m.dorso],[k*m.quadril*.65,longa?-.88:-.578,-m.dorso-.19],.014);
@@ -400,30 +401,7 @@ window.Mare=(()=>{
      arco(peito,c.faixa,0,Y-pontos[3].y+.13,-.042,.243,.071).rotation.x=1.57;
      for(const k of parLados)linha(echarpe,c.faixa,[0,.12,.01],[.39*k,-.46,-.36],.103,.01)
    }
-   if(itens.some(i=>i.equipado==='reliquia'))oval(peito,'#64faff',0,.12,m.dorso*1.21,.056,.084,.046);
-   if(itens.some(i=>i.equipado==='acessorio'))arco(cotovelos[1],ouro,.066,-.378*braco,.182,.15,.027).rotation.x=PI/2;
-   if(arma){
-     const mao=grupo(juntas.HandR,-.026,-.137*braco,.072);mao.name=arma.nome;
-     mao.rotation.x=1.04;mao.rotation.z=.26;
-     const lamina=arma.encanto?'#7effff':'#e5f1ff';
-     linha(mao,noite,[0,-.29,0],[0,.29,0],.051);
-     if(/arco|besta/i.test(arma.nome)){
-       curva(mao,ouro,[[0,.18,-.94],[0,0,0],[0,.18,.94]],.036);
-       linha(mao,marfim,[0,.18,-.94],[0,.18,.94],.009)
-     }else if(/pistola|rifle|canhão|arma de fogo/i.test(arma.nome)){
-       linha(mao,noite,[0,.11,0],[0,/pistola/i.test(arma.nome)?.58:1.28,0],.099,.075);
-       linha(mao,ouro,[0,.22,0],[0,.29,0],.106)
-     }else if(/martelo|machado|porrete|maça/i.test(arma.nome)){
-       linha(mao,noite,[0,0,0],[0,1,0],.05);
-       peca(mao,new T.BoxGeometry(.29,.32,.635),lamina,0,.97,0)
-     }else if(/lança|arpão|tridente|naginata/i.test(arma.nome)){
-       linha(mao,ouro,[0,-.54,0],[0,1.74,0],.038);
-       linha(mao,lamina,[0,1.74,0],[0,2.19,0],.124,0)
-     }else{
-       linha(mao,ouro,[0,.212,0],[0,.257,0],.146);
-       const fio=linha(mao,lamina,[0,.256,0],[0,/adaga/i.test(arma.nome)?.916:1.841,0],.088,.009);fio.scale.x=.36
-     }
-   }
+   const kit=Equipagem.equipar(itens,{juntas,m,braco,Y,pontos,id});
    raiz.scale.setScalar(info.escala);raiz.updateMatrixWorld(true);
    function mover(t){
      duplos.forEach((b,i)=>b.rotation.x=cotovelos[i].rotation.x*.38);
@@ -431,10 +409,10 @@ window.Mare=(()=>{
      if(id==='sereia')cauda.rotation.y=.14*sin(t*2.2)
    }
    function liberar(){
-     mesh.skeleton.dispose();
+     mesh.skeleton.dispose();kit.visuais.forEach(o=>o.material.dispose());
      raiz.traverse(o=>{o.geometry?.dispose()});materiais.forEach(a=>a.dispose());mesh.material.dispose()
    }
-   return {mare:true,escalaRacial:info.escala,raiz,bracos,pernas,tronco,cabeca,echarpe,olhos,mechas,joelhos,cotovelos,capas,asas,cauda,
+   return {mare:true,kit,juntas,escalaRacial:info.escala,raiz,bracos,pernas,tronco,cabeca,echarpe,olhos,mechas,joelhos,cotovelos,capas,asas,cauda,
      base:tronco.position.y,altura:m.altura,centro:m.altura*2.13,medidas:m,arma:arma?.nome,malha:mesh,
      mover,liberar,haki:ativo=>estado.armadura.value=+ativo}
  }

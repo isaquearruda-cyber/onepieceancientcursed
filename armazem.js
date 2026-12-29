@@ -16,12 +16,7 @@
  }
  lote("alimentacao","Tangerina|Bolinho de arroz|Pão de alho|Sopa de algas|Atum grelhado|Espeto de javali|Lámen do cais|Pernil assado|Moqueca da enseada|Banquete dos gigantes");
  lote("medicinais","Bandagem|Pomada de ervas|Tônico restaurador|Kit médico|Soro de coral|Elixir do cirurgião");
- lote("armamentos","Adaga de convés|Sabre curvo|Rapieira|Katana da aurora|Montante negro|Porrete|Machado de abordagem|Martelo de guerra|Maça do vulcão|Guandao do trovão|Lança|Arpão farpado|Tridente|Foice de corrente|Naginata lunar|Estilingue|Arco longo|Besta de repetição|Pistola dupla|Rifle de precisão|Soqueira|Tonfa|Bastão de aço|Manoplas de impacto|Canhão portátil",450);
- lote("vestimentas","Jaqueta de couro|Peitoral de escamas|Armadura de placas|Manto da névoa|Armadura do leviatã",390);
- lote("equipamentos","Luvas náuticas|Botas de ferro|Colar de jade|Anel de obsidiana|Diadema solar",380);
- lote("navegacao","Sextante|Bússola polar|Log Pose triplo|Vela de seda|Leme de carvalho",480);
- lote("tecnologicos","Visor de vigia|Comunicador de bolso|Braço mecânico|Escudo de pressão|Propulsor de pulso",520);
- lote("ferramentas","Estojo de cartas|Compasso de leme|Astrolábio|Maleta de cirurgia|Facas de chef|Martelo de forja|Kit de costura|Bandolim de bordo|Pincel de escavação|Lupa de campo|Plaina naval|Microscópio|Prensa botânica|Livro-caixa|Gravador de depoimentos|Máscara de carcereiro|Caderno cifrado|Mesa de estratégia|Enciclopédia|Lente de disfarce|Mira balística|Picareta de campo|Balança mercante",420);
+ for(const loteEquipavel of Equipagem.catalogo)lote(...loteEquipavel);
  const f=$('categoria'),g=$('mercadorias'),busca=$('buscar');
  f.add(new Option('Todas as categorias',''));
  for(const [id,nome] of Object.entries(cat))f.add(new Option(nome,id));

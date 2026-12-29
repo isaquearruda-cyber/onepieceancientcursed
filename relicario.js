@@ -4,14 +4,17 @@ window.Relicario=(()=>{
   ['sabre',/espada|sabre|rapier|rapieira|adaga|katana|montante|facas|lâmina|meito/],
   ['haste',/tridente|lança|arpão|guandao|naginata|foice/],['pesada',/martelo|machado|maça |porrete|tonfa|bastão/],
   ['arco',/arco longo|arco de|besta |estilingue/],['fogo',/rifle|mosquete|pistola|canhão/],
+  ['bolinho',/bolinho de arroz/],['pao',/pão de alho/],['atum',/atum grelhado/],['espeto',/espeto de javali/],
+  ['banquete',/banquete dos gigantes/],['faixa',/bandagem/],['pomada',/pomada/],['kit',/kit médico/],
   ['frasco',/poção|elixir|tônico|soro|antídoto/],['fruta',/tangerina|laranja/],
   ['carne',/perna assada|pernil|espeto/],['tigela',/sopa|lámen|moqueca|caldo/],
   ['bau',/baú|cofre|arca\b|maleta/],['lente',/bússola|log pose|astrolábio|lupa|relógio|compasso/],
   ['anel',/anel\b|diadema|colar/],['escudo',/escudo|broche/],['livro',/livro|caderno|diário/],
   ['gema',/cristal|joia|núcleo|diamante/],['luneta',/luneta|telescópio/]
  ];
- const classe=i=>i.fruta?'fruta':familias.find(([,r])=>r.test(String(i.nome).toLowerCase()))?.[0];
+ const classe=i=>Equipagem.slot(i)?Equipagem.modelo(i):i.fruta?'fruta':familias.find(([,r])=>r.test(String(i.nome).toLowerCase()))?.[0];
  function escultura(item){
+   if(Equipagem.slot(item))return Equipagem.vitrine(item);
    const T=THREE,grupo=new T.Group(),tipo=classe(item),n=item.nome.toLowerCase();
    const id=[...n].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,2);
    const ouro=0xffbf50,aco=0x98bdd8,prata=0xeefaff,bronze=0xb9652a,couro=0x703b2e,tinta=0x202844;
@@ -116,8 +119,49 @@ window.Relicario=(()=>{
          if(item.fruta)aro(pedra,.899*Math.cos(a),0,.899*Math.sin(a),.147,.018).rotation.y=pi/2-a
       }
       linha(0x428c47,.056,[0,.58,0],[0,1,0],[.24,1.11,0]);bola(0x62ae48,-.242,.847,0,.35,.1,.167,-.44)
+   }else if(tipo==='faixa'){
+      tubo(0xf6ead2,0,0,0,.55,1.57).rotation.z=pi/2;
+      for(let j=-2;j<3;j++)aro(0xd7c5ac,j*.395,0,0,.55,.018).rotation.y=pi/2;
+      for(const k of par)for(let j=1;j<5;j++)aro(0xc7af89,k*.78,0,0,j*.123,.021).rotation.y=pi/2;
+      box(0xf6ead2,0,-.52,.413,1.57,.048,1.067)
+   }else if(tipo==='pomada'){
+      tubo(0xf0dc92,0,0,0,.64,.83);aro(ouro,0,.41,0,.64,.052,pi/2);
+      bola(0x9dbf3a,0,.427,0,.608,.198,.608);tubo(ouro,.882,-.046,.16,.661,.137,1.253);
+      for(const k of par)bola(0x397c36,k*.124,.035,.634,.097,.226,.044,-k*.61)
+   }else if(tipo==='kit'){
+      box(couro,0,0,0,1.84,1.24,1.1);aro(couro,0,.687,0,.334,.076);
+      for(const k of par){box(bronze,k*.657,0,0,.156,1.29,1.16);box(ouro,k*.657,.04,.61,.221,.174,.095)}
+      box(0x3a8047,0,.107,.566,.681,.68,.057);
+      box(prata,0,.108,.61,.484,.146,.078);box(prata,0,.11,.61,.146,.484,.079)
+   }else if(tipo==='bolinho'){
+      placa([[-.81,-.54],[-.717,.023],[-.182,.757],[.036,.803],[.25,.703],[.734,.029],[.794,-.54]],0xfff6d6,0,.922);
+      for(let j=-2;j<=2;j++)for(let k=0;k<3;k++)bola(0xf5e7bf,j*.14,.093+k*.116,.472,.073,.063,.036,j+k);
+      box(0x213427,0,-.272,0,.694,.643,1.01)
+   }else if(tipo==='pao'||tipo==='atum'||tipo==='banquete'){
+      const peixe=tipo==='atum',festa=tipo==='banquete';
+      bola(festa?prata:couro,0,-.34,0,1.31,.145,.85);
+      if(festa){
+         bola(0xb14714,0,.224,0,.822,.661,.623);
+         for(const k of par){
+           bola(bronze,k*.69,.132,.293,.33,.446,.32,-k*.716);
+           tubo(prata,k*.967,.452,.304,.068,.512,-k*.746)
+         }
+         for(let j=0;j<10;j++)bola(j%2?0xde9b34:0x722055,Math.sin(j)*1.02,-.097,Math.cos(j)*.552,.153,.164,.143)
+      }else for(let j=-2;j<=2;j++){
+         bola(peixe?0xb94323:0xbc662a,j*.379,.092,0,.338,.454,.594);
+         bola(peixe?0xfc7672:0xf8d878,j*.379,.238,.159,.327,.331,.476);
+         for(let k=-1;k<=1;k++)bola(peixe?couro:0x40892c,j*.379+k*.052,.504, .18+k*.22,.047,.075,peixe?.163:.051)
+      }
+   }else if(tipo==='espeto'){
+      tubo(couro,0,0,0,.046,2.99);
+      for(let j=-2;j<=2;j++){
+        box(j%2?0xb94919:0xdf7321,0,j*.436,0,.728,.422,.68,j*.046).rotation.y=j*.32;
+        aro(0x903512,0,j*.43,0,.381,.044,pi/2)
+      }
+      grupo.rotation.z=-.61
    }else if(tipo==='frasco'){
-      bola(pedra,0,-.26,0,.69,.73,.69);tubo(aco,0,.46,0,.231,.68);
+      const liquido=/soro/.test(n)?0x256af1:/elixir/.test(n)?0xe6a024:0xd41940;
+      bola(liquido,0,-.26,0,.69,.73,.69);tubo(aco,0,.46,0,.231,.68);
       tubo(ouro,0,.68,0,.299,.122);tubo(couro,0,.88,0,.214,.224);
       aro(ouro,0,-.26,0,.691,.04,pi/2);
       for(const k of par){bola(cor,0,-.26,k*.691,.28,.28,.068);box(prata,0,-.26,k*.75,.087,.34,.04);box(prata,0,-.26,k*.75,.34,.087,.041)}
@@ -127,7 +171,11 @@ window.Relicario=(()=>{
       for(let j=-1;j<=1;j++)aro(couro,0,j*.32,.0,.733-j*j*.033,.034,pi/2);
       grupo.rotation.z=-.59
    }else if(tipo==='tigela'){
-      tubo(cor,0,0,0,.58,.794,0,1.16);aro(ouro,0,.396,0,1.159,.039,pi/2);tubo(bronze,0,.408,0,1.124,.017);
+      tubo(/lámen/.test(n)?0x38507a:couro,0,0,0,.58,.794,0,1.16);aro(ouro,0,.396,0,1.159,.039,pi/2);tubo(/algas/.test(n)?0x40672d:/moqueca/.test(n)?0xd95a17:bronze,0,.408,0,1.124,.017);
+      if(/lámen/.test(n)){
+        bola(0xfff8e7,.26,.52,.36,.327,.129,.246);bola(0xffbb40,.26,.61,.36,.169,.092,.126);
+        for(let j=0;j<4;j++)aro(0xf5d897,-.18,.436,-.2,.311+j*.096,.039,pi/2)
+      }
       for(let j=0;j<9;j++)bola(j%2?0x8abc42:0xf1d092,Math.cos(j)*.67,.404,Math.sin(j)*.68,.195,.132,.137,j);
       for(const k of par)tubo(couro,.69+k*.1,.873,.072*k,.021,1.69,-.39)
    }else{criar(new T.OctahedronGeometry(),pedra,0,0,0,.7,1.19,.7);aro(ouro,0,0,0,.8,.03,1.14)}
@@ -141,7 +189,7 @@ window.Relicario=(()=>{
     if(!janela){
        janela=document.createElement('dialog');janela.id='relicario';janela.setAttribute('aria-labelledby','titulo-relicario');
        janela.innerHTML=`<form method="dialog"><small></small><button aria-label="Fechar inspeção" autofocus>×</button></form>
-         <h2 id="titulo-relicario"></h2><canvas aria-label="Arraste para girar o item"></canvas>
+         <div class="referencia-item"><span></span><h2 id="titulo-relicario"></h2></div><canvas aria-label="Arraste para girar o item"></canvas>
          <p>Arraste para girar · Ajuste a distância</p>
          <footer><button aria-label="Girar à esquerda">↶</button><input aria-label="Ampliar item" type="range" min="70" max="170" value="100"><button aria-label="Girar à direita">↷</button></footer>`;
        document.body.append(janela)
@@ -159,6 +207,7 @@ window.Relicario=(()=>{
     }
     janela.querySelector('small').textContent='Inspeção 3D · '+(item.raridade||'Comum');
     janela.querySelector('h2').textContent=item.nome;
+    janela.querySelector('.referencia-item span').innerHTML=Bordo.icone(item);
     janela.style.setProperty('--joia',['#bcd2ee','#87f0ac','#53d1ff','#c4a8ff','#ffca58'][Era.raridades.indexOf(item.raridade)]||'#bcd2ee');
     janela.showModal();
     const zoom=janela.querySelector('input');zoom.value=100;
