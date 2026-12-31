@@ -374,9 +374,9 @@ function palco(el,config,op={}){
  const nivel=()=>Number(localStorage.onda_grafico||(localStorage.onda_leve==='1'?'0':'2')),leve=nivel()===0;
  let render;
  try{
-   render=new T.WebGLRenderer({canvas,alpha:true,antialias:!leve,powerPreference:'low-power'});
+   render=new T.WebGLRenderer({canvas,alpha:true,antialias:!leve,powerPreference:leve?'low-power':'high-performance'});
  }catch{return null}
- const qualidade=()=>render.setPixelRatio(Math.min([1,1.3,1.8,2.5][nivel()]||1.8,devicePixelRatio));qualidade();addEventListener('qualidade',qualidade);
+ const qualidade=()=>render.setPixelRatio(Math.min([1,1.3,1.8,2.5][nivel()]||1.8,Math.max(nivel()>1?1.6:1,devicePixelRatio)));qualidade();addEventListener('qualidade',qualidade);
  const luz=new T.DirectionalLight(0xffead1,2.46),borda=new T.DirectionalLight(0xffdeb1,3.78);
  luz.position.set(4,6,6);borda.position.set(-4,3,-5);
  const recorte=new T.DirectionalLight(0x83cbff,1.98);recorte.position.set(5,3,-4);
@@ -405,8 +405,8 @@ function palco(el,config,op={}){
    boneco=criar(limpar(conf),itens,op.especie);ancora.add(boneco.raiz);passo=2;ajustar();
  }
  mudar(config);
- const abrigos=[],estilhacos=[];
- let gesto='',inicio=0,duracao=0;
+ const abrigos=[],estilhacos=[],traco=(op.combate||op.teste)&&Movimento.efeitos(cena);
+ let gesto='',inicio=0,duracao=0,ritmoTeste=0,faseTeste=0,corridaTeste=false;
  const local=new T.Group();cena.add(local);
  if(op.combate){
    local.rotation.y=.39;
@@ -437,6 +437,7 @@ function palco(el,config,op={}){
  function agir(tipo){
    if(!op.combate&&!op.teste)return;
    passo=2;
+   if(op.teste&&tipo==='correr'){corridaTeste=!corridaTeste;return corridaTeste}
    if(tipo==='quebra'){quebrar();return}
    if(tipo==='reiniciar')abrigos.forEach(a=>a.visible=true);
    inicio=performance.now();gesto=tipo;
@@ -546,8 +547,8 @@ function palco(el,config,op={}){
  ajustar();
  function animar(ms){
    frame=requestAnimationFrame(animar);
-   if(!visivel||document.hidden||ms-ultimo<(op.combate||op.teste&&ms-inicio<duracao+100?15:[49,32,16,8][nivel()]))return;
-   const parado=!(op.teste&&duracao&&ms-inicio<=duracao+130)&&(localStorage.porto_movimento==='nao'||matchMedia('(prefers-reduced-motion: reduce)').matches);
+   if(!visivel||document.hidden||ms-ultimo<(op.combate||op.teste&&(corridaTeste||ritmoTeste>.001||ms-inicio<duracao+500)?6.55:[49,32,16,8][nivel()]))return;
+   const parado=!(op.teste&&(corridaTeste||ritmoTeste>.0001||duracao&&ms-inicio<=duracao+950))&&(localStorage.porto_movimento==='nao'||matchMedia('(prefers-reduced-motion: reduce)').matches);
    if(parado&&passo<=0&&Math.abs(alvo-ancora.rotation.y)<.002)return;
    const delta=Math.min(.12,(ms-ultimo)/1000);ultimo=ms;passo--;
    const t=parado?0:ms*.002;
@@ -577,11 +578,18 @@ function palco(el,config,op={}){
         anterior.cotovelos[i].rotation.x=boneco.cotovelos[i].rotation.x
       }
    }
-   if(op.combate||op.teste&&duracao){
+   if(op.combate||op.teste){
      animarLuta(ms,parado);
      if(boneco.mare&&(!parado||op.teste)){
        boneco.joelhos.forEach(j=>j.rotation.x=0);
-       Movimento.passos(boneco,0,0,0,0,0,0);Movimento.pose(boneco,ms*.001)
+       const alerta=op.combate?1:duracao?Math.min(1,Math.max(0,(inicio+duracao+610-ms)/440)):0;
+       ritmoTeste+=(Number(corridaTeste)-ritmoTeste)*(1-Math.exp(-delta*14));
+       const velocidade=8.7*ritmoTeste;
+       faseTeste+=delta*Movimento.ritmo(boneco,velocidade);
+       boneco.echarpe.rotation.x=-.32-.69*ritmoTeste;
+       Movimento.passos(boneco,faseTeste,Math.min(1,velocidade/2.55),velocidade,0,velocidade,0,{dt:delta,tempo:t*.5,pronto:alerta,inclinacao:boneco.tronco.rotation.z,escala:.474*boneco.escalaRacial});
+       Movimento.pose(boneco,ms*.001,gesto==='defesa'?Math.sin(Math.PI*Math.min(1,Math.max(0,(ms-inicio)/duracao))):0);
+       traco.atualizar(boneco,ms*.001,camera,!parado&&window.Era?.mov!==false)
      }
    }
    boneco.mover?.(t*.5);if(comparando)anterior.mover?.(t*.5);
@@ -589,7 +597,7 @@ function palco(el,config,op={}){
  }
  window.Mare?.cenario(local);
  animar(50);
- return {mudar,agir,destruir(){cancelAnimationFrame(frame);boneco?.liberar?.();anterior?.liberar?.();ro.disconnect();document.removeEventListener('forma',forma);removeEventListener('qualidade',qualidade);io.disconnect();render.dispose();render.forceContextLoss();el.replaceChildren()}};
+ return {mudar,agir,destruir(){cancelAnimationFrame(frame);if(traco)traco.liberar();boneco?.liberar?.();anterior?.liberar?.();ro.disconnect();document.removeEventListener('forma',forma);removeEventListener('qualidade',qualidade);io.disconnect();render.dispose();render.forceContextLoss();el.replaceChildren()}};
 }
 function editor(el,salvar,teste=null){
  const inicio={...dados};

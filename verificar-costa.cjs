@@ -5,7 +5,7 @@ global.Bordo={estado:()=>({})};
 global.Era={mov:true};
 global.THREE=require('./assets/vendor/three.min.js');
 require('./mares-dados.js');
-require('./regioes.js');require('./materiais.js');require('./costa-arte.js');
+require('./regioes.js');require('./materiais.js');require('./fauna.js');require('./costa-arte.js');
 const sql=fs.readFileSync(__dirname+'/supabase/migrations/20261225010000_travessias.sql','utf8').replace(/\s/g,'');
 const ilhas=Object.keys(Portos);
 const fixos=[[0,28],[.32,26.3],[43,22],[37,22],[0,-38],[8.8,-7.52],[-9,-5.72],[48,22],[-1.4,20],[3.6,4.5],[-5,-4],[0,-47],[-26,22],[-28,-6],[18,27],[-5,31],[2.41,-12.5]];

@@ -24,7 +24,11 @@ window.CostaArte=(()=>{
  });
  // Agrupar as peças rígidas de cada osso sem perder as articulações.
  function estilizar(b,longe=false,qualidade=1){
-   if(b.mare){b.malha.castShadow=!longe&&qualidade>=2;return b}
+   if(b.mare){
+     b.malha.castShadow=!longe&&qualidade>=2;
+     if(b.vestes)b.vestes.castShadow=b.malha.castShadow;
+     return b
+   }
    const vivos=new Set([b.raiz,b.cabeca,b.tronco,b.echarpe,...b.pernas,...b.bracos,...b.joelhos,...b.cotovelos,b.cauda,...b.capas,...b.asas,...b.olhos]);
    if(!longe)for(const [m] of b.mechas)vivos.add(m);
    const grupos=new Map();
@@ -89,14 +93,15 @@ window.CostaArte=(()=>{
    const ocupado=(x,z,r)=>clareiras.some(([a,b])=>hypot(a-x,b-z)<r+(b===-47?5:1.75));
    const obst=[],moinhos=[],luzes=[],planos=new Map(),lotes=new Map(),temp=new T.Object3D();
    const geo={bloco:new T.BoxGeometry(),bola:new T.IcosahedronGeometry(1,qualidade===3?1:0),rocha:new T.DodecahedronGeometry(1),poste:new T.CylinderGeometry(1,1,1,7),pico:new T.CylinderGeometry(.015,1,1,9),tronco:new T.CylinderGeometry(.65,1,1,9),folha:new T.ConeGeometry(1,1,5),chao:new T.CircleGeometry(1,16)};
+   const volume=new T.SphereGeometry(1,qualidade>1?20:14,qualidade>1?13:9);
    const piso=baratie?'tabuas':campo||seco||neve||alto||zou?'terra':'pedra';
    const tintas=Materiais.preparar(qualidade,piso);
    geo.moita=tintas.moita;
    geo.piramide=new T.ConeGeometry(1,1,4);
-   geo.copa=new T.IcosahedronGeometry(1,qualidade>1?1:0);
+   geo.copa=new T.IcosahedronGeometry(1,qualidade>=3?2:1);
    const m=geo.copa.attributes.position;
    for(let i=0;i<m.count;i++){
-      const x=m.getX(i),y=m.getY(i),z=m.getZ(i),f=1+.11*sin(x*8+y*7-z*5);
+      const x=m.getX(i),y=m.getY(i),z=m.getZ(i),f=1+.143*sin(x*8+y*7-z*5)+.053*sin(z*14+x*9);
       m.setXYZ(i,f*x,f*y,f*z);geo.copa.attributes.normal.setXYZ(i,x,y,z)
    }
    function fixo(g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
@@ -108,7 +113,7 @@ window.CostaArte=(()=>{
    const bloco=(...a)=>fixo('bloco',...a),poste=(c,x,y,z,r,h,...a)=>fixo('poste',c,x,y,z,r,h,r,...a);
    function solto(pai,tipo,c,x,y,z,w,h,d){
      if(!planos.has(c))planos.set(c,new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));
-     const p=new T.Mesh(geo[tipo],planos.get(c));p.position.set(x,y,z);p.scale.set(w,h,d);pai.add(p);return p
+     const p=new T.Mesh(tipo==='bola'?volume:geo[tipo],planos.get(c));p.position.set(x,y,z);p.scale.set(w,h,d);pai.add(p);return p
    }
    const circulo=(x,z,r)=>obst.push({x,z,r});
    function agrupar(){
@@ -505,6 +510,11 @@ window.CostaArte=(()=>{
    function arvore(x,z,h){
      const y=nivel(x,z),r=h*.059;
      circulo(x,z,r);
+     obst[obst.length-1].copa=h;
+     for(let i=0;i<4;i++){
+       const a=1.57*i+x+z;
+       fixo('tronco',vigas,x+sin(a)*r*.78,y+r*.44,z+cos(a)*r*.78,r*.59,r*3.23,r*.59,-.47,a,.085)
+     }
      fixo('tronco',vigas,x,y+h*.32,z,r,h*.72,r,.03,.5,.052);
      if(neve||seco){
        for(let i=0;i<4;i++)fixo('pico',neve&&i%2===1?0xdfeef9:escolher(paleta),x,y+h*(.45+i*.126),z,h*(.244-.03*i),h*.448,h*(.244-.03*i));
@@ -512,7 +522,9 @@ window.CostaArte=(()=>{
        for(const k of [-1,1])fixo('tronco',madeira,x+r*k,y+h*.48,z,r*.57,h*.356,r*.6,0,.2,-k*.49);
        for(let j=0;j<7;j++){
           const t=j*2.39,sinA=sin(t),v=h*(.174+.081*rnd());
-          fixo('copa',escolher(paleta),x+sinA*h*.224,y+h*(.6+j*.046),z+cos(t)*h*.22,v,v*.88,v,.25,t,.12)
+          const folha=escolher(paleta);
+          fixo('copa',folha,x+sinA*h*.224,y+h*(.6+j*.046),z+cos(t)*h*.22,v,v*.88,v,.25,t,.12);
+          if(qualidade&&j<4)fixo('copa',folha,x+sinA*h*.338,y+h*(.531+j*.05),z+cos(t)*h*.35,v*.61,v*.51,v*.63,-.38,-t,.25)
        }
      }
    }
@@ -738,8 +750,9 @@ window.CostaArte=(()=>{
    const aves=[];
    if(Era.mov)for(let j=0;j<(qualidade?8:3);j++){
       const g=new T.Group();cena.add(g);
-      const asas=[-1,1].map(k=>solto(g,'folha',0xfff5dc,k*.38,0,0,.143,.93,.116));
-      aves.push({g,asas})
+      const ave=Fauna.criar('gaivota',g);
+      ave.mesh.castShadow=false;
+      aves.push({g,ave})
    }
    let halos;
    if(!campo){
@@ -768,11 +781,11 @@ window.CostaArte=(()=>{
       cena.add(halos)
    }
    function ambiente(t,dia){
-     for(const [i,{g,asas}] of aves.entries()){
+     for(const [i,{g,ave}] of aves.entries()){
         const a=t*.14+i*.22;
         g.position.set(6+cos(a)*(35+i*2),13+sin(t+i)+2*i,-17+sin(a)*21);
-        g.rotation.y=-a;
-        asas.forEach((o,j)=>o.rotation.z=(j?1:-1)*(1.48+.47*cos(t*4.61+i)))
+        g.rotation.set(-.083*cos(t+i),Math.atan2(-sin(a)*(35+i*2),cos(a)*21),.209+.083*sin(t+i),'YXZ');
+        ave.animar(t+i*1.31)
      }
      if(halos){
         halos.visible=dia<.9;
@@ -813,15 +826,15 @@ window.CostaArte=(()=>{
        ceu.material.uniforms.base.value.set(0x496190).lerp(cor(0xc9f5ff),dia).lerp(cor(0xffbc73),calor);
        cena.fog.color.copy(ceu.material.uniforms.base.value);
        luz.color.set(0x8899ea).lerp(cor(0xfff7e5),dia);
-       luz.groundColor.set(0x6877ae).lerp(cor(0xb8c8ec),dia);
-       luz.intensity=1.13+dia*.64;sol.intensity=.79+dia*1.75;
+       luz.groundColor.set(0x6877ae).lerp(cor(0x979fcb),dia);
+       luz.intensity=.93+dia*.32;sol.intensity=.99+dia*2.12;
        sol.color.set(0xb3c9fa).lerp(cor(0xffefd5),dia).lerp(cor(0xff9560),calor);
        mCel.uniforms.dia.value=dia;mar.material.uniforms.dia.value=dia;
        if(chuva)chuva.visible=['Chuva','Neve','Cinzas'].includes(clima);
      }
      const decorrido=clamp(t-ultimaChuva,0,.16);ultimaChuva=t;
      if(chuva?.visible){chuva.position.copy(p);const a=chuva.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,((a.getY(i)+20+(clima==='Chuva'?-14:-2.2)*decorrido+40)%40)-20);a.needsUpdate=true}
-     if(qualidade>=2&&t-ultimoSol>(qualidade===3?.073:.18)){renderer.shadowMap.needsUpdate=true;sol.position.set(p.x-36,p.y+52,p.z+28);sol.target.position.copy(p);ultimoSol=t}
+     if(qualidade>=2&&t-ultimoSol>(qualidade===3?.044:.107)){renderer.shadowMap.needsUpdate=true;sol.position.set(p.x-36,p.y+52,p.z+28);sol.target.position.copy(p);ultimoSol=t}
      ceu.position.copy(camera.position);ceu.material.uniforms.reloj.value=t;
      mar.material.uniforms.tempo.value=Era.mov?t:0;
      if(Era.mov)for(const m of moinhos)m.rotation.z=t*.39;

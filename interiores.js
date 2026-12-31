@@ -34,7 +34,7 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
    const gruta=!!dest.gruta,indice=dest.predio||0;
    const tipo=dest.chave;
    const taverna=tipo==='taverna',oficina=tipo==='forja',lar=tipo==='lar';
-   a??=ator();a.p.set(0,0,3.7);a.vel.setScalar(0);a.y=a.vy=0;a.o.rotation.y=Math.PI;
+   a??=ator();a.p.set(0,0,3.7);a.vel.setScalar(0);a.y=a.vy=a.ritmo=0;a.pouso=-1;a.o.rotation.y=Math.PI;
    a.o.scale.setScalar((a.b?.escalaRacial||1)*Math.min(.474,.68/a.tam));
    cena=new T.Scene();cam=new T.PerspectiveCamera(51,1,.05,64);
    cena.background=new T.Color(gruta?0x0a1120:0x181828);
@@ -212,17 +212,16 @@ window.Interiores=({T,render,ator,atendente,animar,usar,dizer,servico,voltar,dom
      !(local.gruta&&selos<3&&Math.abs(z+1.96)<.45&&Math.abs(x)<1.62)&&
      !paredes.some(b=>Math.abs(x-b.x)<b.w+.32&&Math.abs(z-b.z)<b.d+.32);
    const v=correr?7:4.7;
-   a.vel.set(dx*v,0,dz*v);
-   if(dx||dz){
-     const giro=Math.atan2(dx,dz)-a.o.rotation.y;
-     a.o.rotation.y+=Math.atan2(Math.sin(giro),Math.cos(giro))*(1-Math.exp(-19*dt))
-   }
-   const n=Math.ceil(dt/.024)||1;
+   const n=Math.ceil(dt/.0167)||1,intervalo=dt/n;
    for(let j=0;j<n;j++){
-     const x=p.x+dx*v*dt/n,z=p.z+dz*v*dt/n;
-     if(livre(x,p.z))p.x=x;
-     if(livre(p.x,z))p.z=z;
-     a.vy-=16*dt/n;a.y=Math.max(0,a.y+a.vy*dt/n);if(a.y===0)a.vy=0
+     Movimento.acelerar(a.vel,dx*v,dz*v,intervalo);
+     if(dx||dz)a.o.rotation.y=Movimento.orientar(a.o.rotation.y,Math.atan2(dx,dz),intervalo);
+     const x=p.x+a.vel.x*intervalo,z=p.z+a.vel.z*intervalo;
+     if(livre(x,p.z))p.x=x;else a.vel.x=0;
+     if(livre(p.x,z))p.z=z;else a.vel.z=0;
+     const noAr=a.y>0;
+     a.vy-=16*intervalo;a.y=Math.max(0,a.y+a.vy*intervalo);
+     if(!a.y){a.vy=0;if(noAr)a.pouso=tempo-(n-j-1)*intervalo}
    }
    animar(a,dt,tempo,chao);
    const distancia=o=>Math.hypot(p.x-o.x,p.z-o.z);

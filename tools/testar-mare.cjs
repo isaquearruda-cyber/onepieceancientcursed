@@ -1,6 +1,6 @@
 // Compatibilidade das malhas de Jogo.blend com o editor, o movimento e as linhagens.
 const assert=require('node:assert/strict'),fs=require('node:fs');
-global.window=global;global.THREE=require('../assets/vendor/three.min.js');
+global.window=global;require('../assets/characters/mare/oclusao.js');global.THREE=require('../assets/vendor/three.min.js');
 global.Era={p:{}};
 require('../equipagem.js');require('../movimento.js');require('../assets/characters/mare/elenco.js');require('../mare.js');
 require('../linhagens.js');require('../modelo.js');require('../costa-arte.js');
@@ -137,3 +137,114 @@ for(const nome of ['Tridente','Rifle de precisão','Pistola dupla','Arco longo',
  b.liberar()
 }
 console.log('Alinhamento da arma no instante do ataque verificado.');
+
+// Com a câmera virada ou o capitão em guarda, os dois punhos ainda devem
+// cruzar a linha de ataque. Repetir com a escala usada pela ilha.
+{
+ const b=Estaleiro.criar({porte:1},[],Linhagens.lista[0]);
+ const camera=new T.PerspectiveCamera(),cena=new T.Scene(),efeito=Movimento.efeitos(cena);
+ b.raiz.scale.multiplyScalar(.474);b.raiz.rotation.y=1.07;
+ cena.add(b.raiz);
+ for(let i=0;i<3;i++){
+   const a=Movimento.iniciar(b,1+i*.41);
+   for(const d of [-.058,-.028,0]){
+     Movimento.passos(b,0,0,0,0,0,b.raiz.rotation.y,{pronto:1});
+     Movimento.pose(b,a.contato+d);
+     efeito.atualizar(b,a.contato+d,camera,true)
+   }
+   const mao=b.juntas[i%2?'HandL':'HandR'];
+   const local=b.raiz.worldToLocal(mao.localToWorld(new T.Vector3(0,-.15,.06)));
+   assert(local.z>1.26&&Math.abs(local.x)<.22,'Soco fora do centro '+i);
+   const rastro=cena.children.find(o=>o.renderOrder===4);
+   assert(rastro.visible&&rastro.geometry.attributes.position.array.every(Number.isFinite));
+   efeito.atualizar(b,a.contato+.35,camera,true);
+   assert.equal(rastro.visible,false)
+ }
+ efeito.liberar();assert.equal(cena.children.length,1);
+ // Ao caminhar e correr, o apoio avança menos de 6 cm em relação ao chão.
+ b.raiz.rotation.y=0;
+ for(const vel of [4.36,8.7]){
+   const apoio=[],altura=[];
+   for(let i=0;i<60;i++){
+      const f=i*2*Math.PI/60;
+      b.raiz.position.z=f*vel/Movimento.cadencia(b,vel);
+      Movimento.passos(b,f,1,vel,0,vel,0);
+      const pe=b.juntas.FootR.getWorldPosition(new T.Vector3());
+      if(i>=2&&i<=15)apoio.push(pe.z);
+      altura.push(pe.y)
+   }
+   assert(Math.max(...apoio)-Math.min(...apoio)<.06,'Deslizamento '+vel);
+   assert(Math.max(...altura)-Math.min(...altura)>.11,'Falta elevação do pé')
+ }
+ b.liberar()
+}
+console.log('Linha dos socos, rastro, apoio e elevação dos pés passaram.');
+
+// Amostrar também a troca de apoio e a costura da volta completa.
+{
+ const b=Estaleiro.criar({porte:1},[],Linhagens.lista[0]);
+ b.raiz.scale.multiplyScalar(.474);
+ for(const vel of [1.4,4.36,6,8.7]){
+    let anterior,maior=0;
+    for(let i=0;i<=360;i++){
+       Movimento.passos(b,i*Math.PI/180,Math.min(1,vel/2.55),vel,0,vel,0);
+       const x=b.joelhos[0].rotation.x;
+       if(i)maior=Math.max(maior,Math.abs(x-anterior));
+       anterior=x
+    }
+    assert.ok(maior<.05,'Salto angular no joelho a '+vel+' m/s: '+maior)
+ }
+ b.liberar();
+ const sinal=Movimento.orientar(Math.PI-.02,-Math.PI+.1,1/60);
+ assert(sinal>Math.PI-.02&&sinal<Math.PI+.1);
+ const percurso=[];
+ for(const fps of [30,60,120]){
+   const v=new T.Vector3();
+   let z=0;
+   for(let i=0;i<fps*2;i++){
+      Movimento.acelerar(v,0,i<fps?4.36:0,1/fps);
+      z+=v.z/fps;
+      if(i===0)assert(v.z>0&&v.z<4.36);
+      if(i===fps)assert(v.z>0&&v.z<4.36)
+   }
+   assert.equal(v.z,0);percurso.push(z)
+ }
+ assert(Math.max(...percurso)-Math.min(...percurso)<.01);
+ assert.equal(Movimento.aterrissar(0),0);
+ assert.equal(Movimento.aterrissar(.066),1);
+ assert.equal(Movimento.aterrissar(.28),0);
+}
+console.log('Continuidade dos joelhos, meia-volta, pouso e frenagem a 30, 60 e 120 Hz verificados.');
+
+// Os dados de luz precisam acompanhar o arquivo de geometria e a troca de cortes.
+for(const [id,fonte] of Object.entries(MareDados)){
+ const n=fonte.partes.reduce((s,p)=>s+p.n,0);
+ assert.equal(Buffer.from(OclusaoMare[id],'base64').length,n,'Gerar oclusão para '+id)
+}
+for(const oficio of ['guia','correio','medica','Batedor','Cartógrafa','Moleiro','Socorrista','Ferreiro']){
+ const conf=Mare.figurino(oficio,2,'foosha');
+ assert.deepEqual(conf,Mare.figurino(oficio,2,'foosha'));
+ const b=Estaleiro.criar(conf,[],Linhagens.lista[0]);
+ assert.equal(b.vestes.skeleton,b.malha.skeleton);
+ const g=b.vestes.geometry;
+ assert(g.attributes.skinIndex.array.every(i=>i<b.malha.skeleton.bones.length));
+ assert(g.attributes.skinWeight.array.some(v=>v>0&&v<1),'Transição da manga na clavícula');
+ const golpe=Movimento.iniciar(b,1);
+ for(const t of [0,1,golpe.contato,1+golpe.duracao]){
+   Movimento.passos(b,t*9,1,6,0,6,0);Movimento.pose(b,t);
+   b.raiz.updateMatrixWorld(true);
+   const p=new THREE.Vector3();
+   for(let j=0;j<g.attributes.position.count;j+=31){
+     b.vestes.getVertexPosition(j,p);
+     assert(p.length()<9,'Posição inválida no figurino de '+oficio)
+   }
+ }
+ const exp=b.malha.geometry.attributes.expressao;
+ assert.equal(exp.itemSize,3);
+ assert(exp.array.some((x,i)=>i%3===2&&x>.2));
+ b.raiz.traverse(o=>{
+    if(o.isMesh)assert(o.geometry.attributes.position.array.every(Number.isFinite),oficio)
+ });
+ b.liberar()
+}
+console.log('Mapas de oclusão e figurinos dos moradores validados.');

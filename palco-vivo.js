@@ -123,10 +123,9 @@
      for(const y of [.14,1.54])cubo(mastil,0,y,-4.13,4,.175,1.24);
      for(let j=0;j<6;j++){
        const peixe=new T.Group();cena.add(peixe);peixe.position.set(1.39*Math.cos(2.4*j),.44+j*.16,-3.56);
-       const cor=[oro,0xff7347,acu][j%3];
-       bola(cor,0,0,0,.124,peixe).scale.x=1.65;
-       tubo(cor,-.24,0,0,.134,.15,.022,peixe).rotation.z=-1.57;
-       bola(negro,.11,.038,.1,.029,peixe);animais.push(peixe)
+       const modelo=Fauna.criar('peixe'+j%3,peixe);
+       peixe.rotation.y=Math.PI/2;
+       animais.push({peixe,modelo})
      }
      for(const x of [5.48,7.13]){
        cubo(mastil,x,.32,-4,1.16,.64,1.21);
@@ -147,7 +146,7 @@
       const p=b.raiz;p.scale.multiplyScalar(.52);p.position.set(x,0,z);cena.add(p);
       const sombra=tubo(0x68342a,x,.022,z,.48*b.altura,.02);sombra.scale.z=.74;
       const l=etiqueta(p,nome,b.altura*2.43,principal);
-      return {p,b,l,sombra,x,z,vida:100,anim:0,pisada:0,ataque:0,defesa:0,esquiva:0,efeito:0}
+      return {p,b,l,sombra,x,z,vida:100,anim:0,ataque:0,defesa:0,esquiva:0,efeito:0}
    }
    const eu=pessoa(Era.nome,Estaleiro.aparencia(),Linhagens.atual().nome,treino?-2.1:0,.1,true);
    const rival=treino?pessoa('Corsário do sul',{roupa:'#9f2338',cabelo:'#743327',chapeu:2,acessorio:4,pele:'#cb8254'},'Oni',2.1,.1):null;
@@ -212,13 +211,15 @@
      if(livre(x,p.z))p.x=x;if(livre(p.x,z))p.z=z;
    }
    const direcao=()=>[Number(teclas.has('d'))-Number(teclas.has('a')),Number(teclas.has('s'))-Number(teclas.has('w'))];
+   const traco=treino?Movimento.efeitos(cena):null;
    function lutar(tipo){
      const t=tempo(),p=pos(eu),q=pos(rival);
      if(fim||t-eu.ataque<.32||eu.esquiva>t||eu.defesa>t)return;
      const [x,z]=direcao(),dx=x||z?x:p.x-q.x,dz=x||z?z:p.z-q.z;
      if(tipo==='esquiva'){
         const f=2.1/Math.max(.1,Math.hypot(dx,dz));
-        for(let j=0;j<10;j++)mover(eu,p.x+dx*f/10,p.z+dz*f/10);
+        eu.desvio={x:dx*f,z:dz*f,fracao:0,inicio:t};
+        eu.b.acao=null;
         alvo=null;eu.esquiva=t+.39;eu.ataque=t;Era.som('passo');return
      }
      if(tipo==='aparar'){eu.defesa=t+.53;eu.ataque=t;dizer('Guarda erguida',.48);return}
@@ -236,6 +237,7 @@
      if(dist(p,q)>raio){combo=0;dizer(caixas.length?'Cobertura quebrada!':'Chegue mais perto.',.8);return}
      energia=Math.min(3,energia+(haki?0:1));
      rival.vida-=haki?31:6+combo*2;rival.efeito=contato+.24;
+     traco.acertar(contato,p,q,.47,haki||combo===3);
      dizer(haki?'Haki · onda de impacto':'Sequência ×'+combo,.86);
      mover(rival,q.x+(q.x-p.x)*.29,q.z+(q.z-p.z)*.29)
      };
@@ -272,7 +274,7 @@
    on(window,'blur',()=>teclas.clear());
    function ia(t,dt){
      const q=pos(rival),p=pos(eu),dx=p.x-q.x,dz=p.z-q.z,delta=dist(q,p);
-     rival.p.rotation.y=Math.atan2(dx,dz);eu.p.rotation.y=Math.atan2(-dx,-dz);
+     virar(rival,Math.atan2(dx,dz),dt);virar(eu,Math.atan2(-dx,-dz),dt);
      if(perigo&&t>perigo){
        perigo=0;limiteIA=t+1.05;rival.anim=t+.32;
        if(eu.defesa>t&&delta<2.3){rival.vida-=16;energia=Math.min(3,energia+1);dizer('Contra-ataque perfeito!',1);onda(q,1.1,oro)}
@@ -285,7 +287,6 @@
          const v=2.42*dt/delta,x=q.x,z=q.z;
          mover(rival,q.x+dx*v,q.z+dz*v);
          if(Math.hypot(q.x-x,q.z-z)<.4*dt)mover(rival,q.x-Math.sign(q.x)*dt*1.5,q.z-Math.sign(q.z)*dt*2.3);
-         rival.pisada+=dt*10
        }
      }
      if(!perigo)rival.l.textContent='Corsário do sul';
@@ -313,11 +314,13 @@
    }
    function animar(a,t,dt){
      const {b,p}=a;
-     const andar=(a.pisada||0)!==(a.anterior||0)&&a.pisada!==0;
-     a.anterior=a.pisada;
      const taxa=1-Math.exp(-14*dt);
-     a.ritmo=(a.ritmo||0)+(Number(andar)-(a.ritmo||0))*taxa;
-     a.fase=(a.fase||0)+dt*9.6*a.ritmo/Math.pow(b.altura,.28);
+     const dx=(p.position.x-(a.ultimoX??p.position.x))/Math.max(.001,dt);
+     const dz=(p.position.z-(a.ultimoZ??p.position.z))/Math.max(.001,dt);
+     a.ultimoX=p.position.x;a.ultimoZ=p.position.z;
+     const vel=Math.hypot(dx,dz);
+     a.ritmo=(a.ritmo||0)+(Math.min(1,vel/2.55)-(a.ritmo||0))*taxa;
+     a.fase=(a.fase||0)+dt*Movimento.ritmo(b,vel);
      const v=a.ritmo,f=a.fase,golpe=b.mare?0:Math.sin(Math.PI*limite((a.anim-t)/.34,0,1)),def=b.mare?0:Number(a.defesa>t);
      for(let j=0;j<2;j++){
         const k=j?1:-1,passo=Math.sin(f)*k*v,dobra=.064+Math.max(0,-Math.cos(f)*k)*v*.84;
@@ -333,23 +336,28 @@
      b.cabeca.rotation.y=-b.tronco.rotation.y*.59;
      b.tronco.position.y=b.base+(Era.mov?.017*Math.cos(t*3):0)-.061*v*Math.abs(Math.sin(f));
      if(Era.mov){
+       for(const [j,[mecha,inicio]] of b.mechas.entries())mecha.rotation.z=inicio+Math.sin(t*3.3-j*.19)*(.03+v*.076);
        for(const olho of b.olhos)olho.scale.y=.09+.91*Math.min(1,Math.abs(t%4-2)*13);
        b.asas.forEach((asa,i)=>asa.rotation.y=Math.sin(t*3)*.23*(i===0?-1:1))
      }
      if(b.mare){
        for(const [j,br] of b.bracos.entries())br.rotation.z=(j?1:-1)*.106;
-       Movimento.passos(b,f,v,1,Math.sin(p.rotation.y),Math.cos(p.rotation.y),p.rotation.y);
-       Movimento.pose(b,t,Number(a.defesa>t))
+       b.tronco.position.y=b.base+(Era.mov?.017*Math.cos(t*3):0);
+       Movimento.passos(b,f,v,vel,dx,dz,p.rotation.y,{dt,pronto:treino&&!fim?1:0,tempo:Era.mov?t:0,inclinacao:a.efeito>t?-.28:0,
+          esquiva:Math.sin(Math.PI*limite((a.esquiva-t)/.39,0,1))});
+       a.guarda=(a.guarda||0)+(Number(a.defesa>t)-(a.guarda||0))*(-Math.expm1(-23*dt));
+       Movimento.pose(b,t,a.guarda)
      }
      b.mover?.(Era.mov?t:0);
      p.position.y+=(Number(a.esquiva>t)*.22-p.position.y)*taxa;
      a.sombra.position.set(p.position.x,.022,p.position.z)
    }
-   let frame,anterior=0,anteriorSala=-1,arranque=0;
+   let frame,anterior=0,anteriorSala=-1;
+   const velocidade=new T.Vector3();
    const mira=new T.Vector3(),destinoCam=new T.Vector3();
    function renderizar(ms){
      frame=requestAnimationFrame(renderizar);
-     if(document.hidden||ms-anterior<[16,15,11,7][nivel])return;
+     if(document.hidden||ms-anterior<6.55)return;
      const dt=Math.min(.065,(ms-anterior)/1000),t=ms/1000;
      anterior=ms;
      if(Era.mov){
@@ -357,19 +365,37 @@
        if(nivel)for(let i=0;i<ondas.count;i++)ondas.setZ(i,.29*Math.sin(t+ondas.getX(i))+.23*Math.sin(ondas.getY(i)*1.32+t*1.83));
        ondas.needsUpdate=true;
        espuma.forEach((o,i)=>{o.position.x-=dt*(.7+i%4*.4);if(o.position.x<-27)o.position.x=27;o.position.y=-1.02+.17*Math.sin(t*2+i)});
-       animais.forEach((o,i)=>{o.position.x=Math.cos(.91*t+i)*1.52;o.scale.x=Math.sin(.91*t+i)>0?-1:1});
+       animais.forEach(({peixe,modelo},i)=>{
+         const a=t*(.63+i*.047)+i*2.4;
+         peixe.position.set(1.46*Math.cos(a),.433+i*.165+.042*Math.cos(2*a),-3.457+.166*Math.sin(a));
+         peixe.rotation.y=Math.atan2(-1.46*Math.sin(a),.166*Math.cos(a));
+         modelo.animar(t+i)
+       });
      }
      const p=pos(eu),[x,z]=direcao();
      let dx=alvo?alvo.x-p.x:x,dz=alvo?alvo.z-p.z:z;
      const distancia=Math.hypot(dx,dz);
-     if(!fim&&distancia>.08){
-        arranque+=dt*14;const passo=Math.min(dt*5.15*Math.min(1,arranque),distancia)/distancia;
-        mover(eu,p.x+dx*passo,p.z+dz*passo);eu.pisada+=dt*12;
-        virar(eu,Math.atan2(dx,dz),dt);
-        if(visita&&t>ultimoEnvio){
+     if(!fim&&eu.desvio){
+        velocidade.setScalar(0);
+        const d=eu.desvio,u=limite((t-d.inicio)/.294,0,1),f=u*(2-u),n=Math.max(1,Math.ceil((f-d.fracao)*10));
+        for(let j=0;j<n;j++)mover(eu,p.x+d.x*(f-d.fracao)/n,p.z+d.z*(f-d.fracao)/n);
+        d.fracao=f;if(u===1)eu.desvio=null
+     }else if(!fim){
+        const n=Math.max(1,Math.ceil(dt/.0167)),h=dt/n;
+        const fator=distancia>.08?Math.min(5.15/distancia,alvo?10:Infinity):0;
+        if(alvo&&!fator){alvo=null;velocidade.setScalar(0)}
+        for(let j=0;j<n;j++){
+          Movimento.acelerar(velocidade,dx*fator,dz*fator,h);
+          if(!treino&&fator)eu.p.rotation.y=Movimento.orientar(eu.p.rotation.y,Math.atan2(dx,dz),h);
+          const ax=p.x,az=p.z;
+          mover(eu,p.x+velocidade.x*h,p.z+velocidade.z*h);
+          if(ax===p.x)velocidade.x=0;
+          if(az===p.z)velocidade.z=0
+        }
+        if(fator&&visita&&t>ultimoEnvio){
           document.dispatchEvent(new CustomEvent('passo3d',{detail:[50+p.x*5.8,p.z<0?39:72]}));ultimoEnvio=t+.15
         }
-     }else{arranque=0;eu.pisada=0;alvo=null}
+     }else{velocidade.setScalar(0);alvo=null}
      if(!fim&&treino){if(eu.contato&&t>=eu.instante){eu.contato(t);eu.contato=null}ia(t,dt);animar(rival,t,dt)}
      if(!treino){
         sala=(p.z>0?3:0)+(p.x<-2.62?0:p.x>2.62?2:1);
@@ -390,18 +416,20 @@
      for(const m of membros.values())if(m.p.visible){
         const o=pos(m),x=m.x-o.x,z=m.z-o.z;
         if(Math.hypot(x,z)>.046){
-           virar(m,Math.atan2(x,z),dt);m.pisada+=dt*9;o.x+=x*dt*3;o.z+=z*dt*3
-        }else{virar(m,0,dt);m.pisada=0}
+           virar(m,Math.atan2(x,z),dt);o.x+=x*dt*3;o.z+=z*dt*3
+        }else virar(m,0,dt)
         animar(m,t,dt)
      }
      animar(eu,t,dt);
+     if(traco)traco.atualizar(eu.b,t,camera,Era.mov);
      if(pulso.visible){pulso.scale.setScalar(tamanho*Math.max(.03,(t-eco)*2.48));if(t-eco>.4)pulso.visible=false}
      const centro=treino&&!fim?(p.x+pos(rival).x)/2:p.x;
-     const lejos=zoom?Math.max(5,5*eu.b.altura):camera.aspect<1?(lobby?12.6:9.6):12.5;
+     const lejos=zoom?Math.max(5,5*eu.b.altura):treino?Math.max(6.7,5.5*eu.b.altura,5.45*rival.b.altura):camera.aspect<1?(lobby?12.6:9.6):12.5;
      const distCam=treino&&!fim?Math.max(lejos,(Math.abs(p.x-pos(rival).x)+2.3)*1.18/camera.aspect):lejos;
      const cx=limite(centro,-8,8)*(lobby&&camera.aspect>1&&!zoom?.12:.86),cz=(treino&&!fim?(p.z+pos(rival).z)/2:p.z)*.74;
      const cameraSuave=destinoCam.y?1-Math.exp(-10*dt):1;
-     camera.position.lerp(destinoCam.set(cx,distCam*.68+1,cz+distCam*.79),cameraSuave);
+     const recuo=treino&&!fim?Math.max(0,rival.efeito-t,eu.efeito-t):0;
+     camera.position.lerp(destinoCam.set(cx,distCam*(treino?.425:.68)+1,cz+distCam*(treino?.935:.79)+recuo),cameraSuave);
      mira.lerp(destinoCam.set(cx,1,cz),cameraSuave);camera.lookAt(mira);
      render.render(cena,camera);
      for(const {p:o,l,h} of rotulos){
@@ -418,7 +446,7 @@
    frame=requestAnimationFrame(renderizar);
    d.addEventListener('close',()=>{
      cancelAnimationFrame(frame);clearInterval(rolar);controle.abort();
-     const descartar=new Set();cena.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.isMesh){descartar.add(o.geometry);descartar.add(o.material)}});
+     const descartar=new Set();cena.traverse(o=>{if(o.isSkinnedMesh)descartar.add(o.skeleton);if(o.isMesh){descartar.add(o.geometry);descartar.add(o.material)}});
      descartar.forEach(a=>a.dispose());render.dispose();render.forceContextLoss()
    },{once:true})
  }

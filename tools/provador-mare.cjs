@@ -7,13 +7,21 @@ const css=':root{--enseada:'+fundo+'}\n'+ler('inicio.css').replace(/url\((assets
  if(f.endsWith('/enseada.webp'))return 'var(--enseada)';
  return 'url(data:font/woff2;base64,'+fs.readFileSync(f).toString('base64')+')'
 });
-const html=ler('Estudio-Mare/Anime/Provador.html')
- .replace(/<link rel="stylesheet" [^>]+>/,()=>'<style>'+css+'</style>')
+function incorporar(fonte){
+ return fonte
  .replace(/<script src="\.\.\/\.\.\/([^?"]+)(?:\?[^"]+)?"><\/script>/g,
    (_,f)=>'<script>\n'+ler(f).replace(/<\/script/ig,'<\\/script')+'\n</script>')
  .replace('</html>',()=>'<!--\n'+['assets/vendor/three-LICENSE.txt','assets/fonts/barlow-condensed/OFL.txt']
    .map(ler).join('\n').replaceAll('-->','-- >')+'\n-->\n</html>');
-if(/<script src=|<link rel="stylesheet"|url\(assets/.test(html))throw Error('Recurso externo no provador');
+ }
+const html=incorporar(ler('Estudio-Mare/Anime/Provador.html')
+ .replace(/<link rel="stylesheet" [^>]+>/,()=>'<style>'+css+'</style>'));
+const vitrine=incorporar(ler('Estudio-Mare/Anime/Mostruario.html')
+ .replace(/url\(\.\.\/\.\.\/(assets\/[^)]+)\)/g,(_,f)=>'url(data:font/woff2;base64,'+fs.readFileSync(f).toString('base64')+')'));
+if(/<script src=|<link rel="stylesheet"|url\((?:\.\.\/\.\.\/)?assets/.test(html+vitrine))throw Error('Recurso externo na prévia');
+fs.mkdirSync('previas/luz',{recursive:true});
+fs.writeFileSync('previas/luz/Mostruario.html',vitrine);
+console.log('Mostruário portátil em previas/luz/Mostruario.html');
 fs.mkdirSync('previas/mare',{recursive:true});
 fs.writeFileSync('previas/mare/Provador.html',html);
 console.log('Provador portátil em previas/mare/Provador.html');

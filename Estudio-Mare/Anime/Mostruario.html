@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maré · Personagens e fauna</title>
+<style>
+@font-face{font-family:Barlow;src:url(../../assets/fonts/barlow-condensed/extrabold-italic.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#0c1824;color:#fbf1de;font:15px system-ui;min-height:100svh;display:grid;grid-template-columns:234px 1fr}
+aside{background:linear-gradient(140deg,#152d3d,#0b1522);padding:20px;display:flex;flex-direction:column;border-right:1px solid #bcd9db25}
+small{font-size:11px;font-weight:750;letter-spacing:.18em;color:#ffcd76;text-transform:uppercase}
+h1,h2{font:40px/1 Barlow,sans-serif;margin:6px 0 22px}
+h2{font-size:clamp(28px,4vw,60px);margin:6px 0;text-shadow:0 4px 16px #06121d}
+button{cursor:pointer;border:1px solid #bedce139;color:inherit;background:#0f202ceb;border-radius:9px;padding:11px 15px;font:650 14px system-ui;white-space:nowrap}
+button:hover,button:focus-visible{border-color:#ffe5a2;color:#ffe5a2}
+button[aria-pressed=true]{background:#ffca68;color:#1a202d;border-color:#ffdd9d}
+nav{display:flex;gap:4px;flex-direction:column}
+nav button{text-align:left;background:transparent;font-weight:500;border-color:transparent;padding:9px}
+nav button span{display:inline-block;min-width:32px;font-size:11px;opacity:.72;font-variant-numeric:tabular-nums}
+main{min-width:0;min-height:570px;position:relative;isolation:isolate;background:radial-gradient(ellipse at 53% 48%,#546a81 0%,#304457 36%,#172a3b 65%,#0b1a2a 100%)}
+canvas{display:block;touch-action:none;cursor:grab;position:absolute;inset:0}
+canvas:active{cursor:grabbing}
+header{position:absolute;top:5%;left:5%;pointer-events:none}
+footer{position:absolute;left:0;right:0;bottom:18px;text-align:center}
+footer div{display:flex;justify-content:center;gap:7px}
+p{font-size:13px;color:#c7d6db;margin:10px 0 0}
+@media(max-width:760px),(max-height:720px){
+ body{grid-template-columns:100%;grid-template-rows:auto 1fr}aside{padding:7px 8px}aside>small,h1{display:none}
+ nav{flex-direction:row;overflow-x:auto;scrollbar-width:thin}nav button{padding:9px 12px}nav button span{display:none}
+ main{min-height:440px}header{top:4%}footer{bottom:10px}
+ footer button{padding:9px 10px;font-size:12px}p{font-size:12px}
+}
+</style>
+</head>
+<body>
+<aside><small>Estúdio Maré</small><h1>Elenco &amp; fauna</h1><nav aria-label="Modelos"></nav></aside>
+<main>
+<header aria-live="polite"><small id="tipo"></small><h2></h2></header>
+<footer><div><button id="mov" aria-pressed="false">Correr</button><button id="ataque">Atacar</button><button id="zoom" aria-pressed="false">Detalhes</button><button id="luz" aria-pressed="false">Luar</button></div>
+<p>Arraste para girar · Use as setas para trocar</p></footer>
+</main>
+<script>window.Era={p:{},mov:!matchMedia('(prefers-reduced-motion: reduce)').matches}</script>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../equipagem.js?v=brisa1"></script>
+<script src="../../movimento.js?v=vento1"></script>
+<script src="../../linhagens.js?v=mare1"></script>
+<script src="../../assets/characters/mare/elenco.js?v=mare1"></script>
+<script src="../../assets/characters/mare/oclusao.js?v=luz1"></script>
+<script src="../../mare.js?v=luz1"></script>
+<script src="../../modelo.js?v=luz1"></script>
+<script src="../../fauna.js?v=luz1"></script>
+<script>
+(()=>{
+ const $=s=>document.querySelector(s),T=THREE;
+ const opcoes=[
+  ['Capitão','Jogador',{}],['Nara','Guia',Mare.figurino('guia')],
+  ['Ivo','Mensageiro',Mare.figurino('correio')],['Mina','Médica',Mare.figurino('medica')],
+  ['Ferreiro','Oficina',Mare.figurino('Ferreiro',3,'foosha')],
+  ['Lobo da neve','Drum','lobo'],['Javali das colinas','Foosha','javali'],
+  ['Javali de sela','Montaria','montaria'],['Sáurio jovem','Little Garden','saurio'],
+  ['Serpente','Recifes','serpente'],['Escorpião','Alabasta','escorpiao'],
+  ['Gaivota','Cais','gaivota'],['Peixe tropical','Aquário','peixe0']
+ ];
+ const cena=new T.Scene(),cam=new T.PerspectiveCamera(27,1,.012,80);
+ const render=new T.WebGLRenderer({antialias:true,alpha:true});
+ const palco=$('main'),tela=render.domElement;palco.prepend(tela);
+ const sol=new T.DirectionalLight(0xffe8cc,2.28),lua=new T.DirectionalLight(0xa9ceff,2.14);
+ const ceu=new T.HemisphereLight(0xe4f5ff,0xf1c8b3,1.27);
+ sol.position.set(-3,7,5);lua.position.set(4,5,-4);cena.add(ceu,sol,lua);
+ Mare.contatos(cena,[[0,0,1,.7]]);
+ const sombra=cena.children.at(-1);
+ const faixa=Movimento.efeitos(cena);
+ let atual,grupo,b,fera,r,centro,meta,angulo=.41,alvo=.41,inclinacao=.108,aproximacao=0;
+ let correndo=false,detalhes=false,luar=false,t=0,antes=0,ritmo=0,vel=0,fase=0,instante=-1,voa;
+ const botao=(s,v)=>$(s).setAttribute('aria-pressed',String(v));
+ function escolher(i){
+    if(grupo){cena.remove(grupo);b?.liberar();fera?.liberar()}
+    if(b){b.acao=null;faixa.atualizar(b,t,cam,false)}
+    b=fera=null;atual=(i+opcoes.length)%opcoes.length;
+    const [nome,papel,ficha]=opcoes[atual];
+    $('h2').textContent=nome;$('#tipo').textContent=papel;
+    document.querySelectorAll('nav button').forEach((e,j)=>e.setAttribute('aria-pressed',String(j===atual)));
+    $('nav button[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+    voa=atual>10;
+    $('#ataque').hidden=voa;
+    $('#mov').textContent=voa?'Animar':'Correr';correndo=voa&&Era.mov;botao('#mov',correndo);
+    fase=ritmo=vel=aproximacao=0;instante=-1;detalhes=false;botao('#zoom',false);inclinacao=.108;
+    if(typeof ficha==='string'){
+      grupo=new T.Group();fera=Fauna.criar(ficha,grupo);
+      alvo=.84;r=[3.35,3.33,3.38,4.42,3.84,4.05,1.6,.53][atual-5];
+      centro=voa?0:ficha==='escorpiao'?.81:.96;
+      meta=voa?0:ficha==='lobo'||ficha==='serpente'||ficha==='saurio'?1.31:.874
+    }else{
+      b=Estaleiro.criar(ficha,[],Linhagens.lista[0]);grupo=b.raiz;alvo=.39;
+      r=b.medidas.topo*1.015;centro=b.medidas.topo*.49;meta=b.medidas.topo-.694
+    }
+    angulo=alvo;grupo.rotation.y=angulo;cena.add(grupo);
+    sombra.visible=!voa;sombra.scale.set(b?1.25:.93,1,b?1:2.24)
+ }
+ opcoes.forEach(([nome],i)=>{
+    const a=document.createElement('button');
+    a.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+nome;
+    a.onclick=()=>escolher(i);$('nav').append(a)
+ });
+ $('#mov').onclick=()=>botao('#mov',correndo=!correndo);
+ $('#ataque').onclick=()=>{if(b)Movimento.iniciar(b,t);else instante=t+.74};
+ $('#zoom').onclick=()=>botao('#zoom',detalhes=!detalhes);
+ $('#luz').onclick=()=>{
+   luar=!luar;botao('#luz',luar);
+   sol.color.set(luar?0x8bb9ff:0xffe8cc);sol.intensity=luar?.68:2.28;
+   ceu.intensity=luar?.51:1.27;lua.intensity=luar?4:2.14;
+   palco.style.background=luar?'radial-gradient(ellipse,#203956,#07121e)':''
+ };
+ addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();escolher(atual+(e.key==='ArrowRight'?1:-1))}});
+ let dedo;
+ tela.onpointerdown=e=>{dedo=[e.clientX,e.clientY];tela.setPointerCapture(e.pointerId)};
+ tela.onpointermove=e=>{
+   if(!dedo)return;
+   alvo+=(e.clientX-dedo[0])*.011;
+   inclinacao=Math.max(-.25,Math.min(.73,inclinacao+(e.clientY-dedo[1])*.006));
+   dedo=[e.clientX,e.clientY]
+ };
+ tela.onlostpointercapture=()=>dedo=null;
+ function tamanho(){
+    const w=palco.clientWidth,h=palco.clientHeight;
+    cam.aspect=w/h;cam.updateProjectionMatrix();render.setPixelRatio(Math.min(2,devicePixelRatio,Math.sqrt(2150000/(w*h))));render.setSize(w,h)
+ }
+ new ResizeObserver(tamanho).observe(palco);
+ escolher(0);tamanho();
+ function quadro(ms){
+   const dt=Math.min(.08,(ms-antes)*.001);antes=ms;t+=dt;
+   const k=-Math.expm1(-15*dt);
+   angulo+=(alvo-angulo)*k;grupo.rotation.y=angulo;
+   aproximacao+=(Number(detalhes)-aproximacao)*k;
+   const d=r*(1.41+((b?.476:.82)-1.41)*aproximacao)/(.48*Math.min(1,cam.aspect*(b?1.61:1.024)));
+   const altura=centro+(meta-centro)*aproximacao-.023*r;
+   cam.position.set(0,altura+d*Math.sin(inclinacao),d*Math.cos(inclinacao));
+   cam.lookAt(0,altura,0);
+   vel+=((correndo?(b?8.7:3.32):0)-vel)*k;
+   if(b){
+     ritmo+=(Math.min(1,vel/2.55)-ritmo)*k;fase+=dt*Movimento.ritmo(b,vel);
+     b.echarpe.rotation.x=-.32-.69*ritmo;
+     b.tronco.position.y=b.base+.016*Math.sin(t*2.4);
+     Movimento.passos(b,fase,ritmo,vel,0,vel,0,{tempo:t,dt,escala:.474});
+     Movimento.pose(b,t);b.mover(t);faixa.atualizar(b,t,cam,Era.mov)
+   }else{
+     const disparo=instante>=0&&t>=instante;
+     fera.animar(voa&&!correndo?0:t,0,disparo||instante<0?0:instante,disparo,vel,dt);
+     if(disparo)instante=-1
+   }
+   render.render(cena,cam);requestAnimationFrame(quadro)
+ }
+ requestAnimationFrame(quadro)
+})();
+</script>
+</body>
+</html>

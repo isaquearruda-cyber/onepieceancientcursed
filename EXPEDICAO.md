@@ -2,7 +2,13 @@
 
 ## Testar movimento e equipamento
 
-Abra o [provador portátil](previas/mare/Provador.html) no navegador. Ele funciona offline. Experimente Punhos livres e acione Atacar quatro vezes em sequência. Depois compare com Tridente, Pistola dupla ou Martelo de guerra. Arraste o personagem para ver o alcance de lado. As escolhas no provador ficam separadas da ficha.
+No [mostruário 3D](previas/luz/Mostruario.html), escolha um personagem ou animal, gire a câmera e mude a luz. Para conferir as mudanças em imagens lado a lado, abra o [antes e depois](previas/luz/Comparar.html). Os dois arquivos funcionam offline.
+
+Abra o [provador portátil](previas/mare/Provador.html) no navegador. Ele funciona offline. Escolha **Punhos livres**, arraste o personagem para vê-lo de lado e use **Correr** para conferir as passadas. Use **Parar** e acione **Atacar** quatro vezes em sequência para ver os dois punhos, o gancho e o chute. Depois compare com Tridente, Pistola dupla ou Martelo de guerra. As escolhas no provador ficam separadas da ficha.
+
+A [prévia das animações](previas/ressaca/movimentos.mp4) foi renderizada em um cenário de teste com o modelo e os movimentos do jogo. As capturas de [Foosha](previas/ressaca/foosha.png) e do [Faroleiro da Névoa](previas/ressaca/faroleiro.png) mostram a câmera do jogo.
+
+Em combate na ilha, pressione **F** para fixar a mira. Segurar **J** prepara o golpe e soltar executa o ataque. Use **R** para o golpe forte direto. Durante o preparo do inimigo, o círculo interno se expande até alcançar a borda no instante do ataque. Use **Q** para aparar ou **K** para esquivar. Saia da área roxa e salte sobre a onda azul.
 
 No jogo, equipe uma peça no [inventário](inventario.html) e use Inspecionar em 3D. As peças do armazém usam as mesmas malhas no provador e nas mãos, ombros, torso ou cinto do personagem. Para falar com os moradores, aproxime-se, pressione **E** e escolha um destino.
 

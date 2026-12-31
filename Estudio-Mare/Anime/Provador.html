@@ -24,7 +24,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #54dcc8;outline-offs
 #armario button{background:#f0b853;color:#111e32;border:none;border-radius:6px;padding:10px 14px;font:800 16px Barlow,sans-serif}
 #armario button:last-child{background:#214761;color:#fff}
 #armario button:hover{filter:brightness(1.16)}
-#armario div{display:flex;gap:6px}
+#armario div{display:flex;gap:6px}#armario button[aria-pressed]{color:#98f6ec;background:#11394a;border-color:#43bcb4}#armario button[aria-pressed=true]{background:#6be2da;color:#102b41}
 @media(max-width:870px){#armario{grid-template-columns:repeat(2,minmax(0,1fr))}#armario div{grid-column:1/-1}#armario button{flex:1}}
 @media(max-width:720px){
  main{padding:16px 12px 36px}header p{font-size:12px;max-width:44%}
@@ -43,18 +43,19 @@ button:focus-visible,select:focus-visible{outline:3px solid #54dcc8;outline-offs
 <label>Roupa<select name="roupa"></select></label>
 <label>Acessório<select name="acessorio"></select></label>
 <label>Navegação<select name="naval"></select></label>
-<div><button type="button" data-gesto="ataque">Atacar</button><button type="button" data-gesto="pesado">Golpe forte</button></div>
+<div><button type="button" aria-pressed="false" data-gesto="correr">Correr</button><button type="button" data-gesto="ataque">Atacar</button><button type="button" data-gesto="pesado">Golpe forte</button></div>
 </section>
 <div><label for="raca">Raça</label><select id="raca"></select></div>
 <section id="criador" aria-label="Personalização do personagem"></section>
 </main>
 <script src="../../equipagem.js?v=brisa1"></script>
-    <script src="../../movimento.js?v=brisa1"></script>
+    <script src="../../movimento.js?v=vento1"></script>
     <script src="../../assets/vendor/three.min.js"></script>
 <script src="../../linhagens.js?v=mare1"></script>
 <script src="../../assets/characters/mare/elenco.js?v=mare1"></script>
-<script src="../../mare.js?v=brisa1"></script>
-<script src="../../modelo.js?v=brisa1"></script>
+    <script src="../../assets/characters/mare/oclusao.js?v=luz1"></script>
+<script src="../../mare.js?v=luz1"></script>
+<script src="../../modelo.js?v=luz1"></script>
 <script>
 const seletor=document.getElementById('raca');
 for(const info of Linhagens.lista)seletor.add(new Option(info.nome,info.nome));
@@ -72,7 +73,13 @@ Estaleiro.editor(document.getElementById('criador'),null,{
  itens:()=>campos.filter(c=>c.value).map(c=>({equipado:c.name,nome:c.value})),
  conectar:(trocar,agir)=>{
    armario.onchange=trocar;
-   for(const b of armario.querySelectorAll('button'))b.onclick=()=>agir(b.dataset.gesto)
+   for(const b of armario.querySelectorAll('button'))b.onclick=()=>{
+     const correndo=agir(b.dataset.gesto);
+     if(b.dataset.gesto==='correr'){
+       b.setAttribute('aria-pressed',String(correndo));
+       b.textContent=correndo?'Parar':'Correr'
+     }
+   }
  }
 });
 document.querySelector('label[for=raca]').textContent='Escolha a linhagem';

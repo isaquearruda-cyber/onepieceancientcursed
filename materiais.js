@@ -54,7 +54,9 @@ window.Materiais=(()=>{
              float contato=texture2D(sombraSolo,(praia.xz+vec2(128.,115.))/212.).r;
              float manchas=dot(grama.rgb,vec3(.51,.31,.18));
              diffuseColor.rgb*=.69+.48*manchas+.29*(grao.b-.45)+.12*(grao.a-.5);
-             diffuseColor.rgb*=mix(vec3(.64,.74,.88),vec3(1.),contato);
+             float sombra=mix(contato*contato,contato,smoothstep(.32,.77,grama.g+.29*grao.g));
+             diffuseColor.rgb*=mix(vec3(.33,.46,.69),vec3(1.),sombra);
+             diffuseColor.rgb*=.83+.22*smoothstep(.23,.62,grama.r+.28*grama.g);
              diffuseColor.rgb+=mix(vec3(.026,.038,.004),vec3(.086,.056,.021),solo)*smoothstep(.58,.83,grao.g);
              diffuseColor.rgb*=mix(vec3(.57,.69,.79),vec3(1.),smoothstep(.08,1.4,praia.y));
              ${piso==='tabuas'?`
@@ -70,25 +72,31 @@ window.Materiais=(()=>{
              float distBorda=length(max(quina-.315,vec2(0.)));
              float junta=smoothstep(.119,.172,distBorda);
              float pedra=texture2D(trama,(floor(ladrilho)+.5)/256.).g;
-             float relevoPiso=.91+pedra*.15+.11*smoothstep(.054,.12,distBorda)-.42*junta;
-             float trilha=smoothstep(.25,.91,rua+grama.g*.27-.14)*(1.-smoothstep(10.,29.,length(praia.xz)));
+             float relevoPiso=.79+pedra*.28+.18*smoothstep(.065,.121,distBorda)-.59*junta;
+             float trilha=smoothstep(.25,.91,rua+grama.g*.27-.14)*(1.-smoothstep(19.,34.,length(praia.xz)));
              diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*relevoPiso+vec3(.044,.045,.041)*(1.-junta),trilha);
              `:''}
              diffuseColor.rgb*=.91+.18*smoothstep(.16,.63,texture2D(trama,praia.xz*.004+vento*.00065).r);
           `:tipo==='copa'?`
-             vec2 uv=praia.xy*.35+vec2(.14,.23)*praia.z;
-             vec4 camada=texture2D(trama,uv);
-             float folha=dot(camada.gb,vec2(.64,.36));
-             float luzFolha=clamp(.45+.56*detalhe.y+folha*.51-.27,.0,1.);
-             diffuseColor.rgb*=mix(vec3(.26,.45,.54),vec3(1.31,1.15,.86),luzFolha)*(.72+.5*folha);
-             diffuseColor.rgb+=vec3(.105,.125,.02)*smoothstep(.55,.73,folha)*luzFolha;
-             if(abs(dot(normalize(vNormal),normalize(vViewPosition)))<.4-folha*.48)discard;
+             vec2 uv=vec2(praia.x*.62+praia.z*.43,praia.y-.33*praia.x+.46*praia.z);
+             vec4 camada=texture2D(trama,uv*.21);
+             vec4 fino=texture2D(trama,uv.yx*.54);
+             float folha=dot(camada.rgb,vec3(.24,.48,.28))+.32*(fino.g-.5);
+             float luzFolha=smoothstep(-.58,.81,detalhe.y+(folha-.5)*1.67);
+             diffuseColor.rgb*=mix(vec3(.17,.356,.51),vec3(1.41,1.21,.78),luzFolha)*(.65+.49*folha);
+             diffuseColor.rgb+=vec3(.143,.158,.044)*smoothstep(.56,.71,folha)*luzFolha;
+             float limbo=abs(dot(normalize(vNormal),normalize(vViewPosition)));
+             if(limbo<.72-folha*.95)discard;
           `:move?`
              diffuseColor.rgb*=mix(vec3(.18,.32,.39),vec3(1.57,1.3,.87),smoothstep(-.47,.4,detalhe.y));
           `:`
              vec2 uv=(abs(normalize(vNormal).y)>.77?praia.xz:vec2(praia.x+praia.z,praia.y));
              vec4 gr=texture2D(trama,uv*vec2(.088,.34));
-             float fibra=texture2D(trama,vec2(uv.x*.04,uv.y*.65+gr.r*.021)).g;
+             float fibra=texture2D(trama,vec2(uv.x*.06,uv.y*.53+gr.r*.028)).g;
+             ${tipo==='tronco'?`vec2 casca=vec2(atan(detalhe.x,detalhe.z),praia.y);
+             float vertical=texture2D(trama,casca*vec2(.23,.018)).g;
+             fibra=vertical;
+             diffuseColor.rgb*=.67+.51*vertical+.114*sin(21.*casca.x+gr.g*3.);`:''}
              diffuseColor.rgb*=(.786+.15*gr.g+.21*fibra+.11*(gr.a-.5))*(.943+.13*gr.r);
              diffuseColor.rgb*=mix(.78,1.,smoothstep(-.5,.28,detalhe.y));
              ${tipo==='bloco'?`float vidro=step(diffuseColor.r,.04)*step(.101,diffuseColor.b)*step(diffuseColor.g,.164);
@@ -113,6 +121,15 @@ window.Materiais=(()=>{
        const n=q>0?512:256,buffer=new Uint8Array(n*n);buffer.fill(255);
        const f=n/212;
        for(const a of obst){
+          if(a.copa){
+             // Meia-sombra das copas também nos aparelhos sem mapa de sombras.
+             const cx=f*(a.x+128+a.copa*.314),cy=f*(a.z+115-a.copa*.247),r=f*a.copa*.56;
+             for(let j=Math.max(0,floor(cy-r));j<Math.min(n,cy+r);j++)
+             for(let i=Math.max(0,floor(cx-r));i<Math.min(n,cx+r);i++){
+               const u=((i-cx)**2+(j-cy)**2)/(r*r);
+               if(u<1)buffer[j*n+i]=Math.min(buffer[j*n+i],255*(.31+.69*u*u))
+             }
+          }
           const x=f*(a.x+128),y=f*(a.z+115),w=f*(a.w||a.r*1.64+.18),h=f*(a.d||a.r*1.64+.18);
           for(let j=Math.max(0,floor(y-h-3*f));j<Math.min(n,y+h+3*f);j++)
           for(let i=Math.max(0,floor(x-w-3*f));i<Math.min(n,x+w+3*f);i++){

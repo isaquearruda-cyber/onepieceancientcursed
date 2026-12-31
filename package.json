@@ -9,6 +9,7 @@
     "test:jogo": "node tools/testar-jogabilidade.cjs && node tools/testar-jogabilidade.cjs mar && node tools/testar-jogabilidade.cjs naval",
     "test:mare": "node tools/testar-jogabilidade.cjs mare",
     "preparar:mare": "node tools/preparar-mare.cjs",
+    "iluminar:mare": "node tools/iluminar-mare.cjs",
     "provador:mare": "node tools/provador-mare.cjs"
   },
   "keywords": [],

@@ -41,7 +41,11 @@ window.LenteCosta=(render,cena,camera,qualidade)=>{
       vec3 c=cor(v),a=cor(v+vec2(px.x,0.)),b=cor(v-vec2(px.x,0.)),s=cor(v+vec2(0.,px.y)),t=cor(v-vec2(0.,px.y));
       vec3 y=vec3(.2126,.7152,.0722);
       float contraste=max(abs(dot(a-b,y)),abs(dot(s-t,y)));
-      c=mix(c,(a+b+s+t)*.25,.39*smoothstep(.105,.48,contraste));
+      // Seguir o contorno em vez de desfocar os detalhes dos dois lados.
+      vec2 gradiente=vec2(dot(a-b,y),dot(s-t,y));
+      vec2 tangente=vec2(-gradiente.y,gradiente.x)/max(.001,length(gradiente));
+      vec2 vizinho=px*tangente*.81;
+      c=mix(c,.5*(cor(v+vizinho)+cor(v-vizinho)),.51*smoothstep(.079,.38,contraste));
       float z=profundidade(v);
       if(z<55.){
         vec2 d=px*clamp(.12/(z*px.y),2.5,17.);
@@ -50,7 +54,15 @@ window.LenteCosta=(render,cena,camera,qualidade)=>{
           o+=contato(d*vec2(.28,.095),z)+contato(d*vec2(-.095,.28),z);
           o*=.76;
         #endif
-        c*=1.-min(.32,.083*o)*(1.-smoothstep(22.,55.,z));
+        c*=1.-min(.34,.091*o)*(1.-smoothstep(22.,55.,z));
+        // Linha interna de espessura em pixels. Distância relativa para não
+        // riscar as superfícies contínuas do piso e os objetos no horizonte.
+        vec2 h=px*1.035;
+        vec2 dx=vec2(h.x,0.),dy=vec2(0.,h.y);
+        float viz=max(max(profundidade(v+dx),profundidade(v-dx)),
+                      max(profundidade(v+dy),profundidade(v-dy)));
+        float tinta=smoothstep(.052,.159,(viz-z)/max(1.,z))*(1.-smoothstep(9.,31.,z));
+        c=mix(c,c*vec3(.43,.425,.526),tinta);
       }
       vec2 r=px*5.8;
       vec3 brilho=texture2D(luz,v).rgb*2.;
