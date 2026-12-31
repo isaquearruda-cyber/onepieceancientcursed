@@ -24,6 +24,7 @@ Rio, Kael e Atlas são as três bases do editor. Os seis físicos usam essas mal
 ## Manutenção
 
 - Depois de exportar novos GLBs, execute `npm run preparar:mare` na raiz do projeto para atualizar `assets/characters/mare/elenco.js`. O conversor verifica a hierarquia e a ordem dos ossos.
+- Execute `npm run distancia:mare` depois de atualizar o elenco. O Meshoptimizer gera `assets/characters/mare/distancia.js` com índices simplificados para personagens distantes da câmera na ilha. Os dois níveis compartilham atributos e esqueleto. O navegador não precisa carregar o Meshoptimizer.
 - Depois de atualizar o elenco ou alterar a geometria da fauna, execute `npm run iluminar:mare` para gerar `assets/characters/mare/oclusao.js`. A oclusão é calculada em repouso e depende da ordem dos vértices. Publique esse arquivo junto com o elenco e a fauna correspondentes.
 - Execute `npm run provador:mare` para atualizar o provador e o mostruário portáteis depois de mudar a arte ou o editor. Esse comando preserva as capturas históricas da comparação.
 - Use `npm test`, `npm run test:rede`, `npm run test:mare` e `npm run test:jogo` para conferir os modelos, o banco descartável e as cenas com uma ficha de teste.

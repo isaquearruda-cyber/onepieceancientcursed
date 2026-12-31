@@ -9,6 +9,8 @@
     "test:jogo": "node tools/testar-jogabilidade.cjs && node tools/testar-jogabilidade.cjs mar && node tools/testar-jogabilidade.cjs naval",
     "test:mare": "node tools/testar-jogabilidade.cjs mare",
     "preparar:mare": "node tools/preparar-mare.cjs",
+    "distancia:mare": "node tools/distancia-mare.cjs",
+    "previa:ilha": "node tools/previa-ilha.cjs",
     "iluminar:mare": "node tools/iluminar-mare.cjs",
     "provador:mare": "node tools/provador-mare.cjs"
   },
@@ -17,6 +19,7 @@
   "license": "ISC",
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "meshoptimizer": "0.24.0",
     "playwright": "^1.61.1"
   }
 }

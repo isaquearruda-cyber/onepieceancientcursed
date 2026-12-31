@@ -108,6 +108,8 @@
  eu.o.rotation.y=PI+eixo;
  const cameraAlvo=vec(),camPos=vec(),traco=Movimento.efeitos(cena);
  let enquadrar=0,ombro=0,anguloLuta=0,afastamento=1,piso=null,distanciaLivre=null;
+ const inercia=new T.Vector2();
+ let azimute=null,inclinacao=null;
  function atualizarCamera(dt){
     const suave=1-Math.exp(-11*dt);
     afastamento+=(zoom*(1+max(0,eu.vel.length()-4.36)*.012)-afastamento)*suave;
@@ -121,29 +123,49 @@
     // Abrir o ângulo quando o rival fica encoberto pelas costas do capitão.
     const alinhado=perto?limite((4.6-distancia(p,travado.p))*.47,0,1):0;
     anguloLuta+=(alinhado-anguloLuta)*min(1,dt*4);
-    const yaw=eixo+min(.82,camera.aspect*.83)*anguloLuta;
+    // O controle já orienta o movimento neste quadro. A câmera absorve ruído
+    // do ponteiro e acompanha o corpo com uma pequena folga ao frear.
+    const resposta=Era.mov?1-Math.exp(-43*dt):1;
+    azimute=azimute===null||!Era.mov?eixo:virar(azimute,eixo,resposta);
+    inclinacao=inclinacao===null?elevacao:inclinacao+(elevacao-inclinacao)*resposta;
+    const yaw=azimute+min(.82,camera.aspect*.83)*anguloLuta;
     const chao=p.y-eu.y;
     piso=piso===null||Math.abs(chao-piso)>1.7?chao:piso+(chao-piso)*suave;
     const y=piso+eu.y*.69+altura*(.668+.09*ombro);
     const lado=ombro*altura*min(.57,camera.aspect*.49);
-    cameraAlvo.set(p.x+lado*cos(yaw),y,p.z-lado*sin(yaw));
-    // Verificar o trajeto completo da câmera, incluindo o deslocamento sobre o ombro.
-    const offsetX=lado*cos(yaw),offsetZ=-lado*sin(yaw);
-    const dx=sin(yaw)*cos(elevacao),dz=cos(yaw)*cos(elevacao);
+    const arrasto=Era.mov&&!perto ? .034 : 0;
+    const k=1-Math.exp(-8.5*dt);
+    inercia.x+=(-eu.vel.x*arrasto-inercia.x)*k;
+    inercia.y+=(-eu.vel.z*arrasto-inercia.y)*k;
+    const offsetX=lado*cos(yaw)+inercia.x,offsetZ=-lado*sin(yaw)+inercia.y;
+    cameraAlvo.set(p.x+offsetX,y,p.z+offsetZ);
+    const dx=sin(yaw)*cos(inclinacao),dz=cos(yaw)*cos(inclinacao);
     let distCam=r;
+    const invX=1/(dx||1e-9),invZ=1/(dz||1e-9),dir2=dx*dx+dz*dz;
+    // Entrada e saída exatas do raio da câmera nas caixas e troncos.
+    // O ponto de contato não salta de um passo de amostragem para o outro.
     for(const a of ilha.obst){
-      if(a.morto||Math.abs(p.x-a.x)>r+9||Math.abs(p.z-a.z)>r+9)continue;
-      for(let f=.54;f<=distCam+.23;f+=.23){
-         const u=p.x+offsetX+dx*f-a.x,v=p.z+offsetZ+dz*f-a.z;
-         if(a.w?Math.abs(u)<a.w+.35&&Math.abs(v)<a.d+.35:u*u+v*v<(a.r+.27)**2){
-            distCam=max(.64,f-.32);break
-         }
+      if(a.morto||Math.abs(p.x-a.x)>r+max(9,a.w||a.r)||Math.abs(p.z-a.z)>r+max(9,a.d||a.r))continue;
+      const x=a.x-cameraAlvo.x,z=a.z-cameraAlvo.z;
+      let inicio,fim;
+      if(a.w){
+         const w=a.w+.35,h=a.d+.35;
+         const tx=(x-w)*invX,tx2=(x+w)*invX,tz=(z-h)*invZ,tz2=(z+h)*invZ;
+         inicio=max(min(tx,tx2),min(tz,tz2));
+         fim=min(max(tx,tx2),max(tz,tz2));
+      }else{
+         const proj=x*dx+z*dz,cruz=x*dz-z*dx;
+         const delta=dir2*(a.r+.27)**2-cruz*cruz;
+         if(delta<0)continue;
+         const raiz=Math.sqrt(delta);
+         inicio=(proj-raiz)/dir2;fim=(proj+raiz)/dir2
       }
+      if(inicio<=fim&&fim>=.54)distCam=min(distCam,max(.64,inicio-.226))
     }
     // Recuo suave ao sair de trás de uma árvore ou da soleira de uma casa.
     distanciaLivre=distanciaLivre===null?distCam:min(distCam,distanciaLivre+(distCam-distanciaLivre)*suave);
     distCam=distanciaLivre;
-    camPos.set(cameraAlvo.x+dx*distCam,y+sin(elevacao)*distCam,cameraAlvo.z+dz*distCam);
+    camPos.set(cameraAlvo.x+dx*distCam,y+sin(inclinacao)*distCam,cameraAlvo.z+dz*distCam);
     for(let j=1;j<=8;j++){
        const f=j/8,solo=ilha.altura(cameraAlvo.x+dx*distCam*f,cameraAlvo.z+dz*distCam*f);
        camPos.y=max(camPos.y,y+(solo+.33-y)/f)
@@ -176,6 +198,7 @@
     const {b,o,p:q}=a,m=b.medidas,vel=a.vel.length(),suave=1-Math.exp(-13*dt);
     a.ritmo??=0;a.ritmo+=(min(1,vel/2.55)-a.ritmo)*suave;
     const naSela=a===eu&&montado;
+    const chao=solo??ilha.altura(q.x,q.z);
     const v=naSela?0:a.ritmo,passada=sin(a.fase),correndo=limite((vel-4)/4,0,1);
     const curva=b.mare?0:sin(PI*limite((t-a.atacou)/(a.pesado?.59:.415),0,1));
     a.defesaVisual=(a.defesaVisual||0)+(Number(a.guarda>t)-(a.defesaVisual||0))*(1-Math.exp(-dt*22));
@@ -226,6 +249,7 @@
        o.rotation.x=.16*dobra;
        b.tronco.position.y=b.base+respira;
        Movimento.passos(b,a.fase,v,vel,a.vel.x,a.vel.z,o.rotation.y,{
+         terreno:solo==null&&!naSela&&(a===eu||distancia(p,q)<10)?ilha.altura:null,chao,
          dt,salto:saltando,pouso,esquiva:dobra,curvaGiro:a.inclinar,inclinacao:b.tronco.rotation.z,pronto:a.pronto,tempo:Era.mov?t:0
        });
        const cargaVisual=a===eu&&carregou>=0?limite((tempo-carregou)*6.7,0,1):0;
@@ -240,8 +264,7 @@
          b.cabeca.rotation.x+=limite((a.h-eu.h)*.41,-.24,.24)*interesse+.023*sin(t*2.23+a.fuso)
        }
     }
-    b.mover?.(Era.mov?t:0);
-    const chao=solo??ilha.altura(q.x,q.z);
+    b.mover?.(Era.mov?t:0,Era.mov?a.inclinar:0);
     q.y=chao+a.y;a.sombra.position.set(q.x,chao+.055,q.z);
     if(solo!=null)return;
     a.sombra.rotation.x=-PI/2+atan2(ilha.altura(q.x,q.z-.28)-ilha.altura(q.x,q.z+.28),.56);
@@ -337,22 +360,13 @@
     const a=modelo(pos(x,z),Mare.figurino(k),Linhagens.ler('Humano'));
     const v=reg(k,nome,x,z,'pessoa',2.17);v.ator=a;v.p=v.placa.p=a.p;a.o.rotation.y=i===0?.29:-.16
  }
- const ouro=0xf7bc42,caixa=0x844536,ferro=0x272639;
+ const ouro=0xf7bc42,caixa=0x844536;
  function objeto(pai,tipo,c,...val){return ilha.solto(pai,tipo,c,...val)}
  function adicionarTesouro(i,x,z){
     const chave='achado'+i;
     const grupo=new T.Group();grupo.position.copy(pos(x,z));cena.add(grupo);
     const bau=i<3;
-    if(bau){
-       objeto(grupo,'bloco',caixa,0,.4,0,1.14,.75,.78);
-       for(const k of [-1,1])objeto(grupo,'bloco',ouro,k*.37,.4,0,.117,.776,.83);
-       objeto(grupo,'bloco',ferro,0,.41,.403,1.14,.093,.04);objeto(grupo,'bloco',ouro,0,.448,.44,.192,.21,.045)
-    }else if(i%2){
-       for(let j=0;j<6;j++)objeto(grupo,'pico',j%2?0x57b547:0x91d848,sin(j)*.14,.28,cos(j)*.14,.122,.65,.13).rotation.z=sin(j)*.48;
-       objeto(grupo,'bola',0xff5b49,0,.56,0,.14,.09,.14)
-    }else{
-       for(let j=0;j<4;j++)objeto(grupo,'tronco',j%2?0x379bb7:0x80d6dd,sin(j)*.2,.22,cos(j)*.12,.161,.46+j*.13,.152).rotation.z=cos(j)*.491
-    }
+    grupo.add(Paisagem.achado(bau?'bau':i%2?'erva':'minerio'));
     const v=reg(chave,bau?'Abrir baú':i%2?'Colher ervas':'Extrair minério',x,z,'recurso',1.32);
     v.objeto=grupo;v.indice=i;saques.push(v)
  }
@@ -1018,7 +1032,7 @@
  }
  function sairFoto(){
     if(!foto)return;
-    eixo=foto.eixo;elevacao=foto.elevacao;zoom=foto.zoom;foto=null;limpar();fotoUi.hidden=true;mundo.classList.remove('foto')
+    azimute=inclinacao=null;eixo=foto.eixo;elevacao=foto.elevacao;zoom=foto.zoom;foto=null;limpar();fotoUi.hidden=true;mundo.classList.remove('foto')
  }
  fotoUi.onclick=e=>{
     if(!foto)return;
@@ -1149,7 +1163,7 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden){salvar();limpar()}});
  let salvoEm=0;
  function quadro(ms){
-    if(ms-ultimo<6.55||document.hidden||gl.isContextLost())return requestAnimationFrame(quadro);
+    if(ms<=ultimo||document.hidden||gl.isContextLost())return requestAnimationFrame(quadro);
     const real=min(.16,(ms-ultimo)/1000);
     const pausa=min(real,pausaImpacto);
     pausaImpacto-=pausa;
@@ -1195,7 +1209,9 @@
     }
     if(tempo-salvoEm>5){salvar();salvoEm=tempo;recursos()}
     traco.atualizar(eu.b,tempo,camera,Era.mov);
-    dispersar(dt);desenhar();
+    dispersar(dt);
+    for(const a of criados)if(a!==eu&&a.o.visible)a.b.distanciaCamera?.(a.p.distanceTo(camera.position));
+    desenhar();
     if(primeiro&&!gl.isContextLost()){
        primeiro=false;
        setTimeout(()=>$('#chegando').style.opacity=0,1980);

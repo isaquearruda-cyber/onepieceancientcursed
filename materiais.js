@@ -23,14 +23,14 @@ window.Materiais=(()=>{
     t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;
     return t
  }
- function preparar(q,piso='terra'){
+ function preparar(q,piso='terra',lampioes=false){
     const ruido={value:mapa()},reloj={value:0},iluminacao={value:1};
     const tintas=new Map();
     function pintar(mat,tipo){
-       mat.customProgramCacheKey=()=>tipo==='terra'?tipo+piso:tipo;
+       mat.customProgramCacheKey=()=>tipo==='terra'?tipo+piso+lampioes:tipo;
        mat.onBeforeCompile=shader=>{
           Object.assign(shader.uniforms,{trama:ruido,vento:reloj,solAlto:iluminacao});
-          const move=tipo==='folha'||tipo==='moita'||tipo==='copa';
+          const move=tipo==='folha'||tipo==='copa';
           shader.vertexShader='varying vec3 praia; varying vec3 detalhe; uniform float vento;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
               #include <begin_vertex>
               detalhe=position;
@@ -41,13 +41,34 @@ window.Materiais=(()=>{
               praia=(modelMatrix*globalPos).xyz;
               ${move?`float onda=sin(praia.x*.48+praia.z*.32+vento*1.91)+.41*sin(praia.z*1.28+vento*3.54);
               transformed.x+=onda*${tipo==='copa'?'.023*(.85+position.y)':'.36*max(0.,position.y+.5)'};
-              transformed.z+=.01*onda;`:''}
+              transformed.z+=.01*onda;
+              ${tipo==='copa'?`
+              #ifdef USE_INSTANCING
+                vec3 origem=(modelMatrix*instanceMatrix[3]).xyz;
+                float raio=length(instanceMatrix[0].xyz);
+                transformed*=smoothstep(1.24+raio*.84,3.7+raio*.86,distance(origem,cameraPosition));
+              #endif`:''}`:''}
           `);
+          if(tipo==='frondes'){
+             shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
+             #ifdef USE_INSTANCING
+               vec3 centro=(modelMatrix*instanceMatrix*vec4(0.,.651,0.,1.)).xyz;
+               float h=length(instanceMatrix[1].xyz);
+               float vis=smoothstep(1.56+h*.23,3.95+h*.21,length(centro-cameraPosition));
+               transformed.x+=.008*sin(vento*1.52+praia.z*.76+praia.x)*length(position.xz)*4.;
+               transformed=mix(vec3(0.,.66,0.),transformed,vis);
+             #endif
+             #include <project_vertex>`);
+          }
           if(tipo==='terra'){
              shader.vertexShader='attribute float trilho; varying float rua;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrua=trilho;');
              shader.fragmentShader='varying float rua;\n'+shader.fragmentShader
           }
-          const textura=tipo==='terra'?`
+          const textura=tipo==='frondes'?`
+             if(length(vViewPosition)<2.53)discard;
+             vec2 neve=texture2D(trama,vec2(praia.x+praia.z*.4,praia.y)*.121).rg;
+             diffuseColor.rgb*=.838+.214*neve.r+.12*neve.g;
+          `:tipo==='terra'?`
              vec4 grama=texture2D(trama,praia.xz*.095);
              vec4 grao=texture2D(trama,praia.xz*.51);
              float solo=clamp(2.4*(diffuseColor.r-diffuseColor.g)+.32,0.,1.);
@@ -76,21 +97,38 @@ window.Materiais=(()=>{
              float trilha=smoothstep(.25,.91,rua+grama.g*.27-.14)*(1.-smoothstep(19.,34.,length(praia.xz)));
              diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*relevoPiso+vec3(.044,.045,.041)*(1.-junta),trilha);
              `:''}
-             diffuseColor.rgb*=.91+.18*smoothstep(.16,.63,texture2D(trama,praia.xz*.004+vento*.00065).r);
+             vec2 sombraNuvem=texture2D(trama,praia.xz*.007+vento*.00096).rg;
+             float nuvem=smoothstep(.29,.76,sombraNuvem.x+.21*sombraNuvem.y);
+             diffuseColor.rgb*=mix(vec3(.666,.846,1.06),vec3(1.071,1.07,.949),nuvem);
+             ${lampioes?`
+             float dz=min(min(abs(praia.z+22.),abs(praia.z+6.)),min(abs(praia.z-12.),abs(praia.z-20.)));
+             vec2 lampiao=vec2(abs(praia.x)-4.7,dz);
+             float luzAmarela=exp(-dot(lampiao,lampiao)*.138)*(1.-smoothstep(.33,.79,solAlto));
+             diffuseColor.rgb+=vec3(1.2,.373,.037)*luzAmarela;
+             `:''}
           `:tipo==='copa'?`
+             if(length(vViewPosition)<1.65)discard;
              vec2 uv=vec2(praia.x*.62+praia.z*.43,praia.y-.33*praia.x+.46*praia.z);
              vec4 camada=texture2D(trama,uv*.21);
              vec4 fino=texture2D(trama,uv.yx*.54);
              float folha=dot(camada.rgb,vec3(.24,.48,.28))+.32*(fino.g-.5);
-             float luzFolha=smoothstep(-.58,.81,detalhe.y+(folha-.5)*1.67);
-             diffuseColor.rgb*=mix(vec3(.17,.356,.51),vec3(1.41,1.21,.78),luzFolha)*(.65+.49*folha);
-             diffuseColor.rgb+=vec3(.143,.158,.044)*smoothstep(.56,.71,folha)*luzFolha;
+             float luzFolha=smoothstep(-.68,.81,detalhe.y+(folha-.5)*1.49);
+             diffuseColor.rgb*=mix(vec3(.18,.47,.71),vec3(1.32,1.19,.74),luzFolha)*(.71+.42*folha);
+             diffuseColor.rgb+=vec3(.064,.103,.027)*smoothstep(.49,.62,folha)*luzFolha;
+             diffuseColor.rgb+=vec3(.008,.042,.046)*(1.-luzFolha);
              float limbo=abs(dot(normalize(vNormal),normalize(vViewPosition)));
-             if(limbo<.72-folha*.95)discard;
+             if(limbo<.75-folha*.85)discard;
           `:move?`
              diffuseColor.rgb*=mix(vec3(.18,.32,.39),vec3(1.57,1.3,.87),smoothstep(-.47,.4,detalhe.y));
           `:`
              vec2 uv=(abs(normalize(vNormal).y)>.77?praia.xz:vec2(praia.x+praia.z,praia.y));
+             ${tipo==='rocha'?`
+             vec2 bloco=texture2D(trama,uv*.055).rg;
+             float musgo=smoothstep(.277,.57,detalhe.y+.59*(bloco.x-.5));
+             float estrato=smoothstep(.39,.51,fract(praia.y*1.96+bloco.x*1.51+bloco.y*.229));
+             diffuseColor.rgb*=.63+bloco.y*.32+.234*estrato;
+             diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,1.29,.51)+vec3(.036,.054,.002),musgo*.68);
+             `:''}
              vec4 gr=texture2D(trama,uv*vec2(.088,.34));
              float fibra=texture2D(trama,vec2(uv.x*.06,uv.y*.53+gr.r*.028)).g;
              ${tipo==='tronco'?`vec2 casca=vec2(atan(detalhe.x,detalhe.z),praia.y);
@@ -103,7 +141,7 @@ window.Materiais=(()=>{
              vec3 canto=smoothstep(vec3(.467),vec3(.499),abs(detalhe));
              float aresta=max(0.,canto.x+canto.y+canto.z-1.);
              diffuseColor.rgb*=1.+aresta*mix(-.115,.18,smoothstep(-.25,.3,detalhe.y));
-             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.92,.81,.187)*(.8+.34*gr.r),vidro*(1.-smoothstep(.26,.74,solAlto)));`:''}
+             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(2.95,1.09,.227)*(.8+.34*gr.r),vidro*(1.-smoothstep(.26,.74,solAlto)));`:''}
           `;
           shader.fragmentShader='varying vec3 praia; varying vec3 detalhe; uniform sampler2D trama; uniform sampler2D sombraSolo; uniform float vento; uniform float solAlto;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+textura);
           if(tipo==='terra')shader.uniforms.sombraSolo={value:oclusao}
@@ -111,8 +149,8 @@ window.Materiais=(()=>{
     }
     function material(k){
        if(!tintas.has(k)){
-          const m=new T.MeshLambertMaterial({side:T.DoubleSide,flatShading:false});
-          tintas.set(k,['copa','folha','moita','tronco','bloco','poste','rocha'].includes(k)?pintar(m,k):m)
+          const m=new T.MeshLambertMaterial({side:T.DoubleSide,flatShading:false,vertexColors:k==='frondes'});
+          tintas.set(k,['copa','folha','tronco','bloco','poste','rocha','frondes'].includes(k)?pintar(m,k):m)
        }
        return tintas.get(k)
     }
@@ -140,14 +178,7 @@ window.Materiais=(()=>{
        oclusao=new T.DataTexture(buffer,n,n,T.RedFormat);
        oclusao.minFilter=oclusao.magFilter=T.LinearFilter;oclusao.needsUpdate=true
     }
-    const pos=[],idx=[];
-    for(let j=0;j<9;j++){
-       const a=j*2.3999,x=sin(a),z=cos(a),r=.35+j*.081,b=pos.length/3;
-       pos.push(r*x-.12*z,-.5,r*z+.12*x,r*x+.12*z,-.5,r*z-.12*x,x*(r+.19),.04,z*(r+.19),x*(r+.48),.51-.15*cos(j*2),z*(r+.48));
-       idx.push(b,b+1,b+2,b+2,b+1,b+3)
-    }
-    const moita=new T.BufferGeometry();moita.setAttribute('position',new T.Float32BufferAttribute(pos,3));moita.setIndex(idx);moita.computeVertexNormals();
-    return {moita,sombras,material,pintar,ruido,atualizar(t,dia){reloj.value=t;iluminacao.value=dia}}
+    return {get oclusao(){return oclusao},sombras,material,pintar,ruido,atualizar(t,dia){reloj.value=t;iluminacao.value=dia}}
  }
  return {preparar}
 })();

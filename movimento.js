@@ -71,6 +71,14 @@ window.Movimento=(()=>{
    const correr=b.pique,apoio=.407-.123*correr;
    const mov=v*(1-salto)*(1-esquiva);
    const {Pelvis,Chest}=b.juntas;
+   // Transferir o peso para a frente na arrancada e para trás na parada.
+   const dt=estado.dt??0;
+   const impulso=dt>0?max(-1,min(1,(vel-(b.velAnterior??vel))/(dt*31))):0;
+   b.velAnterior=vel;
+   b.balanco=(b.balanco||0)+(impulso-(b.balanco||0))*(-Math.expm1(-dt*10));
+   const peso=b.balanco*(1-salto)*(1-esquiva)*(1-pronto);
+   const solo=estado.terreno;
+   const kSolo=dt>0?-Math.expm1(-dt*23):1;
    b.repouso??=Pelvis.position.clone();
    const corpo=b.medidas.base,escala=corpo/1.94;
    const alvo=min(.725,vel*PI*apoio/(max(.001,ritmo(b,vel))*corpo*(estado.escala??b.raiz.scale.x)));
@@ -82,7 +90,7 @@ window.Movimento=(()=>{
    Pelvis.position.y-=corpo*queda;
    Pelvis.position.x+=escala*(mov*.046*sin(fase+.4)-.061*curvaGiro);
    Pelvis.rotation.set(.048*correr*mov,-.097*mov*sin(fase+.20)*avanco+.145*pronto,.042*mov*sin(fase-.18));
-   b.tronco.rotation.x=.055*v+correr*.17*v+.21*esquiva+.115*pouso+.08*pronto;
+   b.tronco.rotation.x=.055*v+correr*.17*v+.21*esquiva+.115*pouso+.08*pronto+.104*peso;
    b.tronco.rotation.y=.159*mov*sin(fase-.16)*avanco+.17*pronto;
    b.tronco.rotation.z=(estado.inclinacao||0)+.138*curvaGiro-.081*mov*lateral;
    Chest.rotation.set(.06*salto,.069*mov*sin(fase-.47),-.028*mov*sin(fase-.31));
@@ -100,7 +108,22 @@ window.Movimento=(()=>{
      const x=alcance*mov*curso*lateral*.7+s*(.013+pronto*.054);
      // Resolver o triângulo da perna de cada linhagem com as medidas reais do rig.
      const l1=-joelho.position.y/corpo,l2=-pe.position.y/corpo;
-     const y=max(.24,l1+l2-queda-altura);
+     // Projetar cada tornozelo no declive local. A normal longitudinal
+     // também inclina a sola, sem alterar o comprimento dos ossos.
+     let desnivel=0,angulo=0;
+     if(solo){
+       const base=b.raiz.position,escala=b.raiz.scale.x;
+       const lateral=(x*corpo+perna.position.x)*escala;
+       const frente=z*corpo*escala,c=cos(giro),d=sin(giro);
+       const px=base.x+c*lateral+d*frente,pz=base.z-d*lateral+c*frente;
+       const apoio=solo(px,pz),dedos=solo(px+.154*d,pz+.154*c);
+       const ativo=(1-salto)*(1-esquiva)*(1-v*subida*subida);
+       desnivel=ativo*max(-.122,min(.18,(apoio-estado.chao)/(corpo*escala)));
+       angulo=ativo*max(-.38,min(.38,Math.atan2(apoio-dedos,.154)))
+     }
+     pe.userData.piso=(pe.userData.piso||0)*(1-kSolo)+desnivel*kSolo;
+     pe.userData.rampa=(pe.userData.rampa||0)*(1-kSolo)+angulo*kSolo;
+     const y=max(.24,l1+l2-queda-altura-pe.userData.piso);
      // Prolongar suavemente a extensão evita a derivada infinita de
      // acos(1). Uma pequena flexão continua absorvendo o impacto do passo.
      const c=(x*x+y*y+z*z-l1*l1-l2*l2)/(2*l1*l2);
@@ -110,7 +133,7 @@ window.Movimento=(()=>{
      perna.rotation.set(-Math.atan2(z,Math.hypot(y,x))-Math.atan2(l2*sin(dobra),l1+l2*cos(dobra))
        +salto*(j?-.98:.06)-.05*correr*mov,.075*lateral*mov,Math.atan2(x,y));
      joelho.rotation.x=flexao;
-     pe.rotation.set(-perna.rotation.x-flexao+.68*mov*subida*subida*(1-f)+.22*salto,0,-perna.rotation.z);
+     pe.rotation.set(-perna.rotation.x-flexao+.68*mov*subida*subida*(1-f)+.22*salto+pe.userData.rampa,0,-perna.rotation.z);
      const br=b.bracos[j].rotation,cot=b.cotovelos[j].rotation;
      const livre=b.kit?.maos[j]&&b.kit.perfil.classe!=='punho'?.42:1;
      const arco=cos(2*PI*u-.81)*mov*livre*(.56+.36*correr);

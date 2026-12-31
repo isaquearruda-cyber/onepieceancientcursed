@@ -63,6 +63,13 @@ window.Mare=(()=>{
        ${ator?`
        vec3 baseM=diffuseColor.rgb;
        vec3 fonteM=normalize(vec3(-.49,.64,.61));
+       // O recorte e os metais acompanham o sol ao girar a câmera.
+       vec3 contraluzM=vec3(.96,.854,.59);
+       #if NUM_DIR_LIGHTS > 0
+         vec3 eixoM=directionalLights[0].direction;
+         fonteM=normalize(fonteM+.735*eixoM);
+         contraluzM*=clamp(directionalLights[0].color*.376,vec3(.14),vec3(1.34));
+       #endif
        float keyM=dot(normal,fonteM);
        float meiaM=smoothstep(-.3,.52,keyM);
        float sombraM=mix(smoothstep(-.185,.006,keyM),meiaM,.56);
@@ -204,6 +211,10 @@ window.Mare=(()=>{
        realceM+=sedaM*voltaM*vec3(.714,.83,1.);
        outgoingLight=baseM*volumeM*mix(vec3(1.),ambienteM,.415)+realceM;
        outgoingLight+=margemM*recorteM;
+       #if NUM_DIR_LIGHTS > 0
+          float recorteSol=smoothstep(.37,.94,1.-borda)*smoothstep(.15,.84,dot(eixoM,normal));
+          outgoingLight+=contraluzM*recorteSol*(.135+.17*metalM+.32*sedaM);
+       #endif
        outgoingLight*=mix(vec3(1.),vec3(.259,.232,.287),smoothstep(.046,.971,aoM));
        outgoingLight*=.51+.49*smoothstep(.016,.196,borda);
        ${estado?`
@@ -238,8 +249,12 @@ window.Mare=(()=>{
    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
    let offset=0,inicio=0;
    const sombra=oclusao(id,partes.reduce((n,p)=>n+p.n,0));
-   const dados={id,ossos,partes:partes.map(p=>{
-     const bloco={...p,oclusao:sombra.subarray(inicio,inicio+=p.n),bytes:new Uint8Array(bytes.buffer,offset,p.n*18),sinal:new Int8Array(bytes.buffer,offset,p.n*18),
+   const dados={id,ossos,partes:partes.map((p,i)=>{
+     const entrada=window.MareDistancia?.[id]?.[i];
+     let longe=null;
+     if(entrada&&entrada[0]===p.n&&entrada[1]===p.q)
+       longe=new Uint16Array(Uint8Array.from(atob(entrada[2]),s=>s.charCodeAt(0)).buffer);
+     const bloco={...p,longe,oclusao:sombra.subarray(inicio,inicio+=p.n),bytes:new Uint8Array(bytes.buffer,offset,p.n*18),sinal:new Int8Array(bytes.buffer,offset,p.n*18),
        pos:new Int16Array(bytes.buffer,offset,p.n*9),indices:new Uint16Array(bytes.buffer,offset+p.n*18,p.q)};
      offset+=p.n*18+p.q*2;
      return bloco;
@@ -397,7 +412,7 @@ window.Mare=(()=>{
    if(c.penteado!==4)partes.push(...corte.partes.filter(p=>p.parte===5));
    const total=partes.reduce((n,p)=>n+p.n,0),pos=new Float32Array(total*3),norm=new Float32Array(total*3);
    const cores=new Float32Array(total*3),idx=new Uint8Array(total*4),pesos=new Float32Array(total*4);
-   const expr=new Float32Array(total*3),acabamento=new Float32Array(total*4),preensao=new Float32Array(total*3),indices=[];
+   const expr=new Float32Array(total*3),acabamento=new Float32Array(total*4),preensao=new Float32Array(total*3),indices=[],distantes=[];
    let base=0;
    for(const p of partes){
      const {bytes,sinal,mat,parte}=p,face=parte>=3&&parte<=5;
@@ -486,12 +501,28 @@ window.Mare=(()=>{
        const a=p.indices[j],b=p.indices[j+1],d=p.indices[j+2];
        if(!ocultos[a]&&!ocultos[b]&&!ocultos[d])indices.push(base+a,base+b,base+d)
      }
+     if(window.MareDistancia){
+       const lista=p.longe||p.indices;
+       for(let j=0;j<lista.length;j+=3){
+         const a=lista[j],b=lista[j+1],d=lista[j+2];
+         if(!ocultos[a]&&!ocultos[b]&&!ocultos[d])distantes.push(base+a,base+b,base+d)
+       }
+     }
      base+=p.n
    }
    const geo=new T.BufferGeometry();
    for(const [nome,arr,n] of [['position',pos,3],['normal',norm,3],['color',cores,3],['skinIndex',idx,4],['skinWeight',pesos,4],['expressao',expr,3],['acabamento',acabamento,4],['preensao',preensao,3]])
      geo.setAttribute(nome,new T.BufferAttribute(arr,n));
+   const perto=indices.length,longe=distantes.length;
+   if(longe)for(const j of distantes)indices.push(j);
    geo.setIndex(indices);geo.normalizeNormals();
+   geo.setDrawRange(0,perto);
+   function distanciaCamera(d){
+     if(!longe)return;
+     // Histerese mantém a silhueta estável na fronteira.
+     if(!geo.drawRange.start&&d>14.5*m.altura)geo.setDrawRange(perto,longe);
+     else if(geo.drawRange.start&&d<12*m.altura)geo.setDrawRange(0,perto)
+   }
    const estado={fechar:{value:0},armadura:{value:0},punhos:{value:arma?1:0}};
    const mesh=new T.SkinnedMesh(geo,tinta(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),true,estado));
    mesh.name='Maré · malha';raiz.add(mesh);raiz.updateMatrixWorld(true);
@@ -867,12 +898,12 @@ window.Mare=(()=>{
    const vestes=vestir(raiz,mesh,new Set([cauda,echarpe,chama,...fitas,...asas,...capas,...mechas.map(([o])=>o)]),materiais);
    const kit=Equipagem.equipar(itens,{juntas,m,braco,Y,pontos,id});
    raiz.scale.setScalar(info.escala);raiz.updateMatrixWorld(true);
-   function mover(t){
+   function mover(t,giro=0){
      for(let j=0;j<fitas.length;j++){
        const g=fitas[j].geometry,pts=g.attributes.position;
        const vento=lim((echarpe.rotation.x*-.95-.24)*1.19);
        for(let h=0;h<=12;h++){
-         const f=h/12,onda=sin(t*5.5-f*5+j)*.095*f;
+         const f=h/12,onda=sin(t*5.5-f*5+j)*.095*f+giro*f*f*.331;
          for(let l=0;l<=3;l++){
            const a=(l/3-.5)*(.146-.054*f),s=f*(j?.65:.94)+(h===12?.42*a:0);
            pts.setXYZ(h*4+l,a+s*(j?.156:-.234)+onda,-s*(.92-.46*vento)+.032*sin(s*9),
@@ -892,7 +923,7 @@ window.Mare=(()=>{
    }
    return {mare:true,kit,juntas,escalaRacial:info.escala,raiz,bracos,pernas,tronco,cabeca,echarpe,olhos,mechas,joelhos,cotovelos,capas,asas,cauda,
      base:tronco.position.y,altura:m.altura,centro:m.altura*2.13,medidas:m,arma:arma?.nome,malha:mesh,vestes,
-     mover,liberar,fecharMaos:peso=>estado.punhos.value=arma?1:lim(peso),haki:ativo=>estado.armadura.value=+ativo}
+     mover,liberar,distanciaCamera,fecharMaos:peso=>estado.punhos.value=arma?1:lim(peso),haki:ativo=>estado.armadura.value=+ativo}
  }
  const aco=cor('#6f91af'),azulMetal=cor('#2c405a');
  // Projeção em coordenadas de mundo. Uma passagem por piso, sem texturas externas.

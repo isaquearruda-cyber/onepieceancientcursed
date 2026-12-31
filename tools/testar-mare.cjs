@@ -1,6 +1,7 @@
 // Compatibilidade das malhas de Jogo.blend com o editor, o movimento e as linhagens.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 global.window=global;require('../assets/characters/mare/oclusao.js');global.THREE=require('../assets/vendor/three.min.js');
+require("../assets/characters/mare/distancia.js");
 global.Era={p:{}};
 require('../equipagem.js');require('../movimento.js');require('../assets/characters/mare/elenco.js');require('../mare.js');
 require('../linhagens.js');require('../modelo.js');require('../costa-arte.js');
@@ -248,3 +249,31 @@ for(const oficio of ['guia','correio','medica','Batedor','Cartógrafa','Moleiro'
  b.liberar()
 }
 console.log('Mapas de oclusão e figurinos dos moradores validados.');
+
+for(let i=0;i<6;i++){
+ const b=Estaleiro.criar({porte:i,penteado:i%5},[],Linhagens.lista[0]),g=b.malha.geometry;
+ const total=g.drawRange.count;
+ b.distanciaCamera(50);
+ assert.equal(g.drawRange.start,total);
+ assert(g.drawRange.count<total*.46&&g.drawRange.count>0);
+ assert.equal(g.drawRange.start+g.drawRange.count,g.index.count);
+ b.distanciaCamera(13*b.altura);
+ assert.equal(g.drawRange.start,total,'Histerese na distância de troca');
+ b.distanciaCamera(5);
+ assert.equal(g.drawRange.start,0);
+ assert.equal(g.drawRange.count,total);
+ for(const fps of [30,60,120]){
+    const dt=1/fps;
+    for(let j=0;j<fps;j++){
+       const vel=j<fps/2?4.36:0;
+       Movimento.passos(b,j*dt*7,vel/4.36,vel,0,vel,0,{terreno:(x,z)=>2+.21*z,chao:2,dt});
+       for(const pe of [b.juntas.FootL,b.juntas.FootR]){
+          assert(Number.isFinite(pe.rotation.x));
+          assert(Math.abs(pe.userData.piso)<=.181);
+          if(j===fps-1)assert(Math.abs(pe.userData.rampa+Math.atan(.21))<.002)
+       }
+    }
+ }
+ b.liberar()
+}
+console.log('Transição de distância, frenagem e apoio no declive passaram em seis físicos a 30, 60 e 120 Hz.');

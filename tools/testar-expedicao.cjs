@@ -72,7 +72,7 @@ for(let variante=0;variante<4;variante++){
 const worker=fs.readFileSync('service-worker.js','utf8');
 for(const f of ['ilha','governo','navio','mundo','aventuras']){
  const html=fs.readFileSync(f+'.html','utf8');
- for(const [,url] of html.matchAll(/(?:src|href)="([^"]+\.(?:css|js)\?v=(?:terra2|mare1|brisa1|vento1|luz1))"/g)){
+ for(const [,url] of html.matchAll(/(?:src|href)="([^"]+\.(?:css|js)\?v=(?:terra2|mare1|brisa1|vento1|luz1|bruma1))"/g)){
     assert.ok(worker.includes('./'+url),'Versão offline ausente de '+url)
  }
 }

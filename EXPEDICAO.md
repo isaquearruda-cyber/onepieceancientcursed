@@ -2,6 +2,10 @@
 
 ## Testar movimento e equipamento
 
+Abra a [ilha jogável](previas/bruma/Explorar.html) em um navegador com WebGL. Escolha Foosha, Drum ou Alabasta e alterne entre manhã, tarde, pôr do sol e noite. Use **WASD** para andar, **Shift** para correr, **J** para atacar e arraste para girar a câmera. No celular, use os comandos na tela. A demo é solo e offline. Trocar de ilha ou qualidade recarrega a ficha temporária. O jogo principal e o progresso da conta ficam separados da demonstração.
+
+Arraste a divisão na [comparação de Foosha](previas/bruma/Comparar.html) para conferir a paisagem em sete cenas. As imagens usam a mesma câmera e a qualidade Alta em cada par.
+
 No [mostruário 3D](previas/luz/Mostruario.html), escolha um personagem ou animal, gire a câmera e mude a luz. Para conferir as mudanças em imagens lado a lado, abra o [antes e depois](previas/luz/Comparar.html). Os dois arquivos funcionam offline.
 
 Abra o [provador portátil](previas/mare/Provador.html) no navegador. Ele funciona offline. Escolha **Punhos livres**, arraste o personagem para vê-lo de lado e use **Correr** para conferir as passadas. Use **Parar** e acione **Atacar** quatro vezes em sequência para ver os dois punhos, o gancho e o chute. Depois compare com Tridente, Pistola dupla ou Martelo de guerra. As escolhas no provador ficam separadas da ficha.
@@ -45,6 +49,7 @@ Na ilha online, reúna o grupo, convide os capitães próximos e desperte a Sent
 Em um ambiente com Node.js, execute `npm ci` para instalar as dependências de desenvolvimento.
 
 - `npm test` verifica rotas, circulação a pé, pontos de interação, corpos, guardiões, câmaras, recompensas, receitas e retomada de salvamentos.
+- `npm run previa:ilha` atualiza a demonstração local a partir de `ilha.html` e dos arquivos de jogo. O empacotador mantém a ficha apenas em memória e exclui a configuração do banco, o serviço de contas e a música.
 - `npm run test:rede` cria um banco temporário em memória, aplica as migrações e simula 21 contas. A transmissão em tempo real é simulada.
 - `npm run test:jogo` usa Playwright em uma origem local interceptada, sem tocar nas fichas reais. A variável `CHROME_BIN` indica o executável do Chrome. Para salvar as capturas, defina `PREVIAS` com uma pasta existente.
 
