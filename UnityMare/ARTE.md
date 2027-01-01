@@ -1,0 +1,7 @@
+# Texturas do bosque
+
+O ImageGen integrado gerou [Bosque.png](Assets/Resources/Mare/Bosque.png) para o shader de superfícies. A imagem foi importada sem alterações. Cada quadrante ocupa metade da largura e da altura.
+
+## Pedido enviado ao gerador
+
+> Use case: stylized-concept. One square 2x2 texture atlas for an ORIGINAL high-end anime open world game in Unity. Hand painted surface albedos, rich luminous gouache gradients, precise brush strokes, tastefully detailed, with small sharp cel-painted accents. Top down orthographic flat materials. Four EQUALLY SIZED square textures matched exactly at the centerlines, edge to edge, zero margins gutters borders labels text or gaps. Each tile must tile seamlessly with itself. Top LEFT: thick canopy of lush overlapping leafy clumps, hundreds of small discernible leaves, leaf groups painted in rich jade shadows up to fresh spring yellow-green tips, no branches or sky. Top RIGHT: soft bright green meadow turf with small stylized varied strokes of grass, scattered tiny clovers and flecks of wildflowers painted into it, no large objects. Bottom LEFT: cut vertically weathered grey sandstone cliff faces, detailed layered broken planes and eroded seams with cool blue shadows warm bevel accents. Bottom RIGHT: deeply furrowed natural warm chestnut tree bark flowing vertically in organic winding patterns with occasional small knot, highlights on edges. Each quadrant is a pure uniform repeating texture field, diffuse lighting, no directional cast shadows, no horizon, no perspective or objects.

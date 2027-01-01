@@ -1,0 +1,112 @@
+{
+  "lista": [
+    {
+      "id": "humano",
+      "nome": "Humanos"
+    },
+    {
+      "id": "serpente",
+      "nome": "Kujas"
+    },
+    {
+      "id": "pernas",
+      "nome": "Tribo das pernas longas"
+    },
+    {
+      "id": "pescoco",
+      "nome": "Tribo do pescoco longo"
+    },
+    {
+      "id": "bracos",
+      "nome": "Tribo dos bracos longos"
+    },
+    {
+      "id": "olho",
+      "nome": "Tribo dos 3 olhos"
+    },
+    {
+      "id": "mink",
+      "nome": "Minks"
+    },
+    {
+      "id": "tontatta",
+      "nome": "Tontattas"
+    },
+    {
+      "id": "cogumelo",
+      "nome": "Kinokobitos"
+    },
+    {
+      "id": "gigante",
+      "nome": "Gigante"
+    },
+    {
+      "id": "ancestral",
+      "nome": "Gigante Ancestral"
+    },
+    {
+      "id": "meio",
+      "nome": "Meio Gigante"
+    },
+    {
+      "id": "metal",
+      "nome": "Ciborgues"
+    },
+    {
+      "id": "oni",
+      "nome": "Oni"
+    },
+    {
+      "id": "lunar",
+      "nome": "Lunarians"
+    },
+    {
+      "id": "buco",
+      "nome": "Bucaneiros"
+    },
+    {
+      "id": "ceu",
+      "nome": "Skypeans"
+    },
+    {
+      "id": "shandia",
+      "nome": "Shandians"
+    },
+    {
+      "id": "birka",
+      "nome": "Birka"
+    },
+    {
+      "id": "peixe",
+      "nome": "Homem Peixe"
+    },
+    {
+      "id": "sereia",
+      "nome": "Sereianos"
+    },
+    {
+      "id": "wotan",
+      "nome": "Wotan"
+    },
+    {
+      "id": "yet",
+      "nome": "Yet"
+    },
+    {
+      "id": "yetao",
+      "nome": "Yet ancestral"
+    },
+    {
+      "id": "numan",
+      "nome": "Numans"
+    },
+    {
+      "id": "sombra",
+      "nome": "Stratos shadow"
+    },
+    {
+      "id": "coral",
+      "nome": "Maffeyans"
+    }
+  ]
+}

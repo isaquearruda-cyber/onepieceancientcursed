@@ -1,0 +1,151 @@
+#mareUI{--ouro:#ffe3a0;--creme:#fff8e6;--tinta:#112639;--turquesa:#79fbe0;position:fixed;inset:0;font:600 14px/1.2 system-ui,sans-serif;color:var(--creme);pointer-events:none;user-select:none;z-index:2}
+#mareUI *{box-sizing:border-box}
+#mareUI [hidden],#mareUI[hidden]{display:none!important}
+#mareUI button{background:none;color:inherit;font:inherit;padding:0;border:none;border-radius:0;pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;transition:color .18s,background-color .18s,transform .14s}
+#mareUI button:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
+#mareUI button:active{transform:scale(.91)}
+#mareUI svg{display:block;width:1em;height:1em;flex:none;overflow:visible}
+#mareUI kbd{font:700 11px/1.4 system-ui;position:absolute;min-width:19px;text-align:center;padding:0 4px;border-radius:5px;background:#fff6dc;color:#182e3c;box-shadow:0 2px 6px #09152977;bottom:-5px;right:-1px;letter-spacing:.01em}
+#mareUI.toque kbd{display:none}
+#campoUI{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 51%,transparent 56%,#0b1f3214 80%,#0e213a42 118%),linear-gradient(#1021363b,transparent 18%,transparent 76%,#101e3738);overflow:hidden}
+#mareUI .ancora{display:flex;gap:14px;align-items:center;position:absolute;top:clamp(18px,3.2vh,42px);left:clamp(18px,2vw,40px);text-shadow:0 2px 5px #001527e6,0 0 12px #0009}
+#mareUI #brujula{width:clamp(108px,15.6vh,168px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px #152834ba,0 0 0 4px #f6dfac,0 4px 19px #0c202d96;background:#7f9670;isolation:isolate}
+#miniMare{width:100%;height:100%;display:block;border-radius:100%;border:2px solid #ffefca}
+#brujula::before{content:"N";position:absolute;top:-13px;left:calc(50% - 11px);font:700 14px/22px Georgia,serif;color:#ffefc3;box-shadow:0 1px 3px #03152a77;border:1px solid #ffd787;background:#222f37;border-radius:50%;width:22px;z-index:2}
+#mareUI #brujula kbd{bottom:1px;right:3px;transform:scale(1.08)}
+#mareUI .local{align-self:flex-start;padding:6px 0 8px;position:relative;max-width:min(39vw,390px)}
+#mareUI .local:before{content:"";position:absolute;inset:-12px -55px -9px -23px;background:linear-gradient(90deg,#0c213ecd,transparent);z-index:-1;mask-image:linear-gradient(transparent,#000 22%,#000 70%,transparent)}
+#mareUI .regiao{display:flex;align-items:center;gap:7px;color:var(--ouro);font-size:10px;font-weight:800;letter-spacing:.19em;text-transform:uppercase;line-height:17px}
+#mareUI .regiao:before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg)}
+#mareUI .titulo{font:700 clamp(22px,2.1vw,34px)/1.24 Georgia,serif;letter-spacing:-.025em}
+#mareUI .meta{font-size:12px;color:#fff7df;display:flex;align-items:center;gap:6px;margin-top:7px;font-weight:600}
+#mareUI .meta svg{font-size:17px;color:#ffe29a}
+#mareUI .meta b{font-size:11px;color:#ffdc89;margin-left:5px}
+#atalhos{display:flex;position:absolute;right:2.5vw;top:3.5vh;gap:16px;filter:drop-shadow(0 2px 4px #101c2eac)}
+#mareUI #atalhos button{font-size:30px;width:40px;height:43px;color:#fffbe9;filter:drop-shadow(0 1px 1px #11223980)}
+#mareUI #atalhos button:hover{color:var(--ouro);transform:translateY(-2px)}
+#mareUI #atalhos .opcoes{border-radius:50%;background:#0c253bb0;box-shadow:0 0 0 1px #ffe5a3,0 0 0 4px #10233366;font-size:25px;width:42px}
+#mareUI .vital{position:absolute;bottom:4.8vh;left:3vw;display:flex;align-items:center;isolation:isolate}
+#mareUI .vital:before{content:"";position:absolute;inset:-18px -50px -18px -55px;z-index:-1;background:linear-gradient(90deg,#0c213ec7,#0b2039b0,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 61%,transparent)}
+#mareUI .joia{width:51px;aspect-ratio:1;display:grid;place-items:center;font-size:32px;background:radial-gradient(#266473,#0c2d41);color:#ffeaba;transform:rotate(45deg);border-radius:11px;border:2px solid #fce5a8;box-shadow:0 0 0 2px #162c3e,0 0 0 3px #ffe8ab88,0 3px 14px #10212bc4;z-index:1}
+#mareUI .joia svg{transform:rotate(-45deg)}
+#mareUI .vida{width:clamp(184px,22vw,323px);margin-left:9px}
+#mareUI .nome{display:flex;align-items:baseline;justify-content:space-between;text-shadow:0 2px 4px #13253f,0 1px 2px #101721;padding:0 7px 6px 3px;font:700 18px/1 Georgia,serif}
+#mareUI .nome span:last-child{font:700 12px/1 system-ui;font-variant-numeric:tabular-nums;color:#fff8da}
+#mareUI .trilho{height:12px;background:#132537d6;border:1px solid #ffe7b5;box-shadow:0 1px 3px #091c3896;transform:skewX(-25deg);padding:1px}
+#mareUI .trilho i{height:100%;display:block;transform-origin:left;transition:transform .12s;background:linear-gradient(#99ffd9,#26c7a7)}
+#mareUI .trilho.folego{margin:5px 0 0;width:76%;height:6px;padding:1px;border:0}
+#mareUI .folego i{background:#ffe69c}
+#mareUI .habilidades{position:absolute;right:3vw;bottom:4.7vh;display:flex;align-items:flex-end;gap:14px}
+#mareUI .habilidades button{width:47px;height:47px;border:1px solid #fff2cbba;box-shadow:inset 0 0 12px #ffe6ad32,0 3px 10px #0a1a30a1,0 0 0 2px #1324366e;background:linear-gradient(150deg,#113d50bf,#102139c7);border-radius:50%;font-size:26px}
+#mareUI .habilidades button:hover,#mareUI .habilidades button.usado{background:#225c68ed;border-color:#ffdc7b;box-shadow:0 0 18px #fac467b8}
+#mareUI .habilidades button.principal{width:69px;height:69px;font-size:39px;border:2px solid #ffe1a2;box-shadow:inset 0 0 18px #ffc8659c,0 0 0 3px #0e283cb3,0 0 0 4px #ffdf8e8c,0 3px 14px #0a1a309e;background:radial-gradient(#906337d9,#472f23eb)}
+#mareUI .habilidades .especial{color:#fff2ce;border-color:#ffda82;transform:translateY(-8px)}
+#mareUI #proximo{position:absolute;transform:translate(-50%,-100%);text-shadow:0 1px 3px #111;white-space:nowrap}
+#mareUI #proximo button{font:700 14px/1.3 system-ui;min-width:94px;background:#0a233de6;border-radius:8px;padding:7px 14px;color:white}
+#mareUI #proximo i{display:block;background:#ff7364;height:4px;transform-origin:left}
+#mareUI #proximo.perigo button{background:#9b3321}
+#mareUI #mensagemMare{position:absolute;top:18%;left:50%;transform:translateX(-50%);max-width:min(75%,561px);background:linear-gradient(90deg,transparent,#10263cea 15%,#10263cea 85%,transparent);padding:14px 56px;text-align:center;line-height:1.42;text-shadow:0 1px 2px #000}
+#mareUI #atalhos button:after,#mareUI .habilidades button:after{content:attr(aria-label);position:absolute;bottom:calc(100% + 10px);font:600 12px/1.2 system-ui;white-space:nowrap;background:#0c2237ec;color:#ffeab8;padding:6px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .17s}
+#mareUI #atalhos button:after{bottom:auto;top:calc(100% + 9px)}
+#mareUI #atalhos button:last-child:after,#mareUI .habilidades button:last-child:after{right:0}
+#mareUI button:hover:after{opacity:1!important}
+#carta{position:absolute;inset:0;pointer-events:auto;display:flex;justify-content:space-between;flex-direction:column;background:linear-gradient(111deg,#081929fc 10%,#112e42ee 64%,#0b293cc9);backdrop-filter:blur(7px);padding:4.8vh max(5vw,28px) 3vh;animation:entrar .2s ease-out;touch-action:pan-y}
+@keyframes entrar{from{opacity:0}to{opacity:1}}
+#carta:after{content:"";pointer-events:none;position:absolute;inset:13px;border:1px solid #f8ce7c46}
+#carta header{display:flex;align-items:center;gap:16px;padding-bottom:2.7vh}
+#carta header>svg{font-size:43px;color:var(--ouro)}
+#carta header div{flex:1}
+#carta h2{font:500 clamp(26px,4.9vh,50px)/1.14 Georgia,serif;letter-spacing:-.028em;margin:0}
+#carta small{display:block;font:700 10px/1.78 system-ui;letter-spacing:.23em;color:var(--ouro);text-transform:uppercase}
+#carta #retomar{gap:10px;padding:11px 16px;border:1px solid #efdfa886;background:#294b5b63;border-radius:99px;font-size:14px}
+#carta nav{display:flex;gap:clamp(10px,3vw,48px);border-bottom:1px solid #bacae342;overflow-x:auto}
+#carta nav button{gap:8px;white-space:nowrap;padding:13px 2px;color:#b7cfdb;border-bottom:3px solid transparent}
+#carta nav svg{font-size:20px}
+#carta nav button[aria-selected=true]{color:var(--ouro);border-color:currentColor}
+#carta nav button:hover,#carta #retomar:hover{color:var(--ouro)}
+#escolhas{flex:1;overflow-y:auto;scrollbar-color:#efd797 #183249;scrollbar-width:thin;touch-action:pan-y;padding:1.9vh 12px 1vh 0;margin-top:1.4vh}
+#escolhas h3{font:600 16px/1.25 Georgia,serif;display:flex;gap:15px;align-items:center;margin:18px 0 13px;color:#ffd991;letter-spacing:.026em}
+#escolhas h3:first-of-type{margin-top:0}
+#escolhas h3:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#b290506b,transparent)}
+#escolhas .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(198px,100%),1fr));gap:10px}
+#escolhas .op{display:flex;justify-content:start;gap:11px;padding:14px;text-align:left;border:1px solid #d1f0ff24;background:linear-gradient(108deg,#41677b99,#24425793);border-radius:5px;color:#f4f3e5;min-height:56px;touch-action:pan-y}
+#escolhas .op svg{font-size:23px;color:#92d7d4}
+#escolhas .op:hover{background-color:#699aa999;border-color:#e5e2c1}
+#escolhas .op.ativo{background:linear-gradient(110deg,#ffeabc,#ecc57e);border-color:#ffe4aa;color:#143044}
+#escolhas .op.ativo svg{color:#224e57}
+#escolhas .descricao{font:400 14px/1.5 system-ui;color:#ccdde6;margin:12px 0 20px;max-width:720px}
+#carta footer{padding-top:2.7vh;color:#ccdce3;font:500 12px/1.45 system-ui}
+#carta footer a{display:inline-block;color:var(--ouro);font-weight:700;padding:5px 0;margin-right:16px;text-underline-offset:3px}
+@media(max-width:800px),(max-height:510px){
+ #mareUI .ancora{left:16px;top:16px;gap:10px}
+ #mareUI #brujula{width:80px}
+ #mareUI .titulo{font-size:19px}
+ #mareUI .regiao{font-size:9px}
+ #mareUI .meta{font-size:10px;margin-top:3px}
+ #mareUI #atalhos{right:16px;gap:10px;top:16px}
+ #mareUI #atalhos button,#mareUI #atalhos button.opcoes{width:31px;height:31px;font-size:24px}
+ #mareUI .habilidades{gap:8px;right:16px;bottom:21px}
+ #mareUI .habilidades button{font-size:21px;width:39px;height:39px}
+ #mareUI .habilidades button.principal{width:54px;height:54px;font-size:29px}
+ #mareUI .vital{bottom:24px;left:20px}
+ #mareUI .joia{width:35px;font-size:22px}
+ #mareUI .vida{width:155px}
+ #mareUI .nome{font-size:14px}
+ #mareUI .nome span:last-child{font-size:10px}
+ #carta header{padding-bottom:6px}
+ #carta header>svg{font-size:28px}
+ #carta nav button{font-size:12px;padding:9px 0}
+ #escolhas .op{padding:10px;min-height:42px}
+ #carta footer{font-size:10px}
+}
+@media(max-width:595px){
+ #mareUI .vital{bottom:111px}
+ #mareUI .habilidades{right:19px}
+ #mareUI .ancora .local{max-width:43vw}
+ #mareUI .regiao{font-size:8px;letter-spacing:.07em}
+ #mareUI #atalhos{gap:12px;flex-direction:column-reverse}
+ #mareUI .meta{flex-wrap:wrap;gap:2px}
+ #carta{padding:25px 22px}
+ #carta header{gap:7px}
+ #carta header>svg,#carta nav svg{display:none}
+ #carta header small{font-size:8px}
+ #carta #retomar{font-size:12px;padding:8px 11px}
+ #carta h2{font-size:23px}
+ #carta nav{gap:10px}
+ #carta nav button{font-size:11px}
+ #escolhas .grade{grid-template-columns:1fr 1fr}
+ #escolhas .op{font-size:12px;padding:11px 8px;gap:6px}
+ #escolhas .op svg{font-size:17px}
+ #mareUI #mensagemMare{top:27%;font-size:12px;padding:9px 21px}
+}
+@media(pointer:coarse){#mareUI kbd,#mareUI button:after{display:none!important}}
+#mareUI .danoMare{position:absolute;white-space:nowrap;color:#fffced;font:italic 900 clamp(23px,4.3vh,43px)/1 system-ui;letter-spacing:-.035em;filter:drop-shadow(0 1px 2px #092237);text-shadow:0 1px 3px #462814;pointer-events:none;animation:danoMare .8s cubic-bezier(.23,.56,.39,.98) both}
+#mareUI .danoMare.tipo1{color:#ffdb72;font-size:clamp(32px,6vh,65px)}
+#mareUI .danoMare.tipo2{font-size:clamp(16px,2.4vh,30px);color:#95f8ff}
+#mareUI .danoMare.tipo3{color:#ffa698}
+#mareUI #proximo.perigo button{background:linear-gradient(90deg,#6f251dea,#bd4531f2,#6b251eee)}
+@keyframes danoMare{0%{transform:translate(-50%,-30%) scale(.43);opacity:.4}16%{transform:translate(-40%,-87%) scale(1.23);opacity:1}40%{transform:translate(-31%,-149%) scale(1)}80%{opacity:1}100%{transform:translate(-28%,-246%) scale(.86);opacity:0}}
+@media(prefers-reduced-motion:reduce){#mareUI .danoMare{animation:none;transform:translate(-50%,-110%)}}
+
+#mareUI:not(.retrato) #moldura,
+#mareUI.retrato :is(.ancora,.vital,.habilidades,#proximo,#mensagemMare,#atalhos [data-cmd=retrato]),
+#mareUI.limpo #campoUI{display:none}
+#mareUI.retrato #campoUI{background:linear-gradient(transparent 69%,#051a3054 88%,#031222bf),radial-gradient(ellipse,transparent 52%,#0a1e3133)}
+#moldura{position:absolute;inset:auto 4vw max(5vh,18px);display:flex;justify-content:space-between;align-items:end;gap:14px;text-shadow:0 2px 5px #0007}
+#moldura small{display:flex;align-items:center;gap:9px;text-transform:uppercase;color:var(--ouro);letter-spacing:.19em;font-size:clamp(10px,1.58vh,15px);font-weight:800}
+#moldura small svg{font-size:1.75em;filter:drop-shadow(0 1px 2px #091626bf)}
+#moldura small:after{content:"";height:1px;width:min(9vw,106px);background:linear-gradient(90deg,var(--ouro),transparent)}
+#moldura strong{display:block;font:700 clamp(32px,min(7.3vw,7.7vh),86px)/1.12 Georgia,serif;margin:.08em 0 0;max-width:55vw;overflow-wrap:anywhere}
+#moldura .girar{text-align:right;font-size:13px;line-height:1.4;color:#fff7dc}
+#moldura button{margin-top:9px;padding:11px 17px;border:1px solid #f2d392bf;background:#072137bf;color:var(--creme);gap:9px;border-radius:28px;font-weight:700}
+#moldura button svg{color:var(--ouro);font-size:18px}
+#moldura button:hover{background:#123e52}
+#moldura kbd{position:static;box-shadow:none}
+@media(max-height:510px),(max-width:595px){
+ #moldura .girar{font-size:11px}
+ #moldura button{padding:9px 12px}
+ #moldura strong{font-size:clamp(20px,6vw,32px)}
+ #moldura small{letter-spacing:.11em}
+ #moldura small:after{display:none}
+}

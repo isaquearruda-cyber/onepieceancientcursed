@@ -1,0 +1,10 @@
+.ferramentas-unity/
+UnityMare/[Ll]ibrary/
+UnityMare/[Ll]ogs/
+UnityMare/[Tt]emp/
+UnityMare/[Oo]bj/
+UnityMare/Builds/
+UnityMare/UserSettings/
+UnityMare/.vs/
+UnityMare/*.sln*
+UnityMare/*.csproj

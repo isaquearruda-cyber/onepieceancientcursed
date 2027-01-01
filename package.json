@@ -12,7 +12,12 @@
     "distancia:mare": "node tools/distancia-mare.cjs",
     "previa:ilha": "node tools/previa-ilha.cjs",
     "iluminar:mare": "node tools/iluminar-mare.cjs",
-    "provador:mare": "node tools/provador-mare.cjs"
+    "provador:mare": "node tools/provador-mare.cjs",
+    "unity:converter": "node tools/unity-mare.cjs",
+    "unity:web": "node tools/unity-web.cjs",
+    "unity:pages": "node tools/verificar-unity.cjs --web && node tools/unity-web.cjs --pages",
+    "unity:verificar": "node tools/verificar-unity.cjs",
+    "test:unity": "node tools/testar-atalho-unity.cjs && node tools/testar-unity.cjs"
   },
   "keywords": [],
   "author": "",

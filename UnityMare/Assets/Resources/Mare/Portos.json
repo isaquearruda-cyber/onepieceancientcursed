@@ -1,0 +1,264 @@
+{
+  "portos": [
+    {
+      "id": "east-foosha",
+      "nome": "Vila Foosha",
+      "mar": "East Blue"
+    },
+    {
+      "id": "east-shells",
+      "nome": "Shells Town",
+      "mar": "East Blue"
+    },
+    {
+      "id": "east-orange",
+      "nome": "Orange Town",
+      "mar": "East Blue"
+    },
+    {
+      "id": "east-syrup",
+      "nome": "Vila Syrup",
+      "mar": "East Blue"
+    },
+    {
+      "id": "east-baratie",
+      "nome": "Baratie",
+      "mar": "East Blue"
+    },
+    {
+      "id": "east-arlong",
+      "nome": "Arlong Park",
+      "mar": "East Blue"
+    },
+    {
+      "id": "east-loguetown",
+      "nome": "Loguetown",
+      "mar": "East Blue"
+    },
+    {
+      "id": "north-flevance",
+      "nome": "Flevance",
+      "mar": "North Blue"
+    },
+    {
+      "id": "north-lvneel",
+      "nome": "Lvneel",
+      "mar": "North Blue"
+    },
+    {
+      "id": "north-spider",
+      "nome": "Spider Miles",
+      "mar": "North Blue"
+    },
+    {
+      "id": "north-minion",
+      "nome": "Minion Island",
+      "mar": "North Blue"
+    },
+    {
+      "id": "south-baterilla",
+      "nome": "Baterilla",
+      "mar": "South Blue"
+    },
+    {
+      "id": "south-karate",
+      "nome": "Ilha Karate",
+      "mar": "South Blue"
+    },
+    {
+      "id": "south-torino",
+      "nome": "Reino Torino",
+      "mar": "South Blue"
+    },
+    {
+      "id": "south-briss",
+      "nome": "Briss Kingdom",
+      "mar": "South Blue"
+    },
+    {
+      "id": "west-ohara",
+      "nome": "Ohara",
+      "mar": "West Blue"
+    },
+    {
+      "id": "west-ilusia",
+      "nome": "Reino Ilusia",
+      "mar": "West Blue"
+    },
+    {
+      "id": "west-thriller",
+      "nome": "Antigo ancoradouro",
+      "mar": "West Blue"
+    },
+    {
+      "id": "west-kano",
+      "nome": "País Kano",
+      "mar": "West Blue"
+    },
+    {
+      "id": "reverse-canal-east",
+      "nome": "Canal do East Blue",
+      "mar": "Reverse Mountain"
+    },
+    {
+      "id": "reverse-canal-north",
+      "nome": "Canal do North Blue",
+      "mar": "Reverse Mountain"
+    },
+    {
+      "id": "reverse-canal-south",
+      "nome": "Canal do South Blue",
+      "mar": "Reverse Mountain"
+    },
+    {
+      "id": "reverse-canal-west",
+      "nome": "Canal do West Blue",
+      "mar": "Reverse Mountain"
+    },
+    {
+      "id": "reverse-reverse-mountain",
+      "nome": "Reverse Mountain",
+      "mar": "Reverse Mountain"
+    },
+    {
+      "id": "reverse-twin-cape",
+      "nome": "Twin Cape",
+      "mar": "Reverse Mountain"
+    },
+    {
+      "id": "calm-amazon-lily",
+      "nome": "Amazon Lily",
+      "mar": "Calm Belt"
+    },
+    {
+      "id": "calm-rusukaina",
+      "nome": "Rusukaina",
+      "mar": "Calm Belt"
+    },
+    {
+      "id": "calm-ninho-reis",
+      "nome": "Ninho dos Reis dos Mares",
+      "mar": "Calm Belt"
+    },
+    {
+      "id": "paraiso-whisky-peak",
+      "nome": "Whisky Peak",
+      "mar": "Grand Line: Paraíso"
+    },
+    {
+      "id": "paraiso-little-garden",
+      "nome": "Little Garden",
+      "mar": "Grand Line: Paraíso"
+    },
+    {
+      "id": "paraiso-drum",
+      "nome": "Drum Island",
+      "mar": "Grand Line: Paraíso"
+    },
+    {
+      "id": "paraiso-alabasta",
+      "nome": "Alabasta",
+      "mar": "Grand Line: Paraíso"
+    },
+    {
+      "id": "paraiso-jaya",
+      "nome": "Jaya",
+      "mar": "Grand Line: Paraíso"
+    },
+    {
+      "id": "paraiso-water-seven",
+      "nome": "Water 7",
+      "mar": "Grand Line: Paraíso"
+    },
+    {
+      "id": "paraiso-enies-lobby",
+      "nome": "Enies Lobby",
+      "mar": "Grand Line: Paraíso"
+    },
+    {
+      "id": "paraiso-thriller-bark-grand",
+      "nome": "Thriller Bark",
+      "mar": "Grand Line: Paraíso"
+    },
+    {
+      "id": "paraiso-sabaody",
+      "nome": "Arquipélago Sabaody",
+      "mar": "Grand Line: Paraíso"
+    },
+    {
+      "id": "skypiea-angel-island",
+      "nome": "Angel Island",
+      "mar": "Mar do Céu"
+    },
+    {
+      "id": "skypiea-upper-yard",
+      "nome": "Upper Yard",
+      "mar": "Mar do Céu"
+    },
+    {
+      "id": "skypiea-weatheria",
+      "nome": "Weatheria",
+      "mar": "Mar do Céu"
+    },
+    {
+      "id": "skypiea-birka",
+      "nome": "Birka",
+      "mar": "Mar do Céu"
+    },
+    {
+      "id": "novo-fishman-island",
+      "nome": "Ilha dos Homens-Peixe",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id": "novo-punk-hazard",
+      "nome": "Punk Hazard",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id": "novo-dressrosa",
+      "nome": "Dressrosa",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id": "novo-zou",
+      "nome": "Zou",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id": "novo-whole-cake",
+      "nome": "Whole Cake Island",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id": "novo-wano",
+      "nome": "Wano",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id": "novo-egghead",
+      "nome": "Egghead",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id": "novo-elbaf",
+      "nome": "Elbaf",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id": "red-mariejois",
+      "nome": "Mary Geoise",
+      "mar": "Red Line"
+    },
+    {
+      "id": "red-reverse-red",
+      "nome": "Cume da Reverse Mountain",
+      "mar": "Red Line"
+    },
+    {
+      "id": "red-red-port",
+      "nome": "Red Port",
+      "mar": "Red Line"
+    }
+  ]
+}

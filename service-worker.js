@@ -1,4 +1,4 @@
-const CACHE_NAME = "one-piece-rpg-app-v65";
+const CACHE_NAME = "one-piece-rpg-app-v66";
 const CACHE_PREFIX = "one-piece-rpg-app-";
 
 const APP_SHELL = [
@@ -124,7 +124,7 @@ const APP_SHELL = [
   "./assets/audio/mares/west.mp3",
   "./lobby.html",
   "./lobby.css?v=porto1",
-  "./lobby.js?v=porto1",
+  "./lobby.js?v=porto3",
   "./musica-fundo.js?v=aura1",
   "./assets/fonts/barlow-condensed/bold.woff2",
   "./assets/fonts/barlow-condensed/extrabold-italic.woff2",
@@ -319,6 +319,8 @@ function buscarRedePrimeiro(event) {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || event.request.headers.has("range") || new URL(event.request.url).origin!==location.origin) return;
+  // O navegador revalida a compilação junto com os modelos sob demanda.
+  if (/\/(unity|UnityMare\/Assets\/StreamingAssets|UnityMare\/Builds\/Web)\//.test(new URL(event.request.url).pathname)) return;
   if(/(fundo-login\.mp4|drums-of-liberation\.mp3)$/.test(new URL(event.request.url).pathname))return;
 
   if (deveBuscarSempreNaRede(event.request)) {

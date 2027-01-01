@@ -309,7 +309,7 @@ window.Mare=(()=>{
    if(!total)return;
    const xyz=new Float32Array(total*3),rgb=new Float32Array(total*3),normal=new Float32Array(total*3);
    const pesos=new Float32Array(total*4),indices=new Uint8Array(total*4),faces=[];
-   const ponto=v(),matriz=new T.Matrix3();
+   const ponto=v(),matriz=new T.Matrix3(),costuras=[];
    let base=0;
    for(const [parte,j] of partes){
      const {geometry:g,matrixWorld:mat}=parte;
@@ -317,6 +317,8 @@ window.Mare=(()=>{
      const pigmento=parte.material.color;
      matriz.getNormalMatrix(mat);
      const manga=parte.userData.manga;
+     if(manga||parte.name==='Lenço de viagem'||parte.name==='Faixa da cintura')
+       costuras.push({base,n:position.count,manga:!!manga,passos:manga?32:parte.name==='Lenço de viagem'?56:48});
      const clavicula=manga?ossos.indexOf(ossos[j].parent):j;
      for(let i=0;i<position.count;i++){
        const k=(base+i)*3,h=(base+i)*4;
@@ -338,6 +340,7 @@ window.Mare=(()=>{
    const geo=new T.BufferGeometry();
    for(const [nome,dados,n] of [['position',xyz,3],['normal',normal,3],['color',rgb,3],['skinIndex',indices,4],['skinWeight',pesos,4]])
       geo.setAttribute(nome,new T.BufferAttribute(dados,n));
+   geo.userData.costuras=costuras;
    geo.setIndex(faces);
    const material=tinta(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),true);
    materiais.set('adornos',material);
@@ -891,6 +894,7 @@ window.Mare=(()=>{
        tira.setAttribute('color',new T.Float32BufferAttribute(cores,3));
        tira.boundingSphere=new T.Sphere(v(0,-.38,-.48),1.4);
        const fita=new T.Mesh(tira,mat);faixa.add(fita);materiais.set(fita,mat);
+       fita.userData.fita=true;
        fita.position.set(-.68*w,.019,-.83*d);
        fitas.push(fita)
      }

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ancient Cursed · Maré</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="Bussola.css">
+<style>
+*{box-sizing:border-box}
+body,html,#mar{width:100%;height:100%;margin:0;overflow:hidden;background:#0c2237;color:#f5f1df;touch-action:none}
+#mar{display:block;outline:0}
+#carga{font:16px system-ui;position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 100%,#225578,#0a2033 61%,#061321)}
+#carga[hidden]{display:none}
+main{text-align:center;max-width:min(88vw,560px)}
+h1{font:italic 900 clamp(40px,8vw,86px)/1 Georgia;margin:20px 0}
+small{font-weight:700;color:#ffdc96;letter-spacing:.21em}
+progress{width:min(75vw,340px);height:6px;accent-color:#f3c266;border:none;border-radius:3px;overflow:hidden;background:#44758e}
+progress::-webkit-progress-bar{background:#44758e}progress::-webkit-progress-value{background:#f3c266}
+button{background:#fbcd87;color:#10253a;font:700 15px system-ui;border:0;border-radius:10px;padding:12px 20px}
+#texto{margin:15px 0;font-size:15px;color:#deefff}
+#ajuda{line-height:1.6;color:#a5c3d7;font-size:14px}
+</style>
+</head>
+<body data-lobby="../lobby.html">
+<canvas id="mar" tabindex="0" aria-label="Maré · Exploração em terceira pessoa"></canvas>
+<div id="carga"><main><small>ANCIENT CURSED</small><h1>Maré</h1>
+<progress id="progresso" value="0" max="1"></progress>
+<p id="texto" role="status">Preparando o porto…</p>
+<p id="ajuda">Esta prévia não salva progresso.<br>Arraste para olhar em volta. Use WASD para andar e Shift para correr. Pressione V para ver o personagem de perto ou M para trocar de ilha e de personagem.</p>
+<button hidden id="repetir" onclick="location.reload()">Tentar novamente</button>
+</main></div>
+<script src="Bussola.js"></script>
+<script>
+const tela=document.getElementById('mar'),inicio=document.getElementById('carga'),texto=document.getElementById('texto'),progresso=document.getElementById('progresso');
+function erro(msg){
+ inicio.hidden=false;texto.textContent=String(msg).slice(0,420);
+ document.getElementById('repetir').hidden=false
+}
+const config={
+ dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',
+ streamingAssetsUrl:new URL('../UnityMare/Assets/StreamingAssets',location.href).href,companyName:'Estudio Mare',productName:'Ancient Cursed',productVersion:'1.0',
+ devicePixelRatio:Math.min(window.devicePixelRatio,1.45,Math.sqrt(2280000/(innerWidth*innerHeight))),
+ print:msg=>console.log(msg),
+ printErr:msg=>console.error(msg),showBanner:(msg,tipo)=>tipo==='error'?erro(msg):console.warn(msg)
+};
+const script=document.createElement('script');
+script.src='Build/Web.loader.js';
+script.onerror=()=>erro('O navegador não conseguiu carregar o jogo. Confira a conexão com o servidor local.');
+script.onload=()=>createUnityInstance(tela,config,p=>{
+ progresso.value=p;texto.textContent=p<.91?'Carregando o mundo · '+Math.round(p*100)+'%':'Preparando a primeira ilha…'
+}).then(instance=>{window.instanciaMare=instance;inicio.hidden=true;tela.focus()}).catch(erro);
+if(location.protocol==='file:')erro('Abra pelo servidor web da prévia para carregar o WebAssembly.');
+else document.body.append(script);
+tela.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
