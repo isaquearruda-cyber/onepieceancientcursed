@@ -4,7 +4,7 @@ global.window=global;const T=global.THREE=require('../assets/vendor/three.min.js
 global.Bordo={estado:()=>({})};global.Era={mov:true,p:{}};
 for(const f of ['assets/characters/mare/elenco','assets/characters/mare/oclusao','assets/characters/mare/distancia','equipagem','movimento','linhagens','mare','modelo','mares-dados','regioes','materiais','fauna','paisagem','costa-arte'])require('../'+f+'.js');
 const {arquitetura,superficie,relva}=require('./costa-unity.cjs');
-const {pentear}=require('./cabelos-unity.cjs');
+const {preparar,gravar,triangulos}=require('../malha-unity.js');
 const folha=new T.PlaneGeometry();
 let salvouFolha=false;
 const destino=path.resolve(__dirname,'../UnityMare/Assets/StreamingAssets');
@@ -21,7 +21,7 @@ class Pacote{
  cor(c){for(const n of [c.r,c.g,c.b])this.data[this.o++]=Math.round(255*Math.sqrt(Math.max(0,Math.min(1,n))))}
  salvar(nome){assert(this.o<this.data.length);const b=zlib.gzipSync(this.data.subarray(0,this.o),{level:5});fs.writeFileSync(path.join(destino,nome+'.mare'),b);console.log(nome,Math.round(b.length/1024)+' KB')}
 }
-function triangulos(g){return g.index?g.index.array:Uint32Array.from({length:g.attributes.position.count},(_,j)=>j)}
+
 function mapa(id){
  const cena=new T.Scene();
  const ilha=CostaArte.criar(cena,new T.PerspectiveCamera(),{shadowMap:{}},id,2);
@@ -114,153 +114,11 @@ if(!process.argv.includes('--atores')){
 
 // O canal de pintura também guarda a distância à costura. Nenhuma simulação
 // de tecido é aplicada à pele, às fivelas ou às armas dos mesmos ossos.
-function abrirCostura(g){
-   // Duplicar a geratriz onde u volta a zero. Assim a última face do anel
-   // percorre só um ponto do bordado, sem comprimir o padrão todo no peito.
-   const uv=g.attributes.acabamento,ids=g.index.array,total=uv.count;
-   const copias=new Map();
-   for(let j=0;j<ids.length;j+=3){
-     if(uv.getW(ids[j])!==12&&uv.getW(ids[j])!==13)continue;
-     const u=[uv.getX(ids[j]),uv.getX(ids[j+1]),uv.getX(ids[j+2])];
-     if(Math.max(...u)-Math.min(...u)<.5)continue;
-     u.forEach((valor,k)=>{
-        if(valor!==0)return;
-        const i=ids[j+k];
-        if(!copias.has(i))copias.set(i,total+copias.size);
-        ids[j+k]=copias.get(i);
-     })
-   }
-   if(!copias.size)return;
-   for(const [nome,atributo] of Object.entries(g.attributes)){
-      const n=atributo.itemSize,dados=new atributo.array.constructor((total+copias.size)*n);
-      dados.set(atributo.array);
-      for(const [i,destino] of copias){
-         dados.copyWithin(destino*n,i*n,i*n+n);
-         if(nome==='acabamento')dados[destino*n]=1
-      }
-      g.setAttribute(nome,new T.BufferAttribute(dados,n,atributo.normalized))
-   }
-}
-function tecidos(b){
- const g=b.vestes?.geometry;
- if(g){
-   const acab=new T.BufferAttribute(new Float32Array(g.attributes.position.count*4),4);
-   for(const {base,n,manga,passos} of g.userData.costuras){
-     // O centro do deltoide fica atrás da clavícula. Assentar a manga na
-     // articulação de cada porte deixa folga inclusive no dorso do braço.
-     const p=g.attributes.position;
-     const osso=b.malha.skeleton.bones[g.attributes.skinIndex.getX(base)];
-     const ombro=osso.getWorldPosition(new T.Vector3());
-     for(let i=0;i<n;i++){
-       const linha=Math.floor(i/passos),u=(i%passos)/passos;
-       const livre=manga?Math.max(0,1-linha/11):Math.sin(Math.PI*linha/(n/passos-1));
-       if(manga){
-         const k=base+i,alto=Math.min(1,Math.max(0,(linha-5)/5)),z=p.getZ(k)-ombro.z;
-         const x=p.getX(k)-ombro.x;
-         const interno=Math.max(0,-Math.sign(ombro.x)*x);
-         // Cobrir a junção do colete com a parte interna da manga em vista frontal.
-         p.setXYZ(k,ombro.x+x*1.087-Math.sign(ombro.x)*interno*alto*.26,p.getY(k)+alto*.036,
-            ombro.z+z*(z<0?1.23+.15*alto:1.06+alto*.112)-.017-.018*alto)
-       }
-       acab.setXYZW(base+i,u,livre,linha/(n/passos-1),manga?12:13)
-     }
-   }
-   g.computeVertexNormals();
-   g.setAttribute('acabamento',acab)
-   abrirCostura(g);
-   const a=b.malha.geometry.attributes;
-   for(const nome of ['UpperArmL','UpperArmR']){
-     const o=b.juntas[nome],centro=o.getWorldPosition(new T.Vector3());
-     const j=b.malha.skeleton.bones.indexOf(o);
-     for(let i=0;i<a.position.count;i++){
-        if(a.acabamento.getW(i)!==1||a.skinIndex.getX(i)!==j)continue;
-        const p=v.fromBufferAttribute(a.position,i).sub(centro);
-        const subir=T.MathUtils.smoothstep(p.y,-.264,-.112);
-        p.z*=1-.24*subir;p.x*=1-.13*subir;
-        p.add(centro);a.position.setXYZ(i,p.x,p.y,p.z)
-     }
-   }
- }
- // Duas pontas de seda a partir do nó do lenço, com filetes dourados.
- if(g?.userData.costuras.some(c=>c.passos===56)){
-    const cor=new T.Color().fromBufferAttribute(g.attributes.color,g.userData.costuras.find(c=>c.passos===56).base+56*5);
-    for(let j=0;j<2;j++){
-       const tira=new T.PlaneGeometry(1,1,8,24),a=tira.attributes;
-       const mat=new T.MeshBasicMaterial({color:cor}),obj=new T.Mesh(tira,mat);
-       const dados=new T.BufferAttribute(new Float32Array(a.position.count*4),4);
-       for(let i=0;i<a.position.count;i++){
-          const u=a.uv.getX(i),f=1-a.uv.getY(i);
-          const s=(u-.5)*(j?.139:.206)*(1-.3*f),l=f*(j?.79:1.23)+f**8*s*.8;
-          a.position.setXYZ(i,-.108-(j?.72:.94)*l+s*.39,.19-l*(j?.51:.31)+s-.067*Math.sin(5*l),
-               -.042-.69*l+.083*Math.sin(5*l)*f+s*.42);
-          dados.setXYZW(i,u,f,j,14)
-       }
-       tira.setAttribute('acabamento',dados);tira.computeVertexNormals();
-       b.echarpe.add(obj)
-    }
- }
- b.raiz.traverse(o=>{
-   if(!o.isMesh)return;
-   const fita=o.userData.fita,aba=b.capas.includes(o.parent),laco=o.parent===b.echarpe&&!o.geometry.attributes.acabamento;
-   if(!fita&&!aba&&!laco)return;
-   const a=o.geometry.attributes,acab=new T.BufferAttribute(new Float32Array(a.position.count*4),4);
-   for(let i=0;i<a.position.count;i++){
-     const h=v.fromBufferAttribute(a.position,i).applyMatrix4(o.matrix).y;
-     acab.setXYZW(i,a.uv?.getX(i)??0,fita?1-a.uv.getY(i):Math.max(0,Math.min(1,-h/(laco?.43:.68))),laco?1:0,15)
-   }
-   o.geometry.setAttribute('acabamento',acab)
- })
-}
 function ator(id,b,fera=false){
- const pacote=new Pacote(tipoA),mesh=fera?b.mesh:b.malha;
- const raiz=fera?mesh:b.raiz,rig=mesh.skeleton,ossos=rig.bones;
- const escala=fera?1:raiz.scale.x*.474;
- raiz.scale.setScalar(1);raiz.updateMatrixWorld(true);
- if(!fera){tecidos(b);raiz.updateMatrixWorld(true)}
- pacote.f(escala);pacote.i(ossos.length);
- for(const [i,o] of ossos.entries()){
-   pacote.texto(o.name);pacote.i(ossos.indexOf(o.parent));
-   rig.boneInverses[i].elements.forEach(n=>pacote.f(n))
- }
- const partes=[];
- raiz.traverseVisible(o=>{if(o.isMesh&&!o.material.transparent)partes.push(o)});
- const tri=[],leve=[];
- pacote.i(partes.reduce((s,o)=>s+o.geometry.attributes.position.count,0));
- let base=0;
- for(const o of partes){
-   const g=o.geometry,a=g.attributes,estatico=!o.isSkinnedMesh;
-   let bone=o.parent;
-   while(bone&&!ossos.includes(bone))bone=bone.parent;
-   const index=Math.max(0,ossos.indexOf(bone));
-   const m=estatico?rig.boneInverses[index].clone().invert().multiply(ossos[index].matrixWorld.clone().invert()).multiply(o.matrixWorld):o.bindMatrix;
-   const nm=new T.Matrix3().getNormalMatrix(m);
-   for(let i=0;i<a.position.count;i++){
-     pacote.v(v.fromBufferAttribute(a.position,i).applyMatrix4(m));
-     pacote.v(v.fromBufferAttribute(a.normal,i).applyNormalMatrix(nm));
-     if(a.color)t.fromBufferAttribute(a.color,i);else t.copy(o.material.color||branco);
-     const ao=a.expressao?.getZ(i)??a.cobertura?.getX(i)??0;
-     t.multiplyScalar(1-.61*ao);pacote.cor(t);
-     pacote.f(fera?(a.cobertura?.getY(i)??0)+16:a.acabamento?.getW(i)??0);
-     // Coordenadas de pintura em repouso. O padrão deve acompanhar a pele, o tecido e o pelo em combate.
-     pacote.v(v.fromBufferAttribute(a.acabamento||a.position,i));
-     pacote.f(a.expressao?.getX(i)??0);
-     if(a.preensao)pacote.v(v.fromBufferAttribute(a.preensao,i));
-     else pacote.v(v.set(0,0,0));
-     for(let l=0;l<4;l++){
-        const n=estatico?index:a.skinIndex.array[i*4+l];
-        assert(n<ossos.length);pacote.data[pacote.o++]=n
-     }
-     for(let l=0;l<4;l++)pacote.f(estatico?Number(l===0):a.skinWeight.array[i*4+l]);
-   }
-   const ids=triangulos(g),n=Math.min(ids.length,g.drawRange.count);
-   for(let k=0;k<n;k++)tri.push(base+ids[k]);
-   if(n<ids.length){for(let k=n;k<ids.length;k++)leve.push(base+ids[k])}
-   else for(const j of ids)leve.push(j+base);
-   base+=a.position.count
- }
- for(const lista of [tri,leve]){
-   pacote.i(lista.length);for(const k of lista){assert(k<base);pacote.i(k)}
- }
+ const pacote=new Pacote(tipoA);
+ const escala=fera?1:b.raiz.scale.x*.474;
+ if(!fera)b.raiz.scale.setScalar(1);
+ const ossos=gravar(pacote,b,fera,escala);
  const clips=fera?['repouso','passo','corrida','ataque']:['repouso','passo','corrida','ataque','direita','gancho','chute','pesado','salto','guarda','esquiva'];
  if(!fera)clips.push('recuo','esquerda','lateral','pouso');
  pacote.i(clips.length);
@@ -299,7 +157,7 @@ function ator(id,b,fera=false){
 if(!process.argv.includes('--ilhas')){
  const humano=(id,c={},info=Linhagens.lista[0],itens=[])=>{
     const ficha=Linhagens.fixar(Estaleiro.limpar(c),info),b=Estaleiro.criar(ficha,itens,info);
-    pentear(b,ficha,id);
+    preparar(b,ficha,id);
     ator(id,b)
  };
  humano('rio',{porte:0,penteado:2,traje:2,roupa:'#9f2338',faixa:'#50bfc1',olhos:'#2867a2',rosto:1,olhar:1,nariz:2});

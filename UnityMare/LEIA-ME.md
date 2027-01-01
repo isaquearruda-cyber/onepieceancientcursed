@@ -1,10 +1,16 @@
 # Maré em Unity
 
-A [prévia pública](https://isaquearruda-cyber.github.io/onepieceancientcursed/unity/) usa Unity 6000.3.31f1 e Universal Render Pipeline 17.3.0. Abra a pasta `UnityMare` no Hub, carregue `Assets/Scenes/Mare.unity` e pressione Play. O cenário e os atores aparecem ao iniciar o jogo.
+No [site oficial](https://isaquearruda-cyber.github.io/onepieceancientcursed/), entre na conta e use **Aventura**. O lobby, a exploração das ilhas e os interiores usam Unity 6000.3.31f1 com Universal Render Pipeline 17.3.0. O endereço antigo da prévia encaminha para a campanha.
+
+O cliente do RPG continua responsável por ficha, controles, colisões, combate, salvamento e rede. O arquivo `campanha-unity.js` transmite câmera, posições e poses ao componente `Campanha.cs` pelo plugin WebGL. O conversor `malha-unity.js` monta o corpo e os itens da ficha. Three.js ainda fornece os esqueletos e a geometria e renderiza outras telas, como o editor. Em caso de falha do Unity, o jogador pode escolher a exploração em modo de compatibilidade.
+
+## Testar a cena no editor
+
+Abra a pasta `UnityMare` no Hub, carregue `Assets/Scenes/Mare.unity` e pressione Play. A cena de desenvolvimento tem dados próprios, um seletor livre de ilhas e controles para avaliar materiais e animações. Os comandos seguintes se aplicam a esse ambiente local.
 
 No Linux, o atalho `./Abrir-Unity.sh` inicia o servidor e abre o jogo. Para iniciar só o servidor, execute `npm run unity:web` na raiz do RPG e abra [a prévia local](http://127.0.0.1:8790/). Mantenha o processo aberto durante a partida. O servidor atende somente no próprio computador. Para usar outra porta, defina `PORTA_UNITY` no servidor e nos testes.
 
-## Jogar
+## Jogar na cena de desenvolvimento
 
 | Ação | Comando |
 | --- | --- |
@@ -36,13 +42,9 @@ No navegador, o minimapa mantém o norte para cima. O losango dourado indica o m
 
 No toque, arraste à esquerda para andar e à direita para olhar em volta. Para testar uma combinação direta, abra [Drum com katana](http://127.0.0.1:8790/?ilha=paraiso-drum&arma=katana). Os identificadores aceitos estão em `Assets/Resources/Mare/Portos.json` e `Linhagens.json`.
 
-Use **Lobby → Menu → Explorar em Unity**. O atalho detecta a compilação, respeita viagens em andamento e abre o destino com a linhagem da ficha. Somente ilha, linhagem e opção de gráficos leves passam para a prévia. No site, abra o menu com **M** ou toque no minimapa para voltar ao lobby.
-
-O seletor dá acesso livre às ilhas nesta prévia. Trocar de ilha ou personagem reinicia a exploração local. Os sistemas de conta, inventário persistente, missões, viagens e multiplayer continuam no cliente anterior. A prévia não grava dados de jogador.
-
 ## Gerar a versão web
 
-Para atualizar o GitHub Pages, execute `npm run unity:pages` após compilar. A pasta `unity/` recebe o carregador e a interface. O site reutiliza `UnityMare/Assets/StreamingAssets` para carregar ilhas e personagens conforme necessário. Envie essas pastas juntas. Antes do envio, rode `PAGES=simulado node tools/testar-unity.cjs`. Depois do deploy, use `PAGES=publicado node tools/testar-unity.cjs` e `PAGES=publicado node tools/testar-comparacao-unity.cjs`.
+Após compilar, execute `npm run unity:pages`. Publique os arquivos do site, `unity/Build`, `unity/portos.js`, `unity/index.html` e `UnityMare/Assets/StreamingAssets` na mesma revisão. Atualize também a versão dos URLs dos arquivos Unity no cliente se alterar o binário. Rode `npm run test:unity` para testar o caminho do site com uma ficha efêmera, depois `PAGES=publicado npm run test:unity` para verificar o GitHub Pages. O teste bloqueia chamadas ao banco.
 
 O editor precisa do módulo Web Build Support. Com o projeto aberto, use o menu **Maré → Compilar para navegador**. Também é possível compilar no Linux com o editor fechado. Execute os comandos na raiz do RPG.
 
@@ -61,17 +63,17 @@ Para manter a compilação em uso intacta durante os testes, defina `MARE_PREVIA
 
 ## Atualizar e verificar o conteúdo
 
-- `npm run unity:converter` extrai a geometria, os esqueletos e os clipes do projeto existente. O conversor usa Three.js apenas na exportação. A versão compilada renderiza e processa o jogo em Unity.
+- `npm run unity:converter` extrai a geometria, os esqueletos e os clipes do projeto existente. O conversor compartilha a preparação dos modelos com a campanha. A versão compilada renderiza e processa o jogo em Unity.
 - `npm run unity:converter -- --ilhas` e `npm run unity:converter -- --atores` atualizam um grupo por vez. Recompile depois de alterar o conteúdo.
 - `npm run unity:verificar` valida os catálogos, vértices, triângulos, pesos dos ossos e clipes. Com `-- --web` também compara o conteúdo com a compilação.
 - `CABELO=1 PREVIAS=/tmp/teste-retratos node tools/testar-unity.cjs` testa a rotação, a mudança de cabelo entre dois quadros do mesmo ângulo, os quatro modelos, a interface e o retorno ao jogo. Para reproduzir o retrato antigo na mesma câmera, use `KAEL_ANTERIOR=UnityMare/Builds/AntesDosRetratos/StreamingAssets/Elenco/kael.mare FICHA='&retrato=1&manto=0' SOMENTE_FOTO=1 PREVIAS=/tmp/kael-antigo node tools/testar-unity.cjs` com a cópia anterior disponível.
 - `BRISA=1 PREVIAS=/tmp/teste-brisa node tools/testar-unity.cjs` registra duas poses com a câmera parada, o entardecer, a noite, o salto e a manhã. O teste também verifica a troca de horário, o deslocamento e o ataque.
-- Com as dependências de desenvolvimento instaladas e o servidor local em execução, rode `npm run test:unity` em outro terminal. Para capturar outra ilha, use `PREVIAS=/tmp/mare npm run test:unity -- paraiso-drum`. O teste usa Chrome ou o Chromium do Playwright. Use `TROCAR=1 npm run test:unity` para verificar as alterações de qualidade, horário, ilha e personagem. Com `COMBO=1` o teste também verifica a sequência de quatro golpes e o golpe forte. Use `BATALHA=1 npm run test:unity` para correr até o inimigo no caminho de Foosha, fixar a mira e conferir um acerto contra um alvo. Com `CELULAR=1`, o Chrome emula toque em modo paisagem. A variável `PREVIAS` seleciona a pasta para capturas locais, e `VIDEO` a pasta de uma gravação do Playwright. O teste `node tools/testar-comparacao-unity.cjs` valida as capturas de dia e de noite e a divisória da galeria.
+- Com as dependências de desenvolvimento instaladas e o servidor local em execução, rode `npm run test:unity:local` em outro terminal. Para capturar outra ilha, use `PREVIAS=/tmp/mare npm run test:unity:local -- paraiso-drum`. O teste usa Chrome ou o Chromium do Playwright. Use `TROCAR=1 npm run test:unity:local` para verificar as alterações de qualidade, horário, ilha e personagem. Com `COMBO=1` o teste também verifica a sequência de quatro golpes e o golpe forte. Use `BATALHA=1 npm run test:unity:local` para correr até o inimigo no caminho de Foosha, fixar a mira e conferir um acerto contra um alvo. Com `CELULAR=1`, o Chrome emula toque em modo paisagem. A variável `PREVIAS` seleciona a pasta para capturas locais, e `VIDEO` a pasta de uma gravação do Playwright. O teste `node tools/testar-comparacao-unity.cjs` valida as capturas de dia e de noite e a divisória da galeria.
 
 O arquivo `Assets/Resources/Mare/Oficina.png` contém quatro texturas originais geradas para este projeto com ImageGen. Os quadrantes superiores são pedra e madeira. Os inferiores são telhas e reboco. O arquivo `Folhas.bytes` é gerado pelo conversor a partir do material de vegetação do próprio RPG. O script `tools/costa-unity.cjs` completa os edifícios e as camadas de vegetação na exportação.
 
 O atlas `Assets/Resources/Mare/Bosque.png` reúne copas, grama, rocha e casca de árvore. O material usa repetição espelhada e projeções em três direções nas copas. O [registro da geração](ARTE.md) inclui o pedido original.
 
-Os cortes em `tools/cabelos-unity.cjs` são exportados junto à cabeça. No material 31 as coordenadas registram a posição transversal, o peso da raiz até a ponta e o grupo de movimento com a fase de cada mecha. A base usa grupo negativo e peso zero. O gerador conserva os recortes dos chapéus e a testa livre da linhagem de três olhos. `Ator.cs` calcula duas respostas amortecidas ao vento, à velocidade e ao giro. O material aplica o mesmo deslocamento na cor, na sombra e na profundidade da câmera. Para manter o custo controlado, a simulação das molas para além de 23 unidades.
+Os cortes em `malha-unity.js` são exportados junto à cabeça. No material 31 as coordenadas registram a posição transversal, o peso da raiz até a ponta e o grupo de movimento com a fase de cada mecha. A base usa grupo negativo e peso zero. O gerador conserva os recortes dos chapéus e a testa livre da linhagem de três olhos. `Ator.cs` calcula duas respostas amortecidas ao vento, à velocidade e ao giro. O material aplica o mesmo deslocamento na cor, na sombra e na profundidade da câmera. Para manter o custo controlado, a simulação das molas para além de 23 unidades.
 
 Os shaders de superfícies, céu, mar, partículas e rastro dos golpes ficam em `Assets/Resources/Shaders`. As malhas em `Assets/StreamingAssets` são carregadas por destino. O projeto não precisa dos instaladores, da licença nem da pasta Library de outro computador.

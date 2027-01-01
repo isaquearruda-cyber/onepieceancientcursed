@@ -24,7 +24,7 @@ namespace Mare {
 // Os pacotes de cada ilha e cada ator são independentes. A troca de cena
 // libera as malhas da anterior antes de requisitar a nova no navegador.
 public class Pacote : BinaryReader {
-    public Pacote(byte[] b,int magic):base(new MemoryStream(Abrir(b))) {
+    public Pacote(byte[] b,int magic,bool bruto=false):base(new MemoryStream(bruto?b:Abrir(b))) {
         if(ReadInt32()!=magic) throw new InvalidDataException("Versão de conteúdo desconhecida");
     }
     static byte[] Abrir(byte[] b) {

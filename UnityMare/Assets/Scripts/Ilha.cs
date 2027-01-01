@@ -105,7 +105,7 @@ public partial class Ilha : MonoBehaviour {
             if(param=="hora=poente")horaLuz=hora=17.87f;
             if(param=="hora=manha")horaLuz=hora=8;
         }
-        StartCoroutine(Carregar());
+        if(!IniciarCampanha())StartCoroutine(Carregar());
     }
     void Qualidade(int indice){
         nivel=indice;QualitySettings.SetQualityLevel(indice,true);
@@ -250,6 +250,7 @@ public partial class Ilha : MonoBehaviour {
     }
     void Avisar(string s){aviso=s;fimMensagem=Time.time+3.6f;}
     void Update(){
+        if(campanha)return;
         if(!pronto)return;
         if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.M)){
             menu=!menu;
@@ -325,6 +326,7 @@ public partial class Ilha : MonoBehaviour {
         a.Pos=mundo.Pos(p.x,p.z);
     }
     void LateUpdate(){
+        if(campanha){if(pronto)ExibirCampanha();return;}
         if(!pronto)return;
         float delta=dt;
         var adversario=foco;
@@ -380,6 +382,7 @@ public partial class Ilha : MonoBehaviour {
         AtualizarInterface();
     }
     void OnDestroy(){
+        LiberarCampanha();
         if(ambiente&&ambiente.HasInstantiatedProfile()){
             foreach(var c in ambiente.profile.components)Destroy(c);
             Destroy(ambiente.profile);

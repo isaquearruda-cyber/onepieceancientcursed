@@ -1,15 +1,38 @@
 // Ilha jogável. A posição é local a cada porto e cada capitão.
-(()=>{
+(async()=>{
  const $=q=>document.querySelector(q), T=window.THREE, B=Bordo, ref=Rumos.atual(), local=Portos[ref], E=Era.escapar;
  if(!Era.nome){location.replace('index.html');return}
  if(B.ler())return;
  const canvas=$('#jogo'),livro=$('#livro'),mundo=$('#paisagem'),menu=$('#livro section');
  let qualidade=Number(localStorage.onda_grafico||(localStorage.onda_leve==='1'?'0':matchMedia('(pointer:coarse)').matches?'1':'2'));
  if(!Number.isInteger(qualidade)||qualidade<0||qualidade>3)qualidade=1;
- let render;
- try{render=new T.WebGLRenderer({canvas,antialias:qualidade>0,powerPreference:qualidade>=2?'high-performance':'default',alpha:false})}
- catch{ $('#falha').hidden=false;return }
- const gl=render.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+ let render,oficial,horaAtual=15;
+ const entrada=$('#chegando');
+ function falhou(){
+    $('#falha').hidden=false;
+    if(oficial||!window.CampanhaUnity?.classico){
+       $('#falha h2').textContent='Não foi possível abrir o Unity';
+       $('#falha p').textContent='Confira a conexão e a aceleração gráfica do navegador.';
+       const opcao=new URL(location.href);opcao.searchParams.set('classico','1');
+       $('#falha a').href=opcao.href;$('#falha a').textContent='Usar modo de compatibilidade';
+    }
+ }
+ if(CampanhaUnity.classico){
+   try{render=new T.WebGLRenderer({canvas,antialias:qualidade>0,powerPreference:qualidade>=2?'high-performance':'default',alpha:false})}
+   catch{falhou();return}
+ }else{
+   entrada.querySelector('h1').textContent=local.nome;
+   mundo.classList.add('abrindo-unity');
+   const texto=entrada.querySelector('small');
+   try{
+      oficial=await CampanhaUnity.abrir(canvas,ref,msg=>texto.textContent=msg,()=>{
+         mundo.classList.remove('abrindo-unity');mundo.dataset.pronto='sim'
+      },falhou);
+   }catch{falhou();return}
+   if(B.ler()){location.replace('navio.html');return}
+   render={shadowMap:{},render:(s,c)=>oficial.desenhar(s,c,{p,tempo,interior:true,qualidade})};
+ }
+ const gl=oficial?canvas.getContext('webgl2'):render.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
  const software=debug&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
  if(software&&localStorage.onda_grafico==null)qualidade=0;
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>{if(gl.isContextLost())$('#falha').hidden=false},2400)});
@@ -30,12 +53,15 @@
  }
  function tamanho(){
    camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.82?62:54;camera.updateProjectionMatrix();
+   if(oficial)return;
    render.setPixelRatio(escalaRender*min(software?(qualidade?.96:.77):2,[.85,1.14,1.42,1.8][qualidade],max(qualidade>=2?1.14:1,devicePixelRatio),Math.sqrt((qualidade===3?3900000:2450000)/(innerWidth*innerHeight))));
    render.setSize(innerWidth,innerHeight,false)
  }
  addEventListener('resize',tamanho);tamanho();
- const desenhar=LenteCosta(render,cena,camera,qualidade);
  const ilha=CostaArte.criar(cena,camera,render,ref,qualidade);
+ const base=oficial&&new Set(cena.children);
+ const desenhar=oficial?()=>oficial.desenhar(cena,camera,{base,p,tempo,hora:horaAtual,qualidade,
+    risco:monstros.find(m=>m.aviso.visible)?.aviso}):LenteCosta(render,cena,camera,qualidade);
  const pos=(x,z)=>vec(x,ilha.altura(x,z),z);
  const estado=B.estado(),viagem=caminho.has('chegada'),volta=estado.costa?.ref===ref&&estado.costa;
  if(viagem)history.replaceState(null,'',location.pathname);
@@ -99,8 +125,10 @@
  function modelo(p,conf,perfil,nome,principal=false){
    const equipamento=principal?Era.inventario():Equipagem.observar(conf);
    const b=CostaArte.estilizar(Estaleiro.criar(Estaleiro.limpar(conf),equipamento,perfil),!principal,qualidade);
+   const vinculo=oficial&&CampanhaUnity.registrar(b,conf,perfil);
    const o=b.raiz;o.scale.multiplyScalar(.474);o.position.copy(p);cena.add(o);
    const ator={o,b,local:!principal&&!nome,p:o.position,h:b.altura*1.98,tam:b.altura,sombra:sombra(.54*b.altura),vel:vec(),fase:0,y:0,vy:0,atacou:-4,guarda:-3,esquiva:-2,tomou:-5,pausa:0};
+   if(vinculo)vinculo.ator=ator;
    if(nome)ator.placa=placa(ator.p,nome,ator.h+.33,'aliado');
    criados.push(ator);return ator
  }
@@ -116,7 +144,7 @@
     const altura=limite(eu.h,.94,3.6);
     const perto=travado&&distancia(travado.p,p)<9;
     enquadrar+=(Number(!!(perto&&travado.chefe))-enquadrar)*suave;
-    const r=afastamento*((camera.aspect<.8?4.35:3.05)*altura+1.12*enquadrar);
+    const r=afastamento*((camera.aspect<.8?(oficial?2.65:4.35):3.05)*altura+1.12*enquadrar);
     const fov=(camera.aspect<.82?62:51)+10*enquadrar;
     if(Math.abs(camera.fov-fov)>.08){camera.fov=fov;camera.updateProjectionMatrix()}
     ombro+=((perto?1:0)-ombro)*min(1,dt*6);
@@ -155,7 +183,9 @@
          fim=min(max(tx,tx2),max(tz,tz2));
       }else{
          const proj=x*dx+z*dz,cruz=x*dz-z*dx;
-         const delta=dir2*(a.r+.27)**2-cruz*cruz;
+         // A copa e as bifurcações se estendem além da colisão do tronco.
+         const raio=oficial&&a.copa&&proj>1.6?max(a.r+.27,min(2.65,.35*a.copa,proj*.55)):a.r+.27;
+         const delta=dir2*raio**2-cruz*cruz;
          if(delta<0)continue;
          const raiz=Math.sqrt(delta);
          inicio=(proj-raiz)/dir2;fim=(proj+raiz)/dir2
@@ -424,6 +454,7 @@
    o.position.copy(pos(x,z));o.scale.setScalar(tam);cena.add(o);
    const regional=!mansa&&(chefe||fauna)&&Guardioes.criar(T,o,chefe?roteiro.estilo:fauna[0],local.id,objeto);
    const corpo=regional||Fauna.criar(mansa?'montaria':ilha.neve?'lobo':'javali',o);
+   if(oficial&&corpo.mesh?.skeleton)CampanhaUnity.registrar(corpo);
    if(mansa)return {o,corpo};
    const ciclo=({ave:['rasgo','queda','onda'],escorpiao:['queda','rasgo','rasgo','onda'],
       serpente:['onda','queda','rasgo'],saurio:['rasgo','onda','rasgo','queda'],
@@ -474,7 +505,8 @@
       qualAliado=aventura.aliado;
       if(qualAliado===0){
          const o=new T.Group();cena.add(o);
-         aliado={o,p:o.position,ave:Fauna.criar('gaivota',o)};o.position.copy(p)
+         aliado={o,p:o.position,ave:Fauna.criar('gaivota',o)};o.position.copy(p);
+         if(oficial)CampanhaUnity.registrar(aliado.ave)
       }else if(qualAliado){
          const [nome,k]=aldeoes[qualAliado-1];
          aliado=modelo(p.clone().add(vec(1,0,0)),Mare.figurino(k),Linhagens.ler('Humano'),nome+' · aliado')
@@ -532,6 +564,7 @@
  const faiscas=new T.InstancedMesh(new T.OctahedronGeometry(1),brilho,capacidade),pingo=new T.Object3D();
  faiscas.frustumCulled=false;faiscas.count=0;cena.add(faiscas);
  function emitir(q,cor,altura,quantidade,forca,corte=false){
+    oficial?.emitir(q,altura);
    if(!Era.mov)return;
    for(let j=0;j<quantidade&&particulas.length<capacidade;j++){
       const a=Math.random()*PI*2,r=forca*(Math.random()*.68+.32),vy=(Math.random()+.31)*forca;
@@ -1168,7 +1201,7 @@
     const pausa=min(real,pausaImpacto);
     pausaImpacto-=pausa;
     const dt=(real-.82*pausa)*(tempoLento>tempo?.41:1);
-    if(!primeiro&&!foto&&!livro.open&&!sala.ativo)adaptar(ms-ultimo);
+    if(!oficial&&!primeiro&&!foto&&!livro.open&&!sala.ativo)adaptar(ms-ultimo);
     ultimo=ms;
     if(Expedicao.prova){Expedicao.controle();requestAnimationFrame(quadro);return}
     controles(dt);
@@ -1183,6 +1216,7 @@
     const passos=max(1,Math.ceil(dt/.0167));
     for(let j=0;j<passos;j++)mover(dt/passos,tempo-dt+(j+1)*dt/passos);
     const [hora,clima]=ilha.animar(tempo,p);
+    horaAtual=hora;
     vida(dt,hora);percorrer();
     for(const a of criados)if(a.o.visible){
       // Manter o relógio da simulação em todos os NPCs, mas espaçar apenas
@@ -1215,7 +1249,7 @@
     if(primeiro&&!gl.isContextLost()){
        primeiro=false;
        setTimeout(()=>$('#chegando').style.opacity=0,1980);
-       mundo.dataset.pronto='sim';
+       if(!oficial)mundo.dataset.pronto='sim';
        if(!B.vital().hp&&!emDuelo())recuperar();
     }
     requestAnimationFrame(quadro)

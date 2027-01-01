@@ -17,7 +17,8 @@
     "unity:web": "node tools/unity-web.cjs",
     "unity:pages": "node tools/verificar-unity.cjs --web && node tools/unity-web.cjs --pages",
     "unity:verificar": "node tools/verificar-unity.cjs",
-    "test:unity": "node tools/testar-atalho-unity.cjs && node tools/testar-unity.cjs"
+    "test:unity": "node tools/testar-atalho-unity.cjs",
+    "test:unity:local": "node tools/testar-unity.cjs"
   },
   "keywords": [],
   "author": "",

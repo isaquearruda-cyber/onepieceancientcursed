@@ -1,7 +1,10 @@
-const CACHE_NAME = "one-piece-rpg-app-v66";
+const CACHE_NAME = "one-piece-rpg-app-v67";
 const CACHE_PREFIX = "one-piece-rpg-app-";
 
 const APP_SHELL = [
+  "./campanha-unity.js?v=oficial1",
+  "./malha-unity.js?v=oficial1",
+  "./campanha-unity.css?v=oficial1",
   "./equipagem.js?v=brisa1",
   "./movimento.js?v=bruma1",
   "./",
@@ -23,7 +26,7 @@ const APP_SHELL = [
   "./guardioes.js?v=luz1",
   "./expedicao.css?v=mare1",
   "./tripulacoes.js?v=terra2",
-  "./costa.js?v=bruma1",
+  "./costa.js?v=oficial1",
   "./costa.css?v=brisa1",
   "./governo.html",
   "./linhagens.js?v=mare1",
@@ -85,7 +88,7 @@ const APP_SHELL = [
   "./assets/img/onda/itens7.webp",
   "./assets/img/onda/itens8.webp",
   "./inicio.css?v=mare1",
-  "./inicio.js?v=mare1",
+  "./inicio.js?v=oficial1",
   "./guia.js?v=vento1",
   "./assets/characters/mare/elenco.js?v=mare1",
   "./assets/characters/mare/oclusao.js?v=luz1",
@@ -124,7 +127,7 @@ const APP_SHELL = [
   "./assets/audio/mares/west.mp3",
   "./lobby.html",
   "./lobby.css?v=porto1",
-  "./lobby.js?v=porto3",
+  "./lobby.js?v=oficial1",
   "./musica-fundo.js?v=aura1",
   "./assets/fonts/barlow-condensed/bold.woff2",
   "./assets/fonts/barlow-condensed/extrabold-italic.woff2",

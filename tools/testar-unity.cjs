@@ -1,7 +1,8 @@
-// Por padrão usa o servidor local. PAGES=simulado usa os arquivos do disco
-// no caminho público. PAGES=publicado verifica exclusivamente o Pages do RPG.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
-(async()=>{
+// PAGES verifica o mesmo fluxo usado pelos jogadores. O servidor local
+// do editor continua disponível para os testes de direção de arte.
+if(process.env.PAGES)require('./testar-atalho-unity.cjs');
+else (async()=>{
  if(process.env.PREVIAS)fs.mkdirSync(process.env.PREVIAS,{recursive:true});
  const chrome=process.env.CHROME_BIN||'/usr/bin/google-chrome';
  const browser=await chromium.launch({headless:true,...(fs.existsSync(chrome)?{executablePath:chrome}:{}),args:['--disable-dev-shm-usage','--use-gl=angle',...(process.env.RENDER_CPU?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--use-angle=gl','--enable-gpu'])]});
@@ -12,18 +13,10 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
         ...(process.env.VIDEO?{recordVideo:{dir:process.env.VIDEO,size:viewport}}:{})});
     const gravando=Date.now();
     const marcar=tag=>{if(process.env.VIDEO)console.log('Cena',tag,((Date.now()-gravando)/1000).toFixed(2))};
-    const pages=process.env.PAGES,raiz=pages?'https://isaquearruda-cyber.github.io/onepieceancientcursed/':'http://127.0.0.1:'+(process.env.PORTA_UNITY||8790)+'/';
-    const url=raiz+(pages?'unity/':'');
+    const url='http://127.0.0.1:'+(process.env.PORTA_UNITY||8790)+'/';
     pagina.on('crash',()=>console.error('O processo gráfico do navegador encerrou a página.'));
     const ilha=process.argv[2]||'east-foosha';
-    await pagina.route('**/*',r=>{
-       const alvo=r.request().url();
-       if(!alvo.startsWith(raiz))return r.abort();
-       if(pages!=='simulado')return r.continue();
-       const recurso=alvo.slice(raiz.length).split('?')[0];
-       if(!/^(unity\/|UnityMare\/Assets\/StreamingAssets\/)[a-zA-Z0-9._/-]*$/.test(recurso)||recurso.includes('..'))return r.abort();
-       return r.fulfill({path:recurso==='unity/'?'unity/index.html':recurso})
-    });
+    await pagina.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
     let anterior=false;
     if(process.env.KAEL_ANTERIOR){
        const arquivo=fs.readFileSync(process.env.KAEL_ANTERIOR);
@@ -67,7 +60,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
     }
     catch(e){await foto('erro');throw e}
     await pagina.locator('#mareUI:not([hidden]) #campoUI').waitFor({state:'visible',timeout:9500});
-    if(pages)assert.equal(await pagina.locator('#carta footer a').evaluate(a=>a.href),raiz+'lobby.html');
+
     if(process.env.KAEL_ANTERIOR)assert(anterior,'O modelo anterior não foi carregado');
     await pagina.waitForTimeout(1350);await foto(ilha);
     const clicar=async id=>{

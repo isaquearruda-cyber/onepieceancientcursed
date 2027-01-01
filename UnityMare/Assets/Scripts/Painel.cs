@@ -21,6 +21,7 @@ public partial class Ilha {
         return apertou;
     }
     void OnGUI(){
+        if(campanha)return;
         if(interfaceWeb&&pronto)return;
         if(nota==null){
             nomeUI=new GUIStyle(GUI.skin.label){fontSize=22,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleLeft};

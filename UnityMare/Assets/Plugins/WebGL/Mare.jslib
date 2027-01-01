@@ -1,4 +1,15 @@
 mergeInto(LibraryManager.library,{
+  MarePorto:function(id){
+    if(!window.MareOficial)return 0;
+    return window.MareOficial.ilha===UTF8ToString(id)?1:-1;
+  },
+  MareLer:function(chave,ptr,tamanho){
+    var b=window.MareOficial.dados(chave);
+    if(!b)return 0;
+    if(b.byteLength<=tamanho)HEAPU8.set(b,ptr);
+    return b.byteLength;
+  },
+  MareEstado:function(msg){window.MareOficial.estado(UTF8ToString(msg))},
   MareChegar:function(local,portos,linhas,id,hora,nivel,capa){
     if(!window.MareUI)return 0;
     try{

@@ -32,7 +32,7 @@
    $("cheia").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
    const creditos=document.createElement('dialog');
    creditos.id="creditos";
-   creditos.innerHTML='<h2>Créditos</h2><p>Cursed Ancient Century</p><p>Um RPG de aventura feito por fãs. Universo de One Piece criado por Eiichiro Oda.</p><p>Motor de navegação Phaser · Modelagem Three.js</p><button>Voltar</button>';
+   creditos.innerHTML='<h2>Créditos</h2><p>Cursed Ancient Century</p><p>Um RPG de aventura feito por fãs. Universo de One Piece criado por Eiichiro Oda.</p><p>Porto e ilhas em Unity WebGL · Navegação Phaser · Modelagem Three.js</p><button>Voltar</button>';
    document.body.append(creditos);
    creditos.querySelector("button").onclick=()=>creditos.close();
    document.querySelector('[data-i18n="menu.credits"]').onclick=()=>creditos.showModal();
@@ -57,7 +57,11 @@
  let cena;
  function exibir(){
    const ver=!localStorage.getItem(pintura);
-   if(ver&&!cena)cena=Estaleiro.palco(alvo,Estaleiro.aparencia(),{itens:Era.inventario()});
+   if(ver&&!cena){
+      if(!CampanhaUnity.classico&&!Bordo.ler())cena=CampanhaUnity.palco(alvo,Estaleiro.aparencia());
+      else cena=Estaleiro.palco(alvo,Estaleiro.aparencia(),{itens:Era.inventario()});
+   }
+   cena?.mostrar?.(ver);
    $("palco-personagem").classList.toggle("modelado",!!cena&&ver);
    $("modo-pintura").disabled=ver&&!cena;
    $("modo-pintura").textContent=!ver?"Usar personagem 3D":cena?"Mostrar ilustração":"3D indisponível";

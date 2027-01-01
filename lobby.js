@@ -6,30 +6,6 @@
     const corpo = document.body;
     window.addEventListener("pageshow", () => cais.classList.remove("partindo"));
 
-    // A expedição em Unity é independente do progresso persistente.
-    async function oferecerUnity() {
-        const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-        const explorar = document.querySelector('#rotas [data-rota="ilha.html"]');
-        if (!explorar || !window.Era?.nome || window.Bordo?.ler()) return;
-        const destino = new URL(local ? "UnityMare/Builds/Web/" : "unity/", location.href);
-        try {
-            const versao = await fetch(new URL("Build/Web.loader.js", destino), {method:"HEAD", credentials:"omit"});
-            if (!versao.ok || !/javascript/.test(versao.headers.get("content-type") || "")) return;
-        } catch { return; }
-        const botao = document.createElement("button");
-        botao.textContent = local ? "Explorar em Unity · prévia local" : "Explorar em Unity · prévia";
-        botao.title = "Abrir a ilha e a linhagem atuais sem salvar progresso";
-        botao.addEventListener("click", () => {
-            if (Bordo.ler()) return location.assign("navio.html");
-            destino.searchParams.set("ilha", Era.diario().ultima || "east-foosha");
-            destino.searchParams.set("raca", Linhagens.atual().id);
-            if (localStorage.onda_grafico === "0") destino.searchParams.set("leve","1");
-            location.assign(destino.href);
-        });
-        explorar.after(botao);
-    }
-    oferecerUnity();
-
     document.addEventListener("click", e => {
         const botao = e.target.closest("button");
         const atual = document.querySelector("dialog[open]");

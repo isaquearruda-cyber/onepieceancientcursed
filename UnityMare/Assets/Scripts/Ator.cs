@@ -39,8 +39,8 @@ public class Molde : IDisposable {
     public int[] pais;
     public Mesh completo,distante;
     public readonly Dictionary<string,Clipe> clips=new Dictionary<string,Clipe>();
-    public Molde(byte[] arquivo){
-        using(var r=new Pacote(arquivo,0x4d415232)){
+    public Molde(byte[] arquivo,bool bruto=false){
+        using(var r=new Pacote(arquivo,0x4d415232,bruto)){
             escala=r.ReadSingle();int n=r.ReadInt32();
             nomes=new string[n];pais=new int[n];var bind=new Matrix4x4[n];
             for(int j=0;j<n;j++){
@@ -108,7 +108,37 @@ public class Ator {
         cabeca=Junta("Head");
         corpo.bones=ossos;corpo.rootBone=raiz;corpo.sharedMaterial=mat;corpo.sharedMesh=molde.completo;
         corpo.localBounds=new Bounds(molde.completo.bounds.center,molde.completo.bounds.size+Vector3.one*3.4f);
-        Animar("repouso",0f,0f);
+        if(molde.clips.Count>0)Animar("repouso",0f,0f);
+    }
+    public void AplicarPose(float[] f,ref int i,Vector3 camera,float dt){
+        raiz.SetPositionAndRotation(Quadro.V(f,ref i),Quadro.Q(f,ref i));
+        raiz.localScale=Quadro.V(f,ref i);
+        float dano=f[i++],punho=f[i++];
+        if((int)f[i++]!=ossos.Length)throw new ArgumentException("Esqueleto incompatível");
+        foreach(var junta in ossos){
+            junta.SetLocalPositionAndRotation(Quadro.V(f,ref i),Quadro.Q(f,ref i));
+            junta.localScale=Quadro.V(f,ref i);
+        }
+        float distancia=Vector3.Distance(Pos,camera);
+        if(dados.distante){
+            var m=distancia>17?dados.distante:dados.completo;
+            if(corpo.sharedMesh!=m)corpo.sharedMesh=m;
+        }
+        if(cabeca){
+            Cabelo(dt,distancia);
+            var v=Vector3.ClampMagnitude((Pos-ultimaPos)/Mathf.Max(dt,.006f),12);
+            ultimaPos=Pos;
+            inercia=Vector3.SmoothDamp(inercia,v/8.7f,ref velPano,.132f,16,dt);
+            float angulo=raiz.eulerAngles.y;
+            giro=Mathf.Lerp(giro,Mathf.Clamp(Mathf.DeltaAngle(anguloAnterior,angulo)/Mathf.Max(dt*580,1),-1,1),1-Mathf.Exp(-dt*13));
+            anguloAnterior=angulo;
+            var frente=raiz.forward;
+            brilho.SetVector(ventoId,new Vector4(inercia.x,inercia.y,inercia.z,giro));
+            brilho.SetVector(panoId,new Vector4(frente.x,frente.z,raiz.localScale.y/.474f,origem.x*.72f+origem.z));
+            if(dados.piscar>=0)corpo.SetBlendShapeWeight(dados.piscar,100*Mathf.Clamp01(1-Mathf.Abs(Mathf.Repeat(Time.time+origem.x,4.2f)-2)/.092f));
+            if(dados.punho>=0)corpo.SetBlendShapeWeight(dados.punho,100*punho);
+        }
+        brilho.SetFloat("_Dano",dano);corpo.SetPropertyBlock(brilho);
     }
     public Transform Junta(string id) {
         int n=Array.IndexOf(dados.nomes,id);

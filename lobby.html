@@ -1352,7 +1352,11 @@
     <script src="assets/characters/mare/oclusao.js?v=luz1" defer></script>
     <script src="mare.js?v=bruma1" defer></script>
     <script src="modelo.js?v=luz1" defer></script>
-    <script src="inicio.js?v=mare1" defer></script>
+    <link rel="stylesheet" href="campanha-unity.css?v=oficial1">
+    <script src="unity/portos.js?v=oficial1" defer></script>
+    <script src="malha-unity.js?v=oficial1" defer></script>
+<script src="campanha-unity.js?v=oficial1" defer></script>
+    <script src="inicio.js?v=oficial1" defer></script>
 <link rel="stylesheet" href="palco-vivo.css?v=saga1"><script defer src="fauna.js?v=luz1"></script><script defer src="palco-vivo.js?v=luz1"></script></head>
 <body class="pagina-formulario" id="porto">
     <audio id="musica-fundo" loop preload="auto">
@@ -1428,7 +1432,7 @@
                 <button data-menu-acao="lojas"><i class="arte feira"></i>Loja</button>
             </nav>
             <button id="botao-iniciar" data-menu-acao="aventura">
-                <i class="arte bussola"></i><span>Aventura</span>
+                <i class="arte bussola"></i><span>Aventura<small class="motor-aventura">Unity WebGL</small></span>
                 <svg viewBox="0 0 40 36"><path opacity=".55" d="M0 0h10l12 18-12 18H0l12-18z"/><path d="M17 0h10l12 18-12 18H17l12-18z"/></svg>
             </button>
         </footer>
@@ -1440,7 +1444,7 @@
         <div class="atalhos">
             <button data-rota="governo.html">Política e PvP</button><button data-rota="governo.html#nuvem">Nuvem</button><button id="mostrar-guia">Rever tutorial</button><button data-rota="navio.html">Meu navio</button>
             <button data-rota="conselho.html">Multiplayer</button>
-            <button data-rota="ilha.html">Explorar a ilha em 3D</button><button data-rota="mundo.html">Navegar no mar</button><button data-rota="aventuras.html">Ofícios e talentos</button>
+            <button data-rota="ilha.html">Explorar a ilha · Unity</button><button data-rota="mundo.html">Navegar no mar</button><button data-rota="aventuras.html">Ofícios e talentos</button>
             <button data-menu-acao="perfil">Perfil</button>
             <button id="botao-atributos">Atributos</button>
             <button data-menu-acao="treinos">Treinos</button>
@@ -2538,6 +2542,6 @@
             atualizarMensagemOrganizacao(p.organizacao || '---');
         });
     </script>
-    <script src="lobby.js?v=porto3"></script><script src="guia.js?v=vento1"></script>
+    <script src="lobby.js?v=oficial1"></script><script src="guia.js?v=vento1"></script>
 </body>
 </html>

@@ -500,7 +500,7 @@ Shader "Mare/Luz pintada" {
               float2 vetor=p.xz-_Perigo.xy;
               float raio=length(vetor)/_Perigo.z;
               float frente=dot(vetor/max(.001,length(vetor)),_SentidoGolpe.xy);
-              float cone=smoothstep(.062,.091,frente)*(1.-smoothstep(.99,1.,raio));
+              float cone=(_SentidoGolpe.z>.5?1.:smoothstep(.062,.091,frente))*(1.-smoothstep(.99,1.,raio));
               float borda=smoothstep(.962,.981,raio)+1.-smoothstep(.012,.038,abs(raio-_Perigo.w));
               c=lerp(c,half3(1.16,.071,.008),cone*(.14+.14*_Perigo.w));
               c+=cone*borda*half3(1.,.151,.044);

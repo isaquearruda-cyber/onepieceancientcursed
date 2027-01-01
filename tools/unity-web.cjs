@@ -27,12 +27,25 @@ for(const [chave,ext] of Object.entries({DADOS:'.data',FRAME:'.framework.js',COD
  }
  pagina=pagina.replace('@@'+chave+'@@',arq)
 }
-// Pages serve os pacotes diretamente do projeto. Evita duplicar 155 MiB na publicação.
-pagina=pagina.replace('@@STREAMING@@',pages?'../UnityMare/Assets/StreamingAssets':'StreamingAssets')
-             .replace('@@LOBBY@@',pages?'../lobby.html':'');
+if(pages){
+   // A URL antiga também usa o login, as regras de viagem e a ficha da campanha.
+   const antiga='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Aventura</title>'+
+     '<meta http-equiv="refresh" content="0;url=../ilha.html"><a href="../ilha.html">Continuar aventura</a></html>\n';
+   fs.writeFileSync(path.join(saida,'index.html'),antiga);
+   // Altura do solo em (0,26) para o enquadramento do porto, na grade de Cenario.Altura.
+   const dir=path.join(projeto,'Assets/StreamingAssets/Ilhas'),alturas={};
+   for(const f of fs.readdirSync(dir).filter(n=>n.endsWith('.mare')).sort()){
+      const dados=require('node:zlib').gunzipSync(fs.readFileSync(path.join(dir,f)));
+      const inicio=dados.readInt32LE(4)+8,largura=dados.readInt32LE(inicio);
+      const solo=z=>+dados.readFloatLE(inicio+8+4*((115+z)*largura+129)).toFixed(4);
+      alturas[f.slice(0,-5)]=[26,27,28,29,30,31].map(solo)
+   }
+   fs.writeFileSync(path.join(saida,'portos.js'),'window.PortosUnity='+JSON.stringify(alturas)+';\n');
+   process.exit(0)
+}
+pagina=pagina.replace('@@STREAMING@@','StreamingAssets').replace('@@LOBBY@@','');
 for(const nome of ['Bussola.js','Bussola.css'])fs.copyFileSync(path.join(projeto,'Web',nome),path.join(saida,nome));
 fs.writeFileSync(path.join(saida,'index.html'),pagina);
-if(pages)process.exit(0);
 const galeria=path.resolve(projeto,'../previas/unity');
 const pares=['kael.png','east-foosha.png','paraiso-drum.png','noite.png'];
 const comparacao=['Comparar.html',...pares.flatMap(s=>['brisa-'+s,'seda-'+s])];

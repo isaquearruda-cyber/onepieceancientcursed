@@ -46,7 +46,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(process.argv[2]==='mare'){
       await abrir('lobby.html');
       p.setDefaultTimeout(40000);
-      await p.waitForSelector('#modelo-porto canvas',{state:'attached'});
+      await p.waitForSelector('#porto-unity[data-motor=unity]',{state:'attached'});
       await p.evaluate(()=>{
         document.querySelectorAll('dialog[open]').forEach(d=>d.close());
         document.querySelector('#abrir-editor').click()
